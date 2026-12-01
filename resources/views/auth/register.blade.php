@@ -3,7 +3,7 @@
 @section('title', 'Daftar')
 
 @php
-    $role = request()->segment(2) ?? 'user';
+    $role = old('role', $role ?? request()->segment(2) ?? 'user');
     $isUser = $role === 'user';
 @endphp
 

@@ -7,7 +7,9 @@ use App\Models\Psikolog;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 
@@ -73,25 +75,29 @@ class AuthController extends ApiController
                 ]);
             }
 
-            $user = User::create([
-                'name' => $request->name,
-                'email' => $request->email,
-                'password' => Hash::make($request->password),
-                'phone' => $request->phone,
-                'role' => $request->role,
-            ]);
-
-            // Create psikolog profile if role is psikolog
-            if ($request->role === 'psikolog') {
-                Psikolog::create([
-                    'user_id' => $user->id,
-                    'str_number' => $request->str_number,
-                    'specialization' => $request->specialization,
-                    'experience_years' => $request->experience_years,
-                    'consultation_fee' => $request->consultation_fee,
-                    'verification_status' => 'pending',
+            $user = DB::transaction(function () use ($request): User {
+                $user = User::create([
+                    'name' => $request->name,
+                    'email' => $request->email,
+                    'password' => Hash::make($request->password),
+                    'phone' => $request->phone,
+                    'role' => $request->role,
                 ]);
-            }
+
+                // Create psikolog profile if role is psikolog
+                if ($request->role === 'psikolog') {
+                    Psikolog::create([
+                        'user_id' => $user->id,
+                        'str_number' => $request->str_number,
+                        'specialization' => $request->specialization,
+                        'experience_years' => $request->experience_years,
+                        'consultation_fee' => $request->consultation_fee,
+                        'verification_status' => 'pending',
+                    ]);
+                }
+
+                return $user;
+            });
 
             $token = $user->createToken('api_token')->plainTextToken;
 
@@ -132,7 +138,10 @@ class AuthController extends ApiController
             ]);
 
             if ($request->hasFile('photo')) {
-                $photoPath = $request->file('photo')->store('profiles', 'public');
+                if ($user->photo && Storage::disk('public')->exists($user->photo)) {
+                    Storage::disk('public')->delete($user->photo);
+                }
+                $photoPath = $request->file('photo')->store('profile-photos', 'public');
                 $user->photo = $photoPath;
             }
 
