@@ -102,6 +102,7 @@ Route::middleware(['auth', 'role:user'])->prefix('user')->name('user.')->group(f
 
     // Psikolog browsing
     Route::get('/psikolog', [UserPsikologController::class, 'index'])->name('psikolog.index');
+    Route::get('/psikolog/recommendations', [UserPsikologController::class, 'recommendations'])->name('psikolog.recommendations');
     Route::get('/psikolog/{psikolog}', [UserPsikologController::class, 'show'])->name('psikolog.show');
     Route::get('/psikolog/{psikolog}/schedules', [UserPsikologController::class, 'schedules'])->name('psikolog.schedules');
 
