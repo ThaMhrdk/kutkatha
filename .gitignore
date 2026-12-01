@@ -1,31 +1,40 @@
-*.log
-.DS_Store
+# Environment & Kredensial (Slide 19)
 .env
 .env.backup
 .env.production
 .env.*.local
-.phpactor.json
-.phpunit.result.cache
-/.fleet
-/.idea
-/.nova
-/.phpunit.cache
-/.vscode
-/.zed
 /auth.json
+/storage/*.key
+
+# Dependensi, Build Sementara & Cache
+/vendor
 /node_modules
+/dist/
+/build/
 /public/hot
 /public/storage
-/storage/*.key
+/.phpunit.cache
+.phpunit.result.cache
+
+# Log, Backup & Dump SQL
+*.log
+/storage/logs/*.log
 /storage/pail
-/vendor
-Homestead.json
-Homestead.yaml
-Thumbs.db
 *.backup
 *.zip
 *.sql
 !/create_admin.sql
 
-# Build files - JANGAN IGNORE untuk production
+# OS & Editor/IDE
+.DS_Store
+Thumbs.db
+/.fleet
+/.idea
+/.nova
+/.zed
+.phpactor.json
+Homestead.json
+Homestead.yaml
+
+# Aset produksi Vite (/public/build) sengaja tetap di-track untuk deployment & CI
 # /public/build
