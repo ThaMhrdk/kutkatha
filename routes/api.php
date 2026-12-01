@@ -79,6 +79,9 @@ Route::post('/login', [AuthController::class, 'login']);
             // Chat by Booking (auto-create consultation)
             Route::get('/bookings/{booking}/chat', [ChatController::class, 'getMessagesByBooking']);
             Route::post('/bookings/{booking}/chat', [ChatController::class, 'sendMessageByBooking']);
+
+            // Personalized Article Recommendations (Naive Bayes)
+            Route::get('/articles/recommended', [ArticleController::class, 'recommended']);
         });
 
         /*

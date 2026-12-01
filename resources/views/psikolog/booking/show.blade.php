@@ -28,8 +28,21 @@
                 </div>
 
                 <h6 class="text-muted mb-2">Keluhan Pasien</h6>
-                <div class="bg-light p-3 rounded mb-4">
+                <div class="bg-light p-3 rounded mb-3">
                     {{ $booking->complaint }}
+                </div>
+
+                <div class="card border-info border-opacity-25 bg-light mb-4" id="triage-sentiment-summary">
+                    <div class="card-body py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <small class="text-muted d-block">Hasil Triase Sentimen Keluhan (Naive Bayes &middot; Dummy ML)</small>
+                            <div class="mt-1">{!! $booking->sentiment_badge !!}</div>
+                        </div>
+                        <div class="text-md-end">
+                            <small class="text-muted d-block">Skor Prioritas Antrian</small>
+                            <strong>{{ $booking->priority_percentage !== null ? $booking->priority_percentage . '%' : '-' }}</strong>
+                        </div>
+                    </div>
                 </div>
 
                 @if($booking->notes)
@@ -37,7 +50,7 @@
                 <p>{{ $booking->notes }}</p>
                 @endif
 
-                @if($booking->status == 'pending')
+                @if(in_array($booking->status, ['pending', 'rescheduled']))
                 <hr>
                 <div class="d-flex gap-2">
                     <form action="{{ route('psikolog.booking.confirm', $booking) }}" method="POST">

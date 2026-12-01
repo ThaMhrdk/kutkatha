@@ -8,6 +8,18 @@
 @endsection
 
 @section('content')
+@if($errors->any())
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <strong>Validasi gagal:</strong>
+    <ul class="mb-0 mt-1">
+        @foreach($errors->all() as $err)
+            <li>{{ $err }}</li>
+        @endforeach
+    </ul>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+@endif
+
 <div class="row">
     <div class="col-lg-8">
         <div class="card mb-4">
@@ -32,16 +44,30 @@
                 <h6 class="text-muted mb-3">Keluhan</h6>
                 <p>{{ $booking->complaint }}</p>
 
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Klasifikasi Sentimen Keluhan (Naive Bayes &middot; Dummy ML)</small>
+                    {!! $booking->sentiment_badge !!}
+                </div>
+
                 @if($booking->notes)
                 <h6 class="text-muted mb-3">Catatan</h6>
                 <p>{{ $booking->notes }}</p>
                 @endif
 
-                @if($booking->canBeCancelled())
+                @if($booking->canBeCancelled() || $booking->canBeRescheduled())
                 <hr>
-                <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancelModal">
-                    <i class="fas fa-times me-2"></i>Batalkan Booking
-                </button>
+                <div class="d-flex flex-wrap gap-2">
+                    @if($booking->canBeRescheduled())
+                    <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#rescheduleModal">
+                        <i class="fas fa-calendar-alt me-2"></i>Undur Jadwal
+                    </button>
+                    @endif
+                    @if($booking->canBeCancelled())
+                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancelModal">
+                        <i class="fas fa-times me-2"></i>Batalkan Booking
+                    </button>
+                    @endif
+                </div>
                 @endif
             </div>
         </div>
@@ -165,7 +191,7 @@
                         <span class="fw-bold text-primary-custom">{{ $booking->payment->formatted_amount }}</span>
                     </div>
 
-                    @if(!$booking->isPaid() && in_array($booking->status, ['pending', 'confirmed']))
+                    @if(!$booking->isPaid() && in_array($booking->status, ['pending', 'confirmed', 'rescheduled']))
                         <a href="{{ route('user.booking.payment', $booking) }}" class="btn btn-primary w-100">
                             <i class="fas fa-credit-card me-2"></i>Bayar Sekarang
                         </a>
@@ -199,6 +225,59 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
                     <button type="submit" class="btn btn-danger">Ya, Batalkan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Reschedule Modal (FR-02 + Re-klasifikasi Naive Bayes) -->
+<div class="modal fade" id="rescheduleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ route('user.booking.reschedule', $booking) }}" method="POST">
+                @csrf
+                <div class="modal-header">
+                    <h5 class="modal-title">Undur Jadwal Booking (Reschedule)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Pilih Slot Jadwal Baru <span class="text-danger">*</span></label>
+                        @if(isset($availableSchedules) && $availableSchedules->count() > 0)
+                        <select name="new_schedule_id" class="form-select" required>
+                            <option value="">-- Pilih Tanggal &amp; Jam Tersedia --</option>
+                            @foreach($availableSchedules as $slot)
+                            <option value="{{ $slot->id }}">
+                                {{ $slot->date->format('d M Y') }} | {{ $slot->formatted_time }} ({{ $slot->consultation_type_name }})
+                            </option>
+                            @endforeach
+                        </select>
+                        @else
+                        <div class="alert alert-warning mb-0 small">
+                            Belum ada slot jadwal pengganti lain yang tersedia untuk psikolog ini.
+                        </div>
+                        @endif
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Perbarui Keluhan Terkini <small class="text-muted">(Memicu Re-klasifikasi Naive Bayes)</small></label>
+                        <textarea name="complaint" class="form-control" rows="3" minlength="10" maxlength="1000"
+                                  placeholder="Ceritakan pembaruan kondisi atau keluhan terkini...">{{ old('complaint', $booking->complaint) }}</textarea>
+                        <small class="text-muted">Minimal 10 karakter bila diubah; sistem otomatis menghitung ulang label sentimen.</small>
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="form-label">Alasan Pengunduran Jadwal <small class="text-muted">(Opsional)</small></label>
+                        <input type="text" name="reschedule_reason" class="form-control" maxlength="500"
+                               value="{{ old('reschedule_reason') }}" placeholder="Contoh: Penyesuaian jadwal kuliah atau pekerjaan">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary" {{ (isset($availableSchedules) && $availableSchedules->count() > 0) ? '' : 'disabled' }}>
+                        <i class="fas fa-calendar-check me-2"></i>Simpan Jadwal Baru
+                    </button>
                 </div>
             </form>
         </div>

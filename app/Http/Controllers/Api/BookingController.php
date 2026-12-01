@@ -8,6 +8,7 @@ use App\Models\Payment;
 use App\Notifications\BookingConfirmedNotification;
 use App\Notifications\BookingRejectedNotification;
 use App\Notifications\NewBookingNotification;
+use App\Services\NaiveBayesSentimentService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
@@ -46,7 +47,7 @@ class BookingController extends ApiController
     /**
      * Create a new booking.
      */
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, NaiveBayesSentimentService $sentimentService): JsonResponse
     {
         try {
             $request->validate([
@@ -72,6 +73,8 @@ class BookingController extends ApiController
                 return $this->error('Psikolog belum terverifikasi.', 400);
             }
 
+            $classification = $sentimentService->classifyComplaint($request->complaint);
+
             DB::beginTransaction();
 
             try {
@@ -80,6 +83,8 @@ class BookingController extends ApiController
                     'user_id' => Auth::id(),
                     'schedule_id' => $schedule->id,
                     'complaint' => $request->complaint,
+                    'sentiment_label' => $classification['sentiment_label'],
+                    'priority_score' => $classification['priority_score'],
                     'notes' => $request->notes,
                     'status' => 'pending',
                 ]);
@@ -187,32 +192,36 @@ class BookingController extends ApiController
     /**
      * Reschedule a booking.
      */
-    public function reschedule(Request $request, Booking $booking): JsonResponse
+    public function reschedule(Request $request, Booking $booking, NaiveBayesSentimentService $sentimentService): JsonResponse
     {
         try {
             if ((int) $booking->user_id !== (int) Auth::id()) {
                 return $this->error('Unauthorized.', 403);
             }
 
-            if (!in_array($booking->status, ['pending', 'confirmed'])) {
+            if (!in_array($booking->status, ['pending', 'confirmed', 'rescheduled'])) {
                 return $this->error('Booking tidak dapat dijadwalkan ulang.', 400);
             }
 
             $request->validate([
                 'new_schedule_id' => 'required|exists:schedules,id',
+                'complaint' => 'nullable|string|min:10|max:1000',
             ]);
 
             $newSchedule = Schedule::findOrFail($request->new_schedule_id);
 
             // Validate new schedule
-            if (!$newSchedule->is_available || $newSchedule->isBooked()) {
+            if ((int) $newSchedule->id === (int) $booking->schedule_id || !$newSchedule->is_available || $newSchedule->isBooked()) {
                 return $this->error('Jadwal baru tidak tersedia.', 400);
             }
 
             // Must be same psikolog
-            if ($newSchedule->psikolog_id !== $booking->schedule->psikolog_id) {
+            if ((int) $newSchedule->psikolog_id !== (int) $booking->schedule->psikolog_id) {
                 return $this->error('Jadwal baru harus dengan psikolog yang sama.', 400);
             }
+
+            $finalComplaint = $request->filled('complaint') ? trim($request->complaint) : $booking->complaint;
+            $classification = $sentimentService->classifyComplaint($finalComplaint);
 
             DB::beginTransaction();
 
@@ -220,10 +229,13 @@ class BookingController extends ApiController
                 // Release old schedule
                 $booking->schedule->update(['is_available' => true]);
 
-                // Update booking
+                // Update booking + re-classify sentiment
                 $booking->update([
                     'schedule_id' => $newSchedule->id,
                     'status' => 'rescheduled',
+                    'complaint' => $finalComplaint,
+                    'sentiment_label' => $classification['sentiment_label'],
+                    'priority_score' => $classification['priority_score'],
                 ]);
 
                 // Reserve new schedule
@@ -302,7 +314,13 @@ class BookingController extends ApiController
             $query->where('status', $request->status);
         }
 
-        $bookings = $query->orderBy('created_at', 'desc')
+        // Filter by Naive Bayes sentiment label
+        if ($request->filled('sentiment')) {
+            $query->where('sentiment_label', $request->sentiment);
+        }
+
+        $bookings = $query->orderByRaw('COALESCE(priority_score, 0) DESC')
+            ->orderBy('created_at', 'desc')
             ->paginate($request->get('per_page', 10));
 
         return $this->paginated($bookings, 'Daftar booking berhasil diambil.');
@@ -319,7 +337,7 @@ class BookingController extends ApiController
             return $this->error('Unauthorized.', 403);
         }
 
-        if ($booking->status !== 'pending') {
+        if (!in_array($booking->status, ['pending', 'rescheduled'])) {
             return $this->error('Booking tidak dalam status pending.', 400);
         }
 
@@ -355,7 +373,7 @@ class BookingController extends ApiController
                 return $this->error('Unauthorized.', 403);
             }
 
-            if ($booking->status !== 'pending') {
+            if (!in_array($booking->status, ['pending', 'rescheduled'])) {
                 return $this->error('Booking tidak dalam status pending.', 400);
             }
 

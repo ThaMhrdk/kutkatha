@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Schedule;
 use App\Models\Payment;
+use App\Services\NaiveBayesSentimentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +34,7 @@ class BookingController extends Controller
         return view('user.booking.create', compact('schedule'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request, NaiveBayesSentimentService $sentimentService)
     {
         $request->validate([
             'schedule_id' => 'required|exists:schedules,id',
@@ -47,12 +48,16 @@ class BookingController extends Controller
             return back()->with('error', 'Jadwal tidak tersedia.');
         }
 
+        $classification = $sentimentService->classifyComplaint($request->complaint);
+
         DB::beginTransaction();
         try {
             $booking = Booking::create([
                 'user_id' => Auth::id(),
                 'schedule_id' => $schedule->id,
                 'complaint' => $request->complaint,
+                'sentiment_label' => $classification['sentiment_label'],
+                'priority_score' => $classification['priority_score'],
                 'notes' => $request->notes,
                 'status' => 'pending',
             ]);
@@ -86,7 +91,18 @@ class BookingController extends Controller
 
         $booking->load(['schedule.psikolog.user', 'payment', 'consultation']);
 
-        return view('user.booking.show', compact('booking'));
+        $availableSchedules = Schedule::where('psikolog_id', $booking->schedule->psikolog_id)
+            ->where('id', '!=', $booking->schedule_id)
+            ->where('is_available', true)
+            ->whereDate('date', '>=', now()->toDateString())
+            ->whereDoesntHave('bookings', function ($query) {
+                $query->whereIn('status', ['pending', 'confirmed', 'rescheduled']);
+            })
+            ->orderBy('date')
+            ->orderBy('start_time')
+            ->get();
+
+        return view('user.booking.show', compact('booking', 'availableSchedules'));
     }
 
     public function payment(Booking $booking)
@@ -154,5 +170,78 @@ class BookingController extends Controller
 
         return redirect()->route('user.booking.index')
             ->with('success', 'Booking berhasil dibatalkan.');
+    }
+
+    /**
+     * Mengundur jadwal booking (reschedule) secara atomik sekaligus memicu
+     * re-klasifikasi sentimen keluhan melalui NaiveBayesSentimentService.
+     */
+    public function reschedule(Request $request, Booking $booking, NaiveBayesSentimentService $sentimentService)
+    {
+        if ((int) $booking->user_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized');
+        }
+
+        if (!$booking->canBeRescheduled()) {
+            return back()->with('error', 'Booking tidak dapat dijadwalkan ulang.');
+        }
+
+        $request->validate([
+            'new_schedule_id' => 'required|exists:schedules,id',
+            'complaint' => 'nullable|string|min:10|max:1000',
+            'reschedule_reason' => 'nullable|string|max:500',
+        ]);
+
+        $newSchedule = Schedule::findOrFail($request->new_schedule_id);
+
+        if ((int) $newSchedule->id === (int) $booking->schedule_id || !$newSchedule->is_available || $newSchedule->isBooked()) {
+            return back()->with('error', 'Jadwal baru tidak tersedia.');
+        }
+
+        if ((int) $newSchedule->psikolog_id !== (int) $booking->schedule->psikolog_id) {
+            return back()->with('error', 'Jadwal baru harus dengan psikolog yang sama.');
+        }
+
+        $finalComplaint = $request->filled('complaint') ? trim($request->complaint) : $booking->complaint;
+        $classification = $sentimentService->classifyComplaint($finalComplaint);
+
+        $updatedNotes = $booking->notes;
+        if ($request->filled('reschedule_reason')) {
+            $reasonLine = '[Alasan Reschedule]: ' . trim($request->reschedule_reason);
+            $updatedNotes = $updatedNotes ? ($updatedNotes . "\n" . $reasonLine) : $reasonLine;
+        }
+
+        DB::beginTransaction();
+        try {
+            // Release old schedule
+            $booking->schedule->update(['is_available' => true]);
+
+            // Update booking + re-classify sentiment
+            $booking->update([
+                'schedule_id' => $newSchedule->id,
+                'status' => 'rescheduled',
+                'complaint' => $finalComplaint,
+                'sentiment_label' => $classification['sentiment_label'],
+                'priority_score' => $classification['priority_score'],
+                'notes' => $updatedNotes,
+            ]);
+
+            // Reserve new schedule
+            $newSchedule->update(['is_available' => false]);
+
+            DB::commit();
+
+            return redirect()->route('user.booking.show', $booking)
+                ->with(
+                    'success',
+                    'Jadwal booking berhasil diundur ke ' . $newSchedule->date->format('d M Y')
+                    . ' (' . $newSchedule->formatted_time . ') — hasil re-klasifikasi sentimen: '
+                    . $classification['sentiment_label'] . '.'
+                );
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return back()->with('error', 'Terjadi kesalahan saat mengundur jadwal. Silakan coba lagi.');
+        }
     }
 }

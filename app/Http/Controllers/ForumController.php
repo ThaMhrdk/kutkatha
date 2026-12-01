@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ForumTopic;
 use App\Models\ForumPost;
 use App\Models\ForumComment;
+use App\Services\NaiveBayesSentimentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -19,6 +20,7 @@ class ForumController extends Controller
     {
         // Get unique categories from topics
         $categories = ForumTopic::distinct()->pluck('category')->filter()->values();
+        $sentimentClasses = NaiveBayesSentimentService::classes();
 
         // Get pinned topics
         $pinnedTopics = ForumTopic::with('user')
@@ -42,6 +44,16 @@ class ForumController extends Controller
             $query->where('category', request('category'));
         }
 
+        // Filter by sentiment (Naive Bayes)
+        if (request('sentiment')) {
+            $query->where('sentiment_label', request('sentiment'));
+        }
+
+        // Sort by urgency if requested
+        if (request('sort') === 'urgent') {
+            $query->orderByRaw(NaiveBayesSentimentService::sentimentOrderSql());
+        }
+
         $topics = $query->latest()->paginate(15);
 
         // Stats for sidebar
@@ -57,7 +69,16 @@ class ForumController extends Controller
             ->limit(5)
             ->get();
 
-        return view('forum.index', compact('topics', 'categories', 'pinnedTopics', 'totalTopics', 'totalPosts', 'activeMembers', 'topContributors'));
+        return view('forum.index', compact(
+            'topics',
+            'categories',
+            'sentimentClasses',
+            'pinnedTopics',
+            'totalTopics',
+            'totalPosts',
+            'activeMembers',
+            'topContributors'
+        ));
     }
 
     public function create()
@@ -65,7 +86,7 @@ class ForumController extends Controller
         return view('forum.create');
     }
 
-    public function store(Request $request)
+    public function store(Request $request, NaiveBayesSentimentService $sentimentService)
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
@@ -73,13 +94,21 @@ class ForumController extends Controller
             'description' => 'nullable|string',
         ]);
 
-        $validated['slug'] = Str::slug($validated['title']);
+        $baseSlug = Str::slug($validated['title']);
+        $validated['slug'] = ForumTopic::where('slug', $baseSlug)->exists()
+            ? $baseSlug . '-' . Str::lower(Str::random(5))
+            : $baseSlug;
         $validated['user_id'] = auth()->id();
+        $validated['is_anonymous'] = $request->boolean('is_anonymous');
+        $validated['sentiment_label'] = $sentimentService->categorizeForumTopic(
+            $validated['title'],
+            $validated['description'] ?? ''
+        );
 
         ForumTopic::create($validated);
 
         return redirect()->route('forum.index')
-            ->with('success', 'Topik forum berhasil dibuat');
+            ->with('success', 'Topik forum berhasil dibuat dan dikategorikan (' . $validated['sentiment_label'] . ').');
     }
 
     public function topic(ForumTopic $topic)

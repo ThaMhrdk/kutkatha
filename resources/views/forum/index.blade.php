@@ -17,12 +17,12 @@
 
             <div class="card mb-4">
                 <div class="card-body">
-                    <form action="{{ route('forum.index') }}" method="GET" class="row g-3">
-                        <div class="col-md-6">
+                    <form action="{{ route('forum.index') }}" method="GET" class="row g-2 align-items-center">
+                        <div class="col-md-3">
                             <input type="text" name="search" class="form-control" placeholder="Cari topik..."
                                    value="{{ request('search') }}">
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <select name="category" class="form-select">
                                 <option value="">Semua Kategori</option>
                                 @foreach($categories as $category)
@@ -32,8 +32,24 @@
                                 @endforeach
                             </select>
                         </div>
+                        <div class="col-md-3">
+                            <select name="sentiment" class="form-select">
+                                <option value="">Semua Sentimen (ML)</option>
+                                @foreach($sentimentClasses as $sentiment)
+                                <option value="{{ $sentiment }}" {{ request('sentiment') == $sentiment ? 'selected' : '' }}>
+                                    {{ $sentiment }}
+                                </option>
+                                @endforeach
+                            </select>
+                        </div>
                         <div class="col-md-2">
-                            <button type="submit" class="btn btn-outline-primary w-100">
+                            <select name="sort" class="form-select">
+                                <option value="">Terbaru</option>
+                                <option value="urgent" {{ request('sort') == 'urgent' ? 'selected' : '' }}>Prioritas Sentimen ML</option>
+                            </select>
+                        </div>
+                        <div class="col-md-1">
+                            <button type="submit" class="btn btn-outline-primary w-100" title="Cari &amp; Saring">
                                 <i class="fas fa-search"></i>
                             </button>
                         </div>
@@ -47,14 +63,15 @@
                 @foreach($pinnedTopics as $topic)
                 <div class="card mb-2 border-primary">
                     <div class="card-body py-3">
-                        <div class="d-flex justify-content-between">
+                        <div class="d-flex justify-content-between align-items-center gap-2">
                             <div>
-                                <span class="badge bg-primary me-2">Pinned</span>
-                                <a href="{{ route('forum.topic', $topic) }}" class="text-decoration-none fw-bold">
+                                <span class="badge bg-primary me-1">Pinned</span>
+                                {!! $topic->sentiment_badge !!}
+                                <a href="{{ route('forum.topic', $topic) }}" class="text-decoration-none fw-bold ms-1">
                                     {{ $topic->title }}
                                 </a>
                             </div>
-                            <small class="text-muted">{{ $topic->posts_count }} balasan</small>
+                            <small class="text-muted text-nowrap">{{ $topic->posts_count }} balasan</small>
                         </div>
                     </div>
                 </div>
@@ -74,7 +91,7 @@
                                 <img src="{{ $topic->user->photo_url }}" alt="" class="rounded-circle me-3"
                                      style="width: 48px; height: 48px; object-fit: cover;">
                                 <div class="flex-grow-1">
-                                    <div class="d-flex justify-content-between align-items-start">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
                                         <div>
                                             <a href="{{ route('forum.topic', $topic) }}" class="text-decoration-none">
                                                 <h6 class="mb-1">
@@ -85,14 +102,17 @@
                                                 </h6>
                                             </a>
                                             <small class="text-muted">
-                                                oleh <strong>{{ $topic->user->name }}</strong>
-                                                @if($topic->user->role == 'psikolog')
+                                                oleh <strong>{{ $topic->author_name }}</strong>
+                                                @if(!$topic->is_anonymous && $topic->user->role == 'psikolog')
                                                     <span class="badge bg-success">Psikolog</span>
                                                 @endif
                                                 • {{ $topic->created_at->diffForHumans() }}
                                             </small>
                                         </div>
-                                        <span class="badge bg-secondary">{{ $topic->category }}</span>
+                                        <div class="d-flex flex-wrap gap-1 justify-content-end">
+                                            <span class="badge bg-secondary">{{ $topic->category }}</span>
+                                            {!! $topic->sentiment_badge !!}
+                                        </div>
                                     </div>
                                     <p class="text-muted small mb-2 mt-2">{{ Str::limit($topic->description, 150) }}</p>
                                     <div class="d-flex text-muted small">

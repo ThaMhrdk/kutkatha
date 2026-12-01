@@ -18,15 +18,29 @@
                 <select name="status" class="form-select">
                     <option value="">Semua Status</option>
                     <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
+                    <option value="rescheduled" {{ request('status') == 'rescheduled' ? 'selected' : '' }}>Dijadwalkan Ulang</option>
                     <option value="confirmed" {{ request('status') == 'confirmed' ? 'selected' : '' }}>Dikonfirmasi</option>
                     <option value="completed" {{ request('status') == 'completed' ? 'selected' : '' }}>Selesai</option>
                     <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>Dibatalkan</option>
                 </select>
             </div>
             <div class="col-md-4">
+                <select name="sentiment" class="form-select">
+                    <option value="">Semua Sentimen (Triase ML)</option>
+                    @foreach($sentimentClasses as $sentiment)
+                    <option value="{{ $sentiment }}" {{ request('sentiment') == $sentiment ? 'selected' : '' }}>
+                        {{ $sentiment }}
+                    </option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-4">
                 <button type="submit" class="btn btn-outline-primary">
                     <i class="fas fa-filter me-2"></i>Filter
                 </button>
+                @if(request()->filled('status') || request()->filled('sentiment'))
+                <a href="{{ route('psikolog.booking.index') }}" class="btn btn-outline-secondary ms-1">Reset</a>
+                @endif
             </div>
         </form>
 
@@ -40,6 +54,7 @@
                             <th>Tanggal</th>
                             <th>Waktu</th>
                             <th>Tipe</th>
+                            <th>Prioritas Sentimen (ML)</th>
                             <th>Status</th>
                             <th>Pembayaran</th>
                             <th>Aksi</th>
@@ -53,6 +68,7 @@
                             <td>{{ $booking->schedule->date->format('d M Y') }}</td>
                             <td>{{ $booking->schedule->formatted_time }}</td>
                             <td>{{ $booking->schedule->consultation_type_name }}</td>
+                            <td>{!! $booking->sentiment_badge !!}</td>
                             <td>{!! $booking->status_badge !!}</td>
                             <td>
                                 @if($booking->payment)
@@ -66,7 +82,7 @@
                                     <a href="{{ route('psikolog.booking.show', $booking) }}" class="btn btn-sm btn-outline-primary">
                                         <i class="fas fa-eye"></i>
                                     </a>
-                                    @if($booking->status == 'pending')
+                                    @if(in_array($booking->status, ['pending', 'rescheduled']))
                                         <form action="{{ route('psikolog.booking.confirm', $booking) }}" method="POST">
                                             @csrf
                                             <button type="submit" class="btn btn-sm btn-outline-success" title="Konfirmasi">

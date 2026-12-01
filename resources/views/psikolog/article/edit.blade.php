@@ -32,6 +32,9 @@
                     <select name="category" class="form-select @error('category') is-invalid @enderror" required>
                         <option value="">Pilih Kategori</option>
                         <option value="Kesehatan Mental" {{ old('category', $article->category) == 'Kesehatan Mental' ? 'selected' : '' }}>Kesehatan Mental</option>
+                        <option value="Kecemasan" {{ old('category', $article->category) == 'Kecemasan' ? 'selected' : '' }}>Kecemasan</option>
+                        <option value="Stres Berat" {{ old('category', $article->category) == 'Stres Berat' ? 'selected' : '' }}>Stres Berat</option>
+                        <option value="Depresi" {{ old('category', $article->category) == 'Depresi' ? 'selected' : '' }}>Depresi</option>
                         <option value="Parenting" {{ old('category', $article->category) == 'Parenting' ? 'selected' : '' }}>Parenting</option>
                         <option value="Hubungan" {{ old('category', $article->category) == 'Hubungan' ? 'selected' : '' }}>Hubungan</option>
                         <option value="Karir" {{ old('category', $article->category) == 'Karir' ? 'selected' : '' }}>Karir</option>

@@ -16,8 +16,9 @@
             <!-- Topic -->
             <div class="card mb-4">
                 <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                    <div>
-                        <span class="badge bg-secondary me-2">{{ $topic->category }}</span>
+                    <div class="d-flex flex-wrap align-items-center gap-1">
+                        <span class="badge bg-secondary">{{ $topic->category }}</span>
+                        {!! $topic->sentiment_badge !!}
                         @if($topic->is_pinned)
                             <span class="badge bg-primary">Pinned</span>
                         @endif
@@ -163,6 +164,10 @@
                     <h5 class="mb-0">Info Topik</h5>
                 </div>
                 <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Deteksi Sentimen</span>
+                        <span>{!! $topic->sentiment_badge !!}</span>
+                    </div>
                     <div class="d-flex justify-content-between mb-2">
                         <span class="text-muted">Dibuat</span>
                         <span>{{ $topic->created_at->format('d M Y') }}</span>

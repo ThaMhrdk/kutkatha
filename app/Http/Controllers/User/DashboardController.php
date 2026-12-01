@@ -6,18 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Consultation;
 use App\Models\Article;
+use App\Services\NaiveBayesSentimentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(NaiveBayesSentimentService $sentimentService)
     {
         $user = Auth::user();
 
         $upcomingBookings = Booking::with(['schedule.psikolog.user'])
             ->where('user_id', $user->id)
-            ->whereIn('status', ['pending', 'confirmed'])
+            ->whereIn('status', ['pending', 'confirmed', 'rescheduled'])
             ->whereHas('schedule', function($q) {
                 $q->where('date', '>=', now()->toDateString());
             })
@@ -34,6 +35,8 @@ class DashboardController extends Controller
             ->take(3)
             ->get();
 
-        return view('user.dashboard', compact('upcomingBookings', 'completedConsultations', 'latestArticles'));
+        $recommendation = $sentimentService->recommendArticlesForUser($user, 3);
+
+        return view('user.dashboard', compact('upcomingBookings', 'completedConsultations', 'latestArticles', 'recommendation'));
     }
 }

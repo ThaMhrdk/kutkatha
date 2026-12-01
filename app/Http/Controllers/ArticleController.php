@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
+use App\Services\NaiveBayesSentimentService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ArticleController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, NaiveBayesSentimentService $sentimentService)
     {
         $query = Article::with('author')->published();
 
@@ -36,7 +38,9 @@ class ArticleController extends Controller
             ->take(5)
             ->get();
 
-        return view('articles.index', compact('articles', 'categories', 'featuredArticle', 'popularArticles'));
+        $recommendation = $sentimentService->recommendArticlesForUser(Auth::user(), 3);
+
+        return view('articles.index', compact('articles', 'categories', 'featuredArticle', 'popularArticles', 'recommendation'));
     }
 
     public function show(Article $article)

@@ -8,6 +8,53 @@
         <div class="col-lg-8">
             <h2 class="mb-4">Artikel Kesehatan Mental</h2>
 
+            @if(isset($recommendation) && $recommendation['articles']->count() > 0)
+            <div class="card border-primary border-opacity-25 shadow-sm mb-4" id="recommended-articles-section">
+                <div class="card-header bg-primary-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <h5 class="mb-1 text-primary-custom">
+                            <i class="fas fa-sparkles me-2 text-warning"></i>Rekomendasi Artikel Untuk Anda
+                        </h5>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            @if(!$recommendation['is_fallback'] && $recommendation['sentiment_label'])
+                                {!! \App\Services\NaiveBayesSentimentService::renderBadge($recommendation['sentiment_label']) !!}
+                            @endif
+                            <small class="text-muted fw-medium">{{ $recommendation['reason'] }}</small>
+                        </div>
+                    </div>
+                    <span class="badge bg-info text-dark">Dummy ML &middot; Naive Bayes</span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        @foreach($recommendation['articles'] as $recArticle)
+                        <div class="col-md-4">
+                            <div class="card h-100 border">
+                                <div class="card-body d-flex flex-column">
+                                    <div class="mb-2">
+                                        <span class="badge bg-secondary">{{ $recArticle->category }}</span>
+                                    </div>
+                                    <h6 class="card-title">
+                                        <a href="{{ route('articles.show', $recArticle) }}" class="text-decoration-none text-dark">
+                                            {{ Str::limit($recArticle->title, 55) }}
+                                        </a>
+                                    </h6>
+                                    <p class="card-text text-muted small flex-grow-1 mb-2">
+                                        {{ Str::limit($recArticle->excerpt, 80) }}
+                                    </p>
+                                    <small class="text-muted">
+                                        <i class="fas fa-eye me-1"></i>{{ $recArticle->views_count }} views
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+            @endif
+
+            <h4 class="mb-3">Semua Artikel Kesehatan Mental</h4>
+
             <div class="card mb-4">
                 <div class="card-body">
                     <form action="{{ route('articles.index') }}" method="GET" class="row g-3">

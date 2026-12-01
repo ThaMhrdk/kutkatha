@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Models\Article;
+use App\Services\NaiveBayesSentimentService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
@@ -65,6 +66,23 @@ class ArticleController extends ApiController
         $article->load('author');
 
         return $this->success($article, 'Detail artikel berhasil diambil.');
+    }
+
+    /**
+     * Get personalized article recommendations for authenticated user (Naive Bayes).
+     */
+    public function recommended(Request $request, NaiveBayesSentimentService $sentimentService): JsonResponse
+    {
+        $limit = max(1, min((int) $request->get('limit', 3), 10));
+        $recommendation = $sentimentService->recommendArticlesForUser($request->user(), $limit);
+
+        return $this->success([
+            'sentiment_label' => $recommendation['sentiment_label'],
+            'reason' => $recommendation['reason'],
+            'is_fallback' => $recommendation['is_fallback'],
+            'is_dummy' => $recommendation['is_dummy'],
+            'articles' => $recommendation['articles'],
+        ], 'Rekomendasi artikel berhasil diambil.');
     }
 
     /**

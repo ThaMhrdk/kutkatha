@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Models\ForumTopic;
 use App\Models\ForumPost;
 use App\Models\ForumComment;
+use App\Services\NaiveBayesSentimentService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
@@ -26,6 +27,11 @@ class ForumController extends ApiController
             $query->where('category', $request->category);
         }
 
+        // Filter by Naive Bayes sentiment label
+        if ($request->filled('sentiment')) {
+            $query->where('sentiment_label', $request->sentiment);
+        }
+
         // Search
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
@@ -35,6 +41,10 @@ class ForumController extends ApiController
         }
 
         // Sorting
+        if ($request->get('sort') === 'urgent') {
+            $query->orderByRaw(NaiveBayesSentimentService::sentimentOrderSql());
+        }
+
         $query->orderByDesc('is_pinned')
               ->orderByDesc('created_at');
 
@@ -46,7 +56,7 @@ class ForumController extends ApiController
     /**
      * Create a new topic.
      */
-    public function storeTopic(Request $request): JsonResponse
+    public function storeTopic(Request $request, NaiveBayesSentimentService $sentimentService): JsonResponse
     {
         try {
             $request->validate([
@@ -56,12 +66,15 @@ class ForumController extends ApiController
                 'is_anonymous' => 'boolean',
             ]);
 
+            $sentimentLabel = $sentimentService->categorizeForumTopic($request->title, $request->description);
+
             $topic = ForumTopic::create([
                 'user_id' => Auth::id(),
                 'title' => $request->title,
                 'slug' => Str::slug($request->title) . '-' . Str::random(5),
                 'category' => $request->category,
                 'description' => $request->description,
+                'sentiment_label' => $sentimentLabel,
                 'is_anonymous' => $request->boolean('is_anonymous'),
             ]);
 

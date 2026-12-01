@@ -113,6 +113,7 @@ Route::middleware(['auth', 'role:user'])->prefix('user')->name('user.')->group(f
     Route::get('/booking/{booking}/payment', [UserBookingController::class, 'payment'])->name('booking.payment');
     Route::post('/booking/{booking}/payment', [UserBookingController::class, 'processPayment'])->name('booking.process-payment');
     Route::post('/booking/{booking}/cancel', [UserBookingController::class, 'cancel'])->name('booking.cancel');
+    Route::post('/booking/{booking}/reschedule', [UserBookingController::class, 'reschedule'])->name('booking.reschedule');
 
     // Consultation
     Route::get('/consultation', [UserConsultationController::class, 'index'])->name('consultation.index');
