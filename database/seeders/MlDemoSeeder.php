@@ -94,6 +94,37 @@ class MlDemoSeeder extends Seeder
             })->first() ?? $psikolog;
 
             if ($patient !== null && $targetPsikolog !== null) {
+                $existingFutureCount = Schedule::where('psikolog_id', $targetPsikolog->id)
+                    ->where('is_available', true)
+                    ->whereDate('date', '>=', now()->toDateString())
+                    ->count();
+
+                if ($existingFutureCount < 6) {
+                    $slotTemplates = [
+                        ['offset' => 1, 'start' => '09:00', 'end' => '10:00', 'type' => 'chat'],
+                        ['offset' => 1, 'start' => '14:00', 'end' => '15:00', 'type' => 'online'],
+                        ['offset' => 2, 'start' => '09:00', 'end' => '10:00', 'type' => 'chat'],
+                        ['offset' => 2, 'start' => '14:00', 'end' => '15:00', 'type' => 'offline'],
+                        ['offset' => 3, 'start' => '09:00', 'end' => '10:00', 'type' => 'chat'],
+                        ['offset' => 3, 'start' => '14:00', 'end' => '15:00', 'type' => 'online'],
+                    ];
+
+                    foreach ($slotTemplates as $tpl) {
+                        Schedule::firstOrCreate(
+                            [
+                                'psikolog_id' => $targetPsikolog->id,
+                                'date' => now()->addDays($tpl['offset'])->toDateString(),
+                                'start_time' => $tpl['start'],
+                            ],
+                            [
+                                'end_time' => $tpl['end'],
+                                'consultation_type' => $tpl['type'],
+                                'is_available' => true,
+                            ]
+                        );
+                    }
+                }
+
                 $availableSlots = Schedule::where('psikolog_id', $targetPsikolog->id)
                     ->where('is_available', true)
                     ->whereDate('date', '>=', now()->toDateString())
