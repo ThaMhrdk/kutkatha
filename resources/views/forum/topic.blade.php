@@ -18,7 +18,9 @@
                 <div class="card-header bg-white d-flex justify-content-between align-items-center">
                     <div class="d-flex flex-wrap align-items-center gap-1">
                         <span class="badge bg-secondary">{{ $topic->category }}</span>
-                        {!! $topic->sentiment_badge !!}
+                        @if(!empty($canSeeTriage))
+                            {!! $topic->sentiment_badge !!}
+                        @endif
                         @if($topic->is_pinned)
                             <span class="badge bg-primary">Pinned</span>
                         @endif
@@ -32,12 +34,12 @@
                     <h4 class="mb-3">{{ $topic->title }}</h4>
 
                     <div class="d-flex mb-4">
-                        <img src="{{ $topic->user->photo_url }}" alt="" class="rounded-circle me-3"
+                        <img src="{{ $topic->is_anonymous ? asset('images/default-avatar.svg') : $topic->user->photo_url }}" alt="" class="rounded-circle me-3"
                              style="width: 48px; height: 48px; object-fit: cover;">
                         <div>
                             <p class="mb-0 fw-bold">
-                                {{ $topic->user->name }}
-                                @if($topic->user->role == 'psikolog')
+                                {{ $topic->author_name }}
+                                @if(!$topic->is_anonymous && $topic->user->role == 'psikolog')
                                     <span class="badge bg-success">Psikolog</span>
                                 @endif
                             </p>
@@ -164,10 +166,12 @@
                     <h5 class="mb-0">Info Topik</h5>
                 </div>
                 <div class="card-body">
+                    @if(!empty($canSeeTriage))
                     <div class="d-flex justify-content-between mb-2">
                         <span class="text-muted">Deteksi Sentimen</span>
                         <span>{!! $topic->sentiment_badge !!}</span>
                     </div>
+                    @endif
                     <div class="d-flex justify-content-between mb-2">
                         <span class="text-muted">Dibuat</span>
                         <span>{{ $topic->created_at->format('d M Y') }}</span>

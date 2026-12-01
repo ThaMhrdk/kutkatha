@@ -146,7 +146,8 @@ class NaiveBayesSentimentServiceTest extends TestCase
         $personalized = $this->service->recommendArticlesForUser($patient, 3);
         $this->assertFalse($personalized['is_fallback']);
         $this->assertSame('Kecemasan', $personalized['sentiment_label']);
-        $this->assertStringContainsString('Kecemasan', $personalized['reason']);
+        $this->assertStringNotContainsString('Kecemasan', $personalized['reason']);
+        $this->assertStringContainsString('Kecemasan', $personalized['clinical_reason']);
         $this->assertSame($articleCemas->id, $personalized['articles']->first()->id);
     }
 }

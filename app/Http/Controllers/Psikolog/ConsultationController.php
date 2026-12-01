@@ -76,6 +76,10 @@ class ConsultationController extends Controller
     {
         $this->authorize('manage', $consultation);
 
+        if ($consultation->isCompleted()) {
+            return back()->with('error', 'Konsultasi telah selesai dan tidak dapat menerima pesan baru.');
+        }
+
         $request->validate([
             'message' => 'required|string|max:1000',
             'attachment' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
@@ -100,12 +104,27 @@ class ConsultationController extends Controller
     {
         $this->authorize('manage', $consultation);
 
+        if ($consultation->isCompleted()) {
+            return redirect()->route('psikolog.consultation.show', $consultation)
+                ->with('info', 'Konsultasi ini sudah selesai.');
+        }
+
         $request->validate([
-            'summary' => 'required|string|min:20',
-            'diagnosis' => 'nullable|string',
-            'recommendation' => 'required|string|min:20',
-            'follow_up_notes' => 'nullable|string',
+            'summary' => 'required|string|min:20|max:3000',
+            'diagnosis' => 'nullable|string|max:1000',
+            'recommendation' => 'required|string|min:20|max:3000',
+            'follow_up_notes' => 'nullable|string|max:1000',
             'next_session_date' => 'nullable|date|after:today',
+        ], [
+            'summary.required' => 'Ringkasan konsultasi wajib diisi.',
+            'summary.min' => 'Ringkasan konsultasi minimal 20 karakter.',
+            'summary.max' => 'Ringkasan konsultasi maksimal 3.000 karakter.',
+            'diagnosis.max' => 'Diagnosis maksimal 1.000 karakter.',
+            'recommendation.required' => 'Rekomendasi wajib diisi.',
+            'recommendation.min' => 'Rekomendasi minimal 20 karakter.',
+            'recommendation.max' => 'Rekomendasi maksimal 3.000 karakter.',
+            'follow_up_notes.max' => 'Catatan tindak lanjut maksimal 1.000 karakter.',
+            'next_session_date.after' => 'Tanggal sesi berikutnya harus setelah hari ini.',
         ]);
 
         $consultation->update([

@@ -19,11 +19,15 @@
             <div class="row g-3">
                 <div class="col-md-8">
                     <label class="form-label">Judul Artikel <span class="text-danger">*</span></label>
-                    <input type="text" name="title" class="form-control @error('title') is-invalid @enderror"
-                           value="{{ old('title') }}" required>
+                    <input type="text" name="title" id="articleTitleInput" class="form-control @error('title') is-invalid @enderror"
+                           value="{{ old('title') }}" maxlength="255" required>
                     @error('title')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
+                    <div class="d-flex justify-content-between mt-1">
+                        <small class="text-muted">Maksimal 255 karakter</small>
+                        <small class="text-muted"><span data-char-count="articleTitleInput">{{ strlen(old('title', '')) }}</span>/255</small>
+                    </div>
                 </div>
 
                 <div class="col-md-4">
@@ -46,22 +50,29 @@
                 </div>
 
                 <div class="col-12">
-                    <label class="form-label">Ringkasan <span class="text-danger">*</span></label>
-                    <textarea name="excerpt" class="form-control @error('excerpt') is-invalid @enderror"
-                              rows="2" required>{{ old('excerpt') }}</textarea>
-                    <small class="text-muted">Ringkasan singkat yang akan ditampilkan di daftar artikel</small>
+                    <label class="form-label">Ringkasan <small class="text-muted">(Opsional)</small></label>
+                    <textarea name="excerpt" id="articleExcerptInput" class="form-control @error('excerpt') is-invalid @enderror"
+                              rows="2" maxlength="500">{{ old('excerpt') }}</textarea>
                     @error('excerpt')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
+                    <div class="d-flex justify-content-between mt-1">
+                        <small class="text-muted">Ringkasan singkat di daftar artikel (maksimal 500 karakter)</small>
+                        <small class="text-muted"><span data-char-count="articleExcerptInput">{{ strlen(old('excerpt', '')) }}</span>/500</small>
+                    </div>
                 </div>
 
                 <div class="col-12">
                     <label class="form-label">Konten Artikel <span class="text-danger">*</span></label>
-                    <textarea name="content" class="form-control @error('content') is-invalid @enderror"
-                              rows="15" required>{{ old('content') }}</textarea>
+                    <textarea name="content" id="articleContentInput" class="form-control @error('content') is-invalid @enderror"
+                              rows="15" minlength="100" required>{{ old('content') }}</textarea>
                     @error('content')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
+                    <div class="d-flex justify-content-between mt-1">
+                        <small class="text-muted">Minimal 100 karakter</small>
+                        <small class="text-muted"><span data-char-count="articleContentInput">{{ strlen(old('content', '')) }}</span> karakter</small>
+                    </div>
                 </div>
 
                 <div class="col-md-6">
@@ -81,12 +92,6 @@
                         <option value="published" {{ old('status') == 'published' ? 'selected' : '' }}>Publish Sekarang</option>
                     </select>
                 </div>
-
-                <div class="col-12">
-                    <label class="form-label">Tags</label>
-                    <input type="text" name="tags" class="form-control" value="{{ old('tags') }}"
-                           placeholder="Pisahkan dengan koma: depresi, anxiety, stress">
-                </div>
             </div>
 
             <div class="mt-4">
@@ -100,4 +105,19 @@
         </form>
     </div>
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('[data-char-count]').forEach(function(counter) {
+        const input = document.getElementById(counter.dataset.charCount);
+        if (input) {
+            const update = () => { counter.textContent = input.value.length; };
+            input.addEventListener('input', update);
+            update();
+        }
+    });
+});
+</script>
+@endpush
 @endsection

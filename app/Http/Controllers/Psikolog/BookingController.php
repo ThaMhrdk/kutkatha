@@ -110,7 +110,11 @@ class BookingController extends Controller
         }
 
         $request->validate([
-            'cancel_reason' => 'required|string|min:10',
+            'cancel_reason' => 'required|string|min:10|max:500',
+        ], [
+            'cancel_reason.required' => 'Alasan penolakan wajib diisi.',
+            'cancel_reason.min' => 'Alasan penolakan minimal 10 karakter.',
+            'cancel_reason.max' => 'Alasan penolakan maksimal 500 karakter.',
         ]);
 
         $booking->update([

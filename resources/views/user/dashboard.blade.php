@@ -61,7 +61,6 @@
                                     <th>Psikolog</th>
                                     <th>Tanggal</th>
                                     <th>Waktu</th>
-                                    <th>Sentimen (ML)</th>
                                     <th>Status</th>
                                     <th>Aksi</th>
                                 </tr>
@@ -73,7 +72,6 @@
                                     <td>{{ $booking->schedule->psikolog->user->name }}</td>
                                     <td>{{ $booking->schedule->date->format('d M Y') }}</td>
                                     <td>{{ $booking->schedule->formatted_time }}</td>
-                                    <td>{!! $booking->sentiment_badge !!}</td>
                                     <td>{!! $booking->status_badge !!}</td>
                                     <td>
                                         <a href="{{ route('user.booking.show', $booking) }}" class="btn btn-sm btn-outline-primary">
@@ -101,18 +99,14 @@
     <div class="col-lg-4">
         @if(isset($recommendation) && $recommendation['articles']->count() > 0)
         <div class="card mb-4 border-primary border-opacity-25" id="dashboard-recommended-articles">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <div class="card-header bg-white">
                 <h5 class="mb-0 fs-6 fw-bold text-primary-custom">
                     <i class="fas fa-sparkles text-warning me-2"></i>Rekomendasi Artikel Untuk Anda
                 </h5>
-                <span class="badge bg-info text-dark">Dummy ML</span>
             </div>
             <div class="card-body">
                 <div class="mb-3">
-                    @if(!$recommendation['is_fallback'] && $recommendation['sentiment_label'])
-                        {!! \App\Services\NaiveBayesSentimentService::renderBadge($recommendation['sentiment_label']) !!}
-                    @endif
-                    <small class="text-muted d-block mt-1">{{ $recommendation['reason'] }}</small>
+                    <small class="text-muted d-block">{{ $recommendation['reason'] }}</small>
                 </div>
                 @foreach($recommendation['articles'] as $recArticle)
                 <div class="d-flex mb-3 pb-3 border-bottom">

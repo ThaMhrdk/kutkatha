@@ -44,11 +44,6 @@
                 <h6 class="text-muted mb-3">Keluhan</h6>
                 <p>{{ $booking->complaint }}</p>
 
-                <div class="mb-3">
-                    <small class="text-muted d-block mb-1">Klasifikasi Sentimen Keluhan (Naive Bayes &middot; Dummy ML)</small>
-                    {!! $booking->sentiment_badge !!}
-                </div>
-
                 @if($booking->notes)
                 <h6 class="text-muted mb-3">Catatan</h6>
                 <p>{{ $booking->notes }}</p>
@@ -218,8 +213,16 @@
                     <p>Apakah Anda yakin ingin membatalkan booking ini?</p>
                     <div class="mb-3">
                         <label class="form-label">Alasan Pembatalan <span class="text-danger">*</span></label>
-                        <textarea name="cancel_reason" class="form-control" rows="3" required
-                                  placeholder="Masukkan alasan pembatalan..."></textarea>
+                        <textarea name="cancel_reason" id="cancelReasonInput" class="form-control @error('cancel_reason') is-invalid @enderror"
+                                  rows="3" minlength="10" maxlength="500" required
+                                  placeholder="Masukkan alasan pembatalan...">{{ old('cancel_reason') }}</textarea>
+                        @error('cancel_reason')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        <div class="d-flex justify-content-between mt-1">
+                            <small class="text-muted">Minimal 10 karakter, maksimal 500 karakter</small>
+                            <small class="text-muted"><span id="cancelReasonCount">{{ strlen(old('cancel_reason', '')) }}</span>/500</small>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -245,14 +248,17 @@
                     <div class="mb-3">
                         <label class="form-label">Pilih Slot Jadwal Baru <span class="text-danger">*</span></label>
                         @if(isset($availableSchedules) && $availableSchedules->count() > 0)
-                        <select name="new_schedule_id" class="form-select" required>
+                        <select name="new_schedule_id" class="form-select @error('new_schedule_id') is-invalid @enderror" required>
                             <option value="">-- Pilih Tanggal &amp; Jam Tersedia --</option>
                             @foreach($availableSchedules as $slot)
-                            <option value="{{ $slot->id }}">
+                            <option value="{{ $slot->id }}" {{ old('new_schedule_id') == $slot->id ? 'selected' : '' }}>
                                 {{ $slot->date->format('d M Y') }} | {{ $slot->formatted_time }} ({{ $slot->consultation_type_name }})
                             </option>
                             @endforeach
                         </select>
+                        @error('new_schedule_id')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                         @else
                         <div class="alert alert-warning mb-0 small">
                             Belum ada slot jadwal pengganti lain yang tersedia untuk psikolog ini.
@@ -261,16 +267,27 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Perbarui Keluhan Terkini <small class="text-muted">(Memicu Re-klasifikasi Naive Bayes)</small></label>
-                        <textarea name="complaint" class="form-control" rows="3" minlength="10" maxlength="1000"
+                        <label class="form-label">Perbarui Keluhan Terkini <small class="text-muted">(Opsional)</small></label>
+                        <textarea name="complaint" id="rescheduleComplaintInput" class="form-control @error('complaint') is-invalid @enderror"
+                                  rows="3" minlength="10" maxlength="1000"
                                   placeholder="Ceritakan pembaruan kondisi atau keluhan terkini...">{{ old('complaint', $booking->complaint) }}</textarea>
-                        <small class="text-muted">Minimal 10 karakter bila diubah; sistem otomatis menghitung ulang label sentimen.</small>
+                        @error('complaint')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        <div class="d-flex justify-content-between mt-1">
+                            <small class="text-muted">Opsional; minimal 10 karakter (maksimal 1.000 karakter) jika ingin memperbarui informasi keluhan untuk psikolog.</small>
+                            <small class="text-muted text-nowrap ms-2"><span id="rescheduleComplaintCount">{{ strlen(old('complaint', $booking->complaint ?? '')) }}</span>/1000</small>
+                        </div>
                     </div>
 
                     <div class="mb-0">
                         <label class="form-label">Alasan Pengunduran Jadwal <small class="text-muted">(Opsional)</small></label>
-                        <input type="text" name="reschedule_reason" class="form-control" maxlength="500"
+                        <input type="text" name="reschedule_reason" class="form-control @error('reschedule_reason') is-invalid @enderror" maxlength="500"
                                value="{{ old('reschedule_reason') }}" placeholder="Contoh: Penyesuaian jadwal kuliah atau pekerjaan">
+                        @error('reschedule_reason')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        <small class="text-muted">Maksimal 500 karakter</small>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -283,4 +300,29 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    [
+        ['cancelReasonInput', 'cancelReasonCount'],
+        ['rescheduleComplaintInput', 'rescheduleComplaintCount']
+    ].forEach(function(pair) {
+        const el = document.getElementById(pair[0]);
+        const cnt = document.getElementById(pair[1]);
+        if (el && cnt) {
+            const update = () => { cnt.textContent = el.value.length; };
+            el.addEventListener('input', update);
+            update();
+        }
+    });
+
+    @if($errors->has('cancel_reason'))
+        new bootstrap.Modal(document.getElementById('cancelModal')).show();
+    @elseif($errors->hasAny(['new_schedule_id', 'complaint', 'reschedule_reason']))
+        new bootstrap.Modal(document.getElementById('rescheduleModal')).show();
+    @endif
+});
+</script>
+@endpush
 @endsection

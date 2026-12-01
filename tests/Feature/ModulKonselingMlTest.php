@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Article;
 use App\Models\Booking;
+use App\Models\Consultation;
 use App\Models\ForumTopic;
 use App\Models\Payment;
 use App\Models\Psikolog;
@@ -223,16 +224,21 @@ class ModulKonselingMlTest extends TestCase
             ->assertJsonPath('data.sentiment_label', 'Depresi/Mendesak')
             ->assertJsonPath('data.is_fallback', false);
 
-        // Web /articles dan /user/dashboard merender blok Rekomendasi Artikel Untuk Anda
+        // Web /articles dan /user/dashboard merender blok Rekomendasi Artikel Untuk Anda tanpa label triase klinis
         $this->actingAs($this->patient)
             ->get(route('articles.index'))
             ->assertStatus(200)
-            ->assertSee('Rekomendasi Artikel Untuk Anda');
+            ->assertSee('Rekomendasi Artikel Untuk Anda')
+            ->assertDontSee('Depresi/Mendesak')
+            ->assertDontSee('Dummy ML');
 
         $this->actingAs($this->patient)
             ->get(route('user.dashboard'))
             ->assertStatus(200)
-            ->assertSee('Rekomendasi Artikel Untuk Anda');
+            ->assertSee('Rekomendasi Artikel Untuk Anda')
+            ->assertDontSee('Depresi/Mendesak')
+            ->assertDontSee('Dummy ML')
+            ->assertDontSee('Sentimen (ML)');
     }
 
     public function test_forum_web_and_api_auto_categorize_and_filter_by_sentiment(): void
@@ -243,7 +249,8 @@ class ModulKonselingMlTest extends TestCase
                 'category' => 'Karir',
                 'description' => 'Saya mengalami tekanan kerja dan lembur terus-menerus hingga kelelahan.',
             ])
-            ->assertRedirect(route('forum.index'));
+            ->assertRedirect(route('forum.index'))
+            ->assertSessionHas('success', 'Topik forum berhasil dibuat.');
 
         $this->assertDatabaseHas('forum_topics', [
             'title' => 'Kelelahan akibat burnout tugas menumpuk',
@@ -259,11 +266,23 @@ class ModulKonselingMlTest extends TestCase
             'sentiment_label' => 'Umum/Stabil',
         ]);
 
-        $filteredWeb = $this->actingAs($this->patient)
+        // Pasien tidak melihat dropdown/filter sentimen maupun pengurutan triase ML
+        $patientForum = $this->actingAs($this->patient)
             ->get(route('forum.index', ['sentiment' => 'Stres Berat']));
-        $filteredWeb->assertStatus(200);
-        $filteredWeb->assertSee('Kelelahan akibat burnout tugas menumpuk');
-        $filteredWeb->assertDontSee('Tips menjaga rutinitas positif');
+        $patientForum->assertStatus(200)
+            ->assertDontSee('Semua Sentimen (ML)')
+            ->assertDontSee('Prioritas Sentimen ML')
+            ->assertSee('Kelelahan akibat burnout tugas menumpuk')
+            ->assertSee('Tips menjaga rutinitas positif');
+
+        // Psikolog melihat dropdown/filter sentimen dan dapat menyaring berdasar sentimen
+        $psikologForum = $this->actingAs($this->psikologUser)
+            ->get(route('forum.index', ['sentiment' => 'Stres Berat']));
+        $psikologForum->assertStatus(200)
+            ->assertSee('Semua Sentimen (ML)')
+            ->assertSee('Prioritas Sentimen ML')
+            ->assertSee('Kelelahan akibat burnout tugas menumpuk')
+            ->assertDontSee('Tips menjaga rutinitas positif');
 
         Sanctum::actingAs($this->patient);
         $apiTopic = $this->postJson('/api/forum/topics', [
@@ -296,5 +315,188 @@ class ModulKonselingMlTest extends TestCase
                 'new_schedule_id' => $slotAlt->id,
             ])
             ->assertStatus(403);
+    }
+
+    public function test_patient_booking_detail_hides_clinical_sentiment_while_psikolog_detail_shows_it(): void
+    {
+        $slot = $this->createSchedule(2, '09:00', '10:00');
+        $booking = Booking::create([
+            'user_id' => $this->patient->id,
+            'schedule_id' => $slot->id,
+            'status' => 'pending',
+            'complaint' => 'Saya merasa hampa dan putus asa setiap malam.',
+            'sentiment_label' => 'Depresi/Mendesak',
+            'priority_score' => 0.91,
+        ]);
+
+        $this->actingAs($this->patient)
+            ->get(route('user.booking.show', $booking))
+            ->assertStatus(200)
+            ->assertDontSee('Depresi/Mendesak')
+            ->assertDontSee('Dummy ML');
+
+        $this->actingAs($this->psikologUser)
+            ->get(route('psikolog.booking.show', $booking))
+            ->assertStatus(200)
+            ->assertSee('Depresi/Mendesak (91%)');
+    }
+
+    public function test_consultation_complete_validation_and_api_start_uses_ongoing_status(): void
+    {
+        $slotWeb = $this->createSchedule(2, '09:00', '10:00');
+        $slotApi = $this->createSchedule(2, '10:00', '11:00');
+
+        $bookingWeb = Booking::create([
+            'user_id' => $this->patient->id,
+            'schedule_id' => $slotWeb->id,
+            'status' => 'confirmed',
+            'complaint' => 'Keluhan pasien untuk uji validasi pengiriman hasil konseling.',
+        ]);
+        $consultation = Consultation::create([
+            'booking_id' => $bookingWeb->id,
+            'status' => 'ongoing',
+            'started_at' => now(),
+        ]);
+
+        // Validasi < 20 karakter harus gagal
+        $this->actingAs($this->psikologUser)
+            ->from(route('psikolog.consultation.chat', $consultation))
+            ->post(route('psikolog.consultation.complete', $consultation), [
+                'summary' => 'Terlalu singkat',
+                'recommendation' => 'Singkat',
+            ])
+            ->assertRedirect(route('psikolog.consultation.chat', $consultation))
+            ->assertSessionHasErrors(['summary', 'recommendation']);
+
+        // Input valid (>= 20 karakter) berhasil menyelesaikan sesi & mengunci chat
+        $this->actingAs($this->psikologUser)
+            ->post(route('psikolog.consultation.complete', $consultation), [
+                'summary' => 'Pasien mengalami kelelahan emosional ringan akibat tuntutan tugas kuliah.',
+                'diagnosis' => 'Kelelahan penyesuaian akademik ringan.',
+                'recommendation' => 'Lakukan relaksasi pernapasan harian dan atur jadwal tidur teratur.',
+                'follow_up_notes' => 'Evaluasi kembali perkembangan pola tidur setelah satu minggu.',
+            ])
+            ->assertRedirect(route('psikolog.consultation.index'));
+
+        $this->assertSame('completed', $consultation->fresh()->status);
+        $this->assertSame('completed', $bookingWeb->fresh()->status);
+
+        $this->actingAs($this->psikologUser)
+            ->post(route('psikolog.consultation.send-message', $consultation), [
+                'message' => 'Pesan setelah sesi selesai harus ditolak.',
+            ])
+            ->assertSessionHas('error');
+
+        // API start memakai enum status 'ongoing' (bukan 'in_progress')
+        $bookingApi = Booking::create([
+            'user_id' => $this->patient->id,
+            'schedule_id' => $slotApi->id,
+            'status' => 'confirmed',
+            'complaint' => 'Keluhan pasien untuk uji API start konsultasi psikolog.',
+        ]);
+
+        Sanctum::actingAs($this->psikologUser);
+        $this->postJson("/api/psikolog/consultations/{$bookingApi->id}/start")
+            ->assertStatus(201)
+            ->assertJsonPath('data.status', 'ongoing');
+    }
+
+    public function test_forum_anonymity_and_closed_topic_guard(): void
+    {
+        $anonTopic = ForumTopic::create([
+            'user_id' => $this->patient->id,
+            'title' => 'Curhat anonim di forum',
+            'slug' => 'curhat-anonim-di-forum',
+            'category' => 'Curhat',
+            'description' => 'Ingin berbagi cerita tanpa menampilkan identitas asli saya.',
+            'is_anonymous' => true,
+            'is_closed' => true,
+            'sentiment_label' => 'Umum/Stabil',
+        ]);
+
+        $this->actingAs($this->otherPatient)
+            ->get(route('forum.topic', $anonTopic))
+            ->assertStatus(200)
+            ->assertSee('Anonim')
+            ->assertDontSee('Dika Pasien')
+            ->assertDontSee('Deteksi Sentimen');
+
+        $this->actingAs($this->otherPatient)
+            ->post(route('forum.store-post', $anonTopic), [
+                'content' => 'Mencoba membalas topik yang sudah ditutup.',
+            ])
+            ->assertSessionHas('error');
+    }
+
+    public function test_schedule_adjacent_slots_allowed_and_overlap_blocked_on_update(): void
+    {
+        $date = now()->addDays(5)->toDateString();
+
+        $this->actingAs($this->psikologUser)
+            ->post(route('psikolog.schedule.store'), [
+                'date' => $date,
+                'start_time' => '09:00',
+                'end_time' => '10:00',
+                'consultation_type' => 'chat',
+            ])
+            ->assertRedirect(route('psikolog.schedule.index'));
+
+        // Slot berurutan 10:00 - 11:00 diperbolehkan
+        $this->actingAs($this->psikologUser)
+            ->post(route('psikolog.schedule.store'), [
+                'date' => $date,
+                'start_time' => '10:00',
+                'end_time' => '11:00',
+                'consultation_type' => 'online',
+            ])
+            ->assertRedirect(route('psikolog.schedule.index'));
+
+        $this->assertSame(2, Schedule::where('psikolog_id', $this->psikolog->id)->whereDate('date', $date)->count());
+
+        // Slot beririsan (09:30 - 10:30) pada store harus ditolak
+        $this->actingAs($this->psikologUser)
+            ->post(route('psikolog.schedule.store'), [
+                'date' => $date,
+                'start_time' => '09:30',
+                'end_time' => '10:30',
+                'consultation_type' => 'chat',
+            ])
+            ->assertSessionHas('error');
+
+        $secondSlot = Schedule::where('psikolog_id', $this->psikolog->id)
+            ->whereDate('date', $date)
+            ->where('consultation_type', 'online')
+            ->firstOrFail();
+
+        // Update ke jam yang beririsan (09:30 - 10:30) harus ditolak
+        $this->actingAs($this->psikologUser)
+            ->put(route('psikolog.schedule.update', $secondSlot), [
+                'date' => $date,
+                'start_time' => '09:30',
+                'end_time' => '10:30',
+                'consultation_type' => 'online',
+            ])
+            ->assertSessionHas('error');
+    }
+
+    public function test_rescheduled_unpaid_booking_keeps_payment_button_in_user_list(): void
+    {
+        $slot = $this->createSchedule(4, '11:00', '12:00');
+        $booking = Booking::create([
+            'user_id' => $this->patient->id,
+            'schedule_id' => $slot->id,
+            'status' => 'rescheduled',
+            'complaint' => 'Booking hasil reschedule yang belum dibayar.',
+        ]);
+        Payment::create([
+            'booking_id' => $booking->id,
+            'amount' => 150000,
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($this->patient)
+            ->get(route('user.booking.index'))
+            ->assertStatus(200)
+            ->assertSee(route('user.booking.payment', $booking), false);
     }
 }

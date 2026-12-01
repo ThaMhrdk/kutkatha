@@ -10,19 +10,11 @@
 
             @if(isset($recommendation) && $recommendation['articles']->count() > 0)
             <div class="card border-primary border-opacity-25 shadow-sm mb-4" id="recommended-articles-section">
-                <div class="card-header bg-primary-light d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <div>
-                        <h5 class="mb-1 text-primary-custom">
-                            <i class="fas fa-sparkles me-2 text-warning"></i>Rekomendasi Artikel Untuk Anda
-                        </h5>
-                        <div class="d-flex flex-wrap align-items-center gap-2">
-                            @if(!$recommendation['is_fallback'] && $recommendation['sentiment_label'])
-                                {!! \App\Services\NaiveBayesSentimentService::renderBadge($recommendation['sentiment_label']) !!}
-                            @endif
-                            <small class="text-muted fw-medium">{{ $recommendation['reason'] }}</small>
-                        </div>
-                    </div>
-                    <span class="badge bg-info text-dark">Dummy ML &middot; Naive Bayes</span>
+                <div class="card-header bg-primary-light">
+                    <h5 class="mb-1 text-primary-custom">
+                        <i class="fas fa-sparkles me-2 text-warning"></i>Rekomendasi Artikel Untuk Anda
+                    </h5>
+                    <small class="text-muted fw-medium d-block">{{ $recommendation['reason'] }}</small>
                 </div>
                 <div class="card-body">
                     <div class="row g-3">

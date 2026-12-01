@@ -36,6 +36,14 @@ class ArticleController extends Controller
             'category' => 'required|string',
             'featured_image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'status' => 'required|in:draft,published',
+        ], [
+            'title.required' => 'Judul artikel wajib diisi.',
+            'title.max' => 'Judul artikel maksimal 255 karakter.',
+            'excerpt.max' => 'Ringkasan artikel maksimal 500 karakter.',
+            'content.required' => 'Konten artikel wajib diisi.',
+            'content.min' => 'Konten artikel minimal 100 karakter.',
+            'category.required' => 'Kategori artikel wajib dipilih.',
+            'featured_image.max' => 'Ukuran gambar cover maksimal 2 MB.',
         ]);
 
         $imagePath = null;
@@ -77,6 +85,14 @@ class ArticleController extends Controller
             'category' => 'required|string',
             'featured_image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'status' => 'required|in:draft,published',
+        ], [
+            'title.required' => 'Judul artikel wajib diisi.',
+            'title.max' => 'Judul artikel maksimal 255 karakter.',
+            'excerpt.max' => 'Ringkasan artikel maksimal 500 karakter.',
+            'content.required' => 'Konten artikel wajib diisi.',
+            'content.min' => 'Konten artikel minimal 100 karakter.',
+            'category.required' => 'Kategori artikel wajib dipilih.',
+            'featured_image.max' => 'Ukuran gambar cover maksimal 2 MB.',
         ]);
 
         $data = [

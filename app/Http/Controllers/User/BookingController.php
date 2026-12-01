@@ -38,8 +38,13 @@ class BookingController extends Controller
     {
         $request->validate([
             'schedule_id' => 'required|exists:schedules,id',
-            'complaint' => 'required|string|min:10',
-            'notes' => 'nullable|string',
+            'complaint' => 'required|string|min:10|max:1000',
+            'notes' => 'nullable|string|max:500',
+        ], [
+            'complaint.required' => 'Keluhan wajib diisi.',
+            'complaint.min' => 'Keluhan minimal 10 karakter.',
+            'complaint.max' => 'Keluhan maksimal 1.000 karakter.',
+            'notes.max' => 'Catatan tambahan maksimal 500 karakter.',
         ]);
 
         $schedule = Schedule::with('psikolog')->findOrFail($request->schedule_id);
@@ -156,7 +161,11 @@ class BookingController extends Controller
         }
 
         $request->validate([
-            'cancel_reason' => 'required|string|min:10',
+            'cancel_reason' => 'required|string|min:10|max:500',
+        ], [
+            'cancel_reason.required' => 'Alasan pembatalan wajib diisi.',
+            'cancel_reason.min' => 'Alasan pembatalan minimal 10 karakter.',
+            'cancel_reason.max' => 'Alasan pembatalan maksimal 500 karakter.',
         ]);
 
         $booking->update([
@@ -235,8 +244,7 @@ class BookingController extends Controller
                 ->with(
                     'success',
                     'Jadwal booking berhasil diundur ke ' . $newSchedule->date->format('d M Y')
-                    . ' (' . $newSchedule->formatted_time . ') — hasil re-klasifikasi sentimen: '
-                    . $classification['sentiment_label'] . '.'
+                    . ' (' . $newSchedule->formatted_time . ').'
                 );
         } catch (\Exception $e) {
             DB::rollBack();

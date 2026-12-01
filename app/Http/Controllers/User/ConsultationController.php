@@ -48,6 +48,10 @@ class ConsultationController extends Controller
     {
         $this->authorize('manage', $consultation);
 
+        if ($consultation->isCompleted()) {
+            return back()->with('error', 'Konsultasi telah selesai dan tidak dapat menerima pesan baru.');
+        }
+
         $request->validate([
             'message' => 'required|string|max:1000',
             'attachment' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',

@@ -258,6 +258,7 @@ class NaiveBayesSentimentService
      *     articles: Collection<int, Article>,
      *     sentiment_label: ?string,
      *     reason: string,
+     *     clinical_reason: ?string,
      *     is_fallback: bool,
      *     is_dummy: bool
      * }
@@ -301,7 +302,8 @@ class NaiveBayesSentimentService
             return [
                 'articles' => $articles,
                 'sentiment_label' => $label,
-                'reason' => "Berdasarkan keluhan terakhir Anda \u{2192} {$label}",
+                'reason' => 'Bacaan pilihan yang disesuaikan dengan kebutuhan Anda saat ini',
+                'clinical_reason' => "Berdasarkan keluhan terakhir Anda \u{2192} {$label}",
                 'is_fallback' => false,
                 'is_dummy' => true,
             ];
@@ -318,6 +320,7 @@ class NaiveBayesSentimentService
             'articles' => $fallbackArticles,
             'sentiment_label' => null,
             'reason' => 'Rekomendasi Populer untuk Menjaga Keseimbangan Mental',
+            'clinical_reason' => null,
             'is_fallback' => true,
             'is_dummy' => true,
         ];

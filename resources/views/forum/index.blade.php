@@ -18,11 +18,11 @@
             <div class="card mb-4">
                 <div class="card-body">
                     <form action="{{ route('forum.index') }}" method="GET" class="row g-2 align-items-center">
-                        <div class="col-md-3">
+                        <div class="{{ !empty($canSeeTriage) ? 'col-md-3' : 'col-md-6' }}">
                             <input type="text" name="search" class="form-control" placeholder="Cari topik..."
                                    value="{{ request('search') }}">
                         </div>
-                        <div class="col-md-3">
+                        <div class="{{ !empty($canSeeTriage) ? 'col-md-3' : 'col-md-4' }}">
                             <select name="category" class="form-select">
                                 <option value="">Semua Kategori</option>
                                 @foreach($categories as $category)
@@ -32,6 +32,7 @@
                                 @endforeach
                             </select>
                         </div>
+                        @if(!empty($canSeeTriage))
                         <div class="col-md-3">
                             <select name="sentiment" class="form-select">
                                 <option value="">Semua Sentimen (ML)</option>
@@ -53,6 +54,13 @@
                                 <i class="fas fa-search"></i>
                             </button>
                         </div>
+                        @else
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-outline-primary w-100" title="Cari Topik">
+                                <i class="fas fa-search me-1"></i>Cari
+                            </button>
+                        </div>
+                        @endif
                     </form>
                 </div>
             </div>
@@ -66,7 +74,9 @@
                         <div class="d-flex justify-content-between align-items-center gap-2">
                             <div>
                                 <span class="badge bg-primary me-1">Pinned</span>
-                                {!! $topic->sentiment_badge !!}
+                                @if(!empty($canSeeTriage))
+                                    {!! $topic->sentiment_badge !!}
+                                @endif
                                 <a href="{{ route('forum.topic', $topic) }}" class="text-decoration-none fw-bold ms-1">
                                     {{ $topic->title }}
                                 </a>
@@ -111,7 +121,9 @@
                                         </div>
                                         <div class="d-flex flex-wrap gap-1 justify-content-end">
                                             <span class="badge bg-secondary">{{ $topic->category }}</span>
-                                            {!! $topic->sentiment_badge !!}
+                                            @if(!empty($canSeeTriage))
+                                                {!! $topic->sentiment_badge !!}
+                                            @endif
                                         </div>
                                     </div>
                                     <p class="text-muted small mb-2 mt-2">{{ Str::limit($topic->description, 150) }}</p>

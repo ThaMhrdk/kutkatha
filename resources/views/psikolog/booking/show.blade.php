@@ -8,6 +8,18 @@
 @endsection
 
 @section('content')
+@if($errors->any())
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <strong>Validasi gagal:</strong>
+    <ul class="mb-0 mt-1">
+        @foreach($errors->all() as $err)
+            <li>{{ $err }}</li>
+        @endforeach
+    </ul>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+@endif
+
 <div class="row">
     <div class="col-lg-8">
         <div class="card mb-4">
@@ -166,8 +178,16 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label">Alasan Penolakan <span class="text-danger">*</span></label>
-                        <textarea name="cancel_reason" class="form-control" rows="3" required
-                                  placeholder="Masukkan alasan penolakan..."></textarea>
+                        <textarea name="cancel_reason" id="rejectReasonInput" class="form-control @error('cancel_reason') is-invalid @enderror"
+                                  rows="3" minlength="10" maxlength="500" required
+                                  placeholder="Masukkan alasan penolakan...">{{ old('cancel_reason') }}</textarea>
+                        @error('cancel_reason')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        <div class="d-flex justify-content-between mt-1">
+                            <small class="text-muted">Minimal 10 karakter, maksimal 500 karakter</small>
+                            <small class="text-muted"><span id="rejectReasonCount">{{ strlen(old('cancel_reason', '')) }}</span>/500</small>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -178,4 +198,22 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const el = document.getElementById('rejectReasonInput');
+    const cnt = document.getElementById('rejectReasonCount');
+    if (el && cnt) {
+        const update = () => { cnt.textContent = el.value.length; };
+        el.addEventListener('input', update);
+        update();
+    }
+
+    @if($errors->has('cancel_reason'))
+        new bootstrap.Modal(document.getElementById('rejectModal')).show();
+    @endif
+});
+</script>
+@endpush
 @endsection

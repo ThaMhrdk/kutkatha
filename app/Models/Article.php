@@ -35,7 +35,9 @@ class Article extends Model
         parent::boot();
 
         static::creating(function ($article) {
-            $article->slug = Str::slug($article->title);
+            if (empty($article->slug)) {
+                $article->slug = Str::slug($article->title) . '-' . Str::random(5);
+            }
         });
     }
 

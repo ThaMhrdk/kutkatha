@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\Article;
 use App\Models\Booking;
+use App\Models\ChatMessage;
+use App\Models\Consultation;
 use App\Models\ForumTopic;
 use App\Models\Payment;
 use App\Models\Psikolog;
@@ -84,67 +86,79 @@ class MlDemoSeeder extends Seeder
             }
         }
 
-        // 3. Jika tabel bookings masih kosong, buat 3 sampel triase sentimen (FR-07 & FR-02)
-        if (Booking::count() === 0) {
-            $patient = User::where('email', 'dika@kutkatha.com')->first()
-                ?? User::where('role', 'user')->first();
+        // 3. Lengkapi sampel 4 kelas triase sentimen (FR-07 & FR-02) & 1 sesi konsultasi aktif
+        $patient = User::where('email', 'dika@kutkatha.com')->first()
+            ?? User::where('role', 'user')->first();
 
-            $targetPsikolog = Psikolog::whereHas('user', function ($query): void {
-                $query->where('email', 'anantha@kutkatha.com');
-            })->first() ?? $psikolog;
+        $targetPsikolog = Psikolog::whereHas('user', function ($query): void {
+            $query->where('email', 'anantha@kutkatha.com');
+        })->first() ?? $psikolog;
 
-            if ($patient !== null && $targetPsikolog !== null) {
-                $existingFutureCount = Schedule::where('psikolog_id', $targetPsikolog->id)
-                    ->where('is_available', true)
-                    ->whereDate('date', '>=', now()->toDateString())
-                    ->count();
+        if ($patient !== null && $targetPsikolog !== null) {
+            // Bersihkan catatan lama bila masih memuat label teks pengembangan
+            Booking::where('notes', 'like', '%Dummy ML%')
+                ->update(['notes' => 'Mohon konfirmasi jadwal sesi konseling sesuai ketersediaan.']);
 
-                if ($existingFutureCount < 6) {
-                    $slotTemplates = [
-                        ['offset' => 1, 'start' => '09:00', 'end' => '10:00', 'type' => 'chat'],
-                        ['offset' => 1, 'start' => '14:00', 'end' => '15:00', 'type' => 'online'],
-                        ['offset' => 2, 'start' => '09:00', 'end' => '10:00', 'type' => 'chat'],
-                        ['offset' => 2, 'start' => '14:00', 'end' => '15:00', 'type' => 'offline'],
-                        ['offset' => 3, 'start' => '09:00', 'end' => '10:00', 'type' => 'chat'],
-                        ['offset' => 3, 'start' => '14:00', 'end' => '15:00', 'type' => 'online'],
-                    ];
+            $existingFutureCount = Schedule::where('psikolog_id', $targetPsikolog->id)
+                ->where('is_available', true)
+                ->whereDate('date', '>=', now()->toDateString())
+                ->count();
 
-                    foreach ($slotTemplates as $tpl) {
-                        Schedule::firstOrCreate(
-                            [
-                                'psikolog_id' => $targetPsikolog->id,
-                                'date' => now()->addDays($tpl['offset'])->toDateString(),
-                                'start_time' => $tpl['start'],
-                            ],
-                            [
-                                'end_time' => $tpl['end'],
-                                'consultation_type' => $tpl['type'],
-                                'is_available' => true,
-                            ]
-                        );
-                    }
+            if ($existingFutureCount < 6) {
+                $slotTemplates = [
+                    ['offset' => 1, 'start' => '09:00', 'end' => '10:00', 'type' => 'chat'],
+                    ['offset' => 1, 'start' => '14:00', 'end' => '15:00', 'type' => 'online'],
+                    ['offset' => 2, 'start' => '09:00', 'end' => '10:00', 'type' => 'chat'],
+                    ['offset' => 2, 'start' => '14:00', 'end' => '15:00', 'type' => 'offline'],
+                    ['offset' => 3, 'start' => '09:00', 'end' => '10:00', 'type' => 'chat'],
+                    ['offset' => 3, 'start' => '14:00', 'end' => '15:00', 'type' => 'online'],
+                ];
+
+                foreach ($slotTemplates as $tpl) {
+                    Schedule::firstOrCreate(
+                        [
+                            'psikolog_id' => $targetPsikolog->id,
+                            'date' => now()->addDays($tpl['offset'])->toDateString(),
+                            'start_time' => $tpl['start'],
+                        ],
+                        [
+                            'end_time' => $tpl['end'],
+                            'consultation_type' => $tpl['type'],
+                            'is_available' => true,
+                        ]
+                    );
                 }
+            }
 
+            if (Booking::count() === 0) {
                 $availableSlots = Schedule::where('psikolog_id', $targetPsikolog->id)
                     ->where('is_available', true)
                     ->whereDate('date', '>=', now()->toDateString())
                     ->orderBy('date')
                     ->orderBy('start_time')
-                    ->take(3)
+                    ->take(4)
                     ->get();
 
                 $sampleComplaints = [
                     [
                         'complaint' => 'Saya merasa sangat hampa, putus asa, dan kehilangan harapan menjalani aktivitas akhir-akhir ini.',
+                        'status' => 'pending',
                         'payment_status' => 'paid',
                     ],
                     [
                         'complaint' => 'Beban deadline dan lembur kerja menumpuk membuat saya mengalami burnout dan kelelahan berat.',
+                        'status' => 'pending',
                         'payment_status' => 'paid',
                     ],
                     [
                         'complaint' => 'Saya sering panik, jantung berdebar, overthinking, dan sulit tidur setiap malam.',
+                        'status' => 'pending',
                         'payment_status' => 'pending',
+                    ],
+                    [
+                        'complaint' => 'Ingin berdiskusi tentang rencana pengembangan karier dan menjaga keseimbangan aktivitas sehari-hari.',
+                        'status' => 'confirmed',
+                        'payment_status' => 'paid',
                     ],
                 ];
 
@@ -160,11 +174,12 @@ class MlDemoSeeder extends Seeder
                         $booking = Booking::create([
                             'user_id' => $patient->id,
                             'schedule_id' => $slot->id,
-                            'status' => 'pending',
+                            'status' => $item['status'],
+                            'confirmed_at' => $item['status'] === 'confirmed' ? now() : null,
                             'complaint' => $item['complaint'],
                             'sentiment_label' => $classification['sentiment_label'],
                             'priority_score' => $classification['priority_score'],
-                            'notes' => 'Sampel demo triase sentimen Naive Bayes (Dummy ML)',
+                            'notes' => 'Mohon konfirmasi jadwal sesi konseling sesuai ketersediaan.',
                         ]);
 
                         Payment::create([
@@ -178,6 +193,71 @@ class MlDemoSeeder extends Seeder
                         $slot->update(['is_available' => false]);
                     }
                 });
+            } elseif (!Booking::where('sentiment_label', 'Umum/Stabil')->exists()) {
+                $extraSlot = Schedule::where('psikolog_id', $targetPsikolog->id)
+                    ->where('is_available', true)
+                    ->where('consultation_type', 'chat')
+                    ->whereDate('date', '>=', now()->toDateString())
+                    ->orderBy('date')
+                    ->orderBy('start_time')
+                    ->first()
+                    ?? Schedule::where('psikolog_id', $targetPsikolog->id)
+                        ->where('is_available', true)
+                        ->whereDate('date', '>=', now()->toDateString())
+                        ->orderBy('date')
+                        ->orderBy('start_time')
+                        ->first();
+
+                if ($extraSlot !== null) {
+                    $complaint = 'Ingin berdiskusi tentang rencana pengembangan karier dan menjaga keseimbangan aktivitas sehari-hari.';
+                    $classification = $sentimentService->classifyComplaint($complaint);
+
+                    DB::transaction(function () use ($extraSlot, $patient, $targetPsikolog, $complaint, $classification): void {
+                        $booking = Booking::create([
+                            'user_id' => $patient->id,
+                            'schedule_id' => $extraSlot->id,
+                            'status' => 'confirmed',
+                            'confirmed_at' => now(),
+                            'complaint' => $complaint,
+                            'sentiment_label' => $classification['sentiment_label'],
+                            'priority_score' => $classification['priority_score'],
+                            'notes' => 'Sesi terjadwal untuk evaluasi progres rutin.',
+                        ]);
+
+                        Payment::create([
+                            'booking_id' => $booking->id,
+                            'amount' => $targetPsikolog->consultation_fee,
+                            'payment_method' => 'transfer',
+                            'status' => 'paid',
+                            'paid_at' => now(),
+                        ]);
+
+                        $extraSlot->update(['is_available' => false]);
+                    });
+                }
+            }
+
+            if (Consultation::count() === 0) {
+                $confirmedBooking = Booking::where('status', 'confirmed')->latest('id')->first();
+                if ($confirmedBooking !== null) {
+                    $consultation = Consultation::create([
+                        'booking_id' => $confirmedBooking->id,
+                        'status' => 'ongoing',
+                        'started_at' => now()->subMinutes(15),
+                    ]);
+
+                    ChatMessage::create([
+                        'consultation_id' => $consultation->id,
+                        'sender_id' => $confirmedBooking->user_id,
+                        'message' => 'Selamat siang Dok, akhir-akhir ini saya ingin menata ulang target karier dan ritme istirahat agar lebih seimbang.',
+                    ]);
+
+                    ChatMessage::create([
+                        'consultation_id' => $consultation->id,
+                        'sender_id' => $targetPsikolog->user_id,
+                        'message' => 'Selamat siang Dika, terima kasih sudah berbagi. Mari kita evaluasi rutinitas harian Anda selama seminggu terakhir.',
+                    ]);
+                }
             }
         }
     }

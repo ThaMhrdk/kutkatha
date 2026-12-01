@@ -60,8 +60,8 @@
                                     <a href="{{ route('user.booking.show', $booking) }}" class="btn btn-sm btn-outline-primary">
                                         <i class="fas fa-eye"></i>
                                     </a>
-                                    @if(!$booking->isPaid() && in_array($booking->status, ['pending', 'confirmed']))
-                                        <a href="{{ route('user.booking.payment', $booking) }}" class="btn btn-sm btn-outline-success">
+                                    @if(!$booking->isPaid() && in_array($booking->status, ['pending', 'confirmed', 'rescheduled']))
+                                        <a href="{{ route('user.booking.payment', $booking) }}" class="btn btn-sm btn-outline-success" title="Bayar">
                                             <i class="fas fa-credit-card"></i>
                                         </a>
                                     @endif

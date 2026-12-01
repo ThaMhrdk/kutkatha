@@ -92,7 +92,7 @@
                     <form action="{{ route('user.consultation.send-message', $consultation) }}" method="POST" id="chatForm">
                         @csrf
                         <div class="input-group">
-                            <input type="text" name="message" class="form-control" placeholder="Ketik pesan..." required>
+                            <input type="text" name="message" class="form-control" maxlength="1000" placeholder="Ketik pesan (maksimal 1.000 karakter)..." required>
                             <button type="submit" class="btn btn-primary">
                                 <i class="fas fa-paper-plane"></i>
                             </button>
@@ -125,7 +125,7 @@
                 </div>
                 <div class="d-flex justify-content-between">
                     <span class="text-muted">Tipe</span>
-                    <span>Chat</span>
+                    <span>{{ $consultation->booking->schedule->consultation_type_name }}</span>
                 </div>
             </div>
         </div>
