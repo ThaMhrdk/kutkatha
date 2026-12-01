@@ -2,7 +2,8 @@
 .DS_Store
 .env
 .env.backup
-# .env.production - JANGAN IGNORE, perlu untuk deployment
+.env.production
+.env.*.local
 .phpactor.json
 .phpunit.result.cache
 /.fleet
@@ -21,6 +22,10 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+*.backup
+*.zip
+*.sql
+!/create_admin.sql
 
 # Build files - JANGAN IGNORE untuk production
 # /public/build
