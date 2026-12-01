@@ -110,8 +110,15 @@
                 </div>
                 @foreach($recommendation['articles'] as $recArticle)
                 <div class="d-flex mb-3 pb-3 border-bottom">
+                    @if($recArticle->featured_image)
                     <img src="{{ $recArticle->image_url }}" alt="" class="rounded me-3"
                          style="width: 56px; height: 56px; object-fit: cover;">
+                    @else
+                    <div class="rounded bg-light me-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                         style="width: 56px; height: 56px;">
+                        <i class="fas fa-newspaper text-muted"></i>
+                    </div>
+                    @endif
                     <div>
                         <span class="badge bg-secondary mb-1">{{ $recArticle->category }}</span>
                         <h6 class="mb-1">
@@ -137,8 +144,15 @@
                 @if($latestArticles->count() > 0)
                     @foreach($latestArticles as $article)
                     <div class="d-flex mb-3 pb-3 border-bottom">
+                        @if($article->featured_image)
                         <img src="{{ $article->image_url }}" alt="" class="rounded me-3"
                              style="width: 60px; height: 60px; object-fit: cover;">
+                        @else
+                        <div class="rounded bg-light me-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                             style="width: 60px; height: 60px;">
+                            <i class="fas fa-newspaper text-muted"></i>
+                        </div>
+                        @endif
                         <div>
                             <h6 class="mb-1">
                                 <a href="{{ route('articles.show', $article->slug) }}" class="text-decoration-none text-dark">
