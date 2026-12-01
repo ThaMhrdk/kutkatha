@@ -1,0 +1,45 @@
+name: CI SIKC2 Kutkatha
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cek struktur & keamanan repositori
+        run: |
+          test -f README.md
+          test -f docs/user-story.md
+          test -f docs/architecture.md
+          test -f docs/testing.md
+          test -f docs/sprint-report.md
+          test -d app
+          test -f app/Services/NaiveBayesSentimentService.php
+          test ! -f .env
+          test ! -f .env.production
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, ctype, json, pdo_sqlite, sqlite3
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Run PHPUnit test suite
+        run: php artisan test

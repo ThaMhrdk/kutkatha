@@ -1,60 +1,41 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# KUTKATHA — Layanan Konseling & Kesehatan Mental Digital
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Platform kesehatan mental berbasis **Smart Living (SDGs 3 & 9)** untuk Kabupaten Kutai Kartanegara. Repositori ini mencakup modul layanan konseling, forum komunitas, artikel edukasi, REST API untuk klien web & mobile, serta **wadah arsitektur 3-lapis Machine Learning (Naive Bayes + TF-IDF)** untuk triase urgensi keluhan dan rekomendasi konten.
 
-## About Laravel
+## Tim Pengembang (Kelompok 8 — Proyek Inovasi II)
+| Nama | Akun GitHub | Peran |
+| :--- | :--- | :--- |
+| Muhammad Anantha Mahardika Ridwan | `@ThaMhrdk` | Ketua & PIC Modul Konseling & Psikolog (`FR-01`–`FR-11`, Wadah ML) |
+| Hani Nadia Hendra | `@haninadia005` | Anggota Kelompok 8 (Integrasi Modul & Code Review) |
+| Mumpuni Nur Idzati | `@MumpuniNurIdzati` | Anggota Kelompok 8 (Integrasi Modul & Code Review) |
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Teknologi Utama
+- **Backend & API:** PHP `>= 8.2`, Laravel `12`, Laravel Sanctum `4`
+- **Antarmuka Web:** Laravel Blade, Bootstrap 5, Vite (`public/build` tersedia)
+- **Basis Data & Pengujian:** MySQL (lokal/produksi), SQLite `:memory:` (`PHPUnit 11`), Selenium WebDriver
+- **Wadah ML:** `App\Services\NaiveBayesSentimentService` (`Depresi/Mendesak`, `Stres Berat`, `Kecemasan`, `Umum/Stabil`)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Cara Instalasi & Menjalankan Lokal
+```bash
+git clone https://github.com/ThaMhrdk/kutkatha.git && cd kutkatha
+composer install
+cp .env.example .env && php artisan key:generate
+# Sesuaikan konfigurasi DB_* pada .env, lalu jalankan:
+php artisan migrate --seed
+php artisan db:seed --class=MlDemoSeeder
+php artisan serve
+```
+Menjalankan pengujian otomatis backend: `php artisan test`
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tautan Demo & Akun Pengujian
+- **Demo Produksi:** https://kutkatha.sisteminformasikotacerdas.id
+- **Akun Seeder Lokal** (kata sandi `password`): `dika@kutkatha.com` (`user`), `anantha@kutkatha.com` (`psikolog`), `admin@kutkatha.com` (`admin`), `dinkes@kutkatha.com` (`pemerintah`).
+- **Keamanan Kredensial:** File `.env` dan `.env.production` tidak di-track oleh Git; gunakan `.env.example` atau `.env.production.example` sebagai templat.
 
-## Learning Laravel
+## Dokumentasi & Alur Kolaborasi
+- **Dokumentasi Proyek:** [User Story](docs/user-story.md) · [Arsitektur & API](docs/architecture.md) · [Pengujian](docs/testing.md) · [Sprint Report](docs/sprint-report.md)
+- **Alur Git:** `Issue -> Branch -> Pull Request -> Code Review (>= 1 Reviewer) -> Merge ke main` (prefix commit: `feat:`, `fix:`, `docs:`, `test:`, `chore:`).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
-
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-## Laravel Sponsors
-
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
-
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-# Kutkatha
+## Transparansi Library & Alat Bantu
+- Paket inti menggunakan Laravel Framework, Sanctum, PHPUnit (Composer), serta Bootstrap 5 pada antarmuka Blade.
+- Penyusunan dokumentasi, templat alur kerja GitHub, dan kerangka *scaffolding* ML dibantu asisten AI serta telah diverifikasi ulang oleh pengembang dan diuji via `php artisan test`.
