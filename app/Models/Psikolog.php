@@ -57,7 +57,7 @@ class Psikolog extends Model
         return $this->verification_status === 'pending';
     }
 
-    public function getAverageRatingAttribute()
+    public function getAverageRatingAttribute($value = null)
     {
         $bookings = $this->schedules()
             ->with('bookings.consultation.feedback')
@@ -69,7 +69,15 @@ class Psikolog extends Model
             return $booking->consultation?->feedback?->rating;
         })->filter();
 
-        return $ratings->count() > 0 ? round($ratings->avg(), 1) : 0;
+        if ($ratings->count() > 0) {
+            return round($ratings->avg(), 1);
+        }
+
+        if ($value !== null && (float) $value > 0) {
+            return round((float) $value, 1);
+        }
+
+        return 0;
     }
 
     public function getTotalConsultationsAttribute()
