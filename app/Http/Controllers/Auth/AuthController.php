@@ -40,17 +40,24 @@ class AuthController extends Controller
                 ])->onlyInput('email');
             }
 
-            return match($user->role) {
-                'admin' => redirect()->route('admin.dashboard'),
-                'psikolog' => redirect()->route('psikolog.dashboard'),
-                'pemerintah' => redirect()->route('pemerintah.dashboard'),
-                default => redirect()->route('user.dashboard'),
-            };
+            return $this->redirectToDashboard();
         }
 
         return back()->withErrors([
             'email' => 'Email atau password salah.',
         ])->onlyInput('email');
+    }
+
+    public function redirectToDashboard()
+    {
+        $user = Auth::user();
+
+        return match($user?->role) {
+            'admin' => redirect()->route('admin.dashboard'),
+            'psikolog' => redirect()->route('psikolog.dashboard'),
+            'pemerintah' => redirect()->route('pemerintah.dashboard'),
+            default => redirect()->route('user.dashboard'),
+        };
     }
 
     public function showRegisterForm(string $role = 'user')

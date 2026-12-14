@@ -19,7 +19,7 @@
     <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
             <h5 class="mb-0">
-                <i class="fas fa-magic text-primary me-2"></i>Rekomendasi Psikolog Untuk Anda
+                <i class="fas fa-sliders-h text-primary me-2"></i>Rekomendasi Psikolog Untuk Anda
             </h5>
             <small class="text-muted">
                 Pemeringkatan kedekatan profil berbasis <strong>K-Nearest Neighbors (KNN)</strong>
@@ -65,7 +65,7 @@
             </div>
             <div class="col-md-2 d-flex align-items-end">
                 <button type="submit" class="btn btn-primary w-100">
-                    <i class="fas fa-wand-magic-sparkles me-1"></i>Rekomendasikan
+                    <i class="fas fa-user-check me-1"></i>Rekomendasikan
                 </button>
             </div>
         </form>

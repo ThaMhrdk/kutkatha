@@ -28,8 +28,10 @@ use App\Http\Controllers\Pemerintah\DashboardController as PemerintahDashboardCo
 */
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::redirect('/home', '/');
 Route::get('/about', [HomeController::class, 'about'])->name('about');
 Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
+Route::post('/contact', [HomeController::class, 'sendContact'])->name('contact.send');
 
 // Articles
 Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
@@ -51,12 +53,13 @@ Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRoleSelection'])->name('register.role');
     Route::get('/register/{role}', [AuthController::class, 'showRegisterForm'])->name('register')
         ->where('role', 'user|psikolog');
-    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/register', [AuthController::class, 'register'])->name('register.store');
     Route::get('/forgot-password', [AuthController::class, 'showForgotPasswordForm'])->name('password.request');
     Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+Route::get('/dashboard', [AuthController::class, 'redirectToDashboard'])->middleware('auth')->name('dashboard');
 
 /*
 |--------------------------------------------------------------------------

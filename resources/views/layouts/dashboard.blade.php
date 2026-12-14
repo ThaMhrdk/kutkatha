@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="{{ (auth()->user()?->preferences['dark_mode'] ?? false) ? 'dark' : 'light' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,21 +16,23 @@
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    @include('partials.theme-tokens')
+
+    <script>
+        (function () {
+            try {
+                if (window.innerWidth >= 768 && localStorage.getItem('kutkatha_sidebar_collapsed') === '1') {
+                    document.documentElement.classList.add('sidebar-collapsed');
+                }
+            } catch (e) {}
+        })();
+    </script>
 
     <style>
         :root {
-            --primary-color: #4A90A4;
-            --secondary-color: #6BB5A2;
-            --accent-color: #F5A962;
-            --dark-color: #2C3E50;
-            --light-color: #F8F9FA;
             --sidebar-width: 260px;
-        }
-
-        body {
-            font-family: 'Poppins', sans-serif;
-            background-color: #f5f7fb;
         }
 
         .sidebar {
@@ -39,19 +41,20 @@
             left: 0;
             height: 100vh;
             width: var(--sidebar-width);
-            background: linear-gradient(180deg, var(--dark-color) 0%, #1a252f 100%);
-            z-index: 1000;
-            transition: all 0.3s ease;
+            background-color: var(--dark-surface);
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+            z-index: 1030;
+            transition: transform 0.25s ease;
         }
 
         .sidebar-brand {
-            padding: 1.5rem;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 1.35rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .sidebar-brand a {
-            color: white;
-            font-size: 1.5rem;
+            color: #FFFFFF;
+            font-size: 1.35rem;
             font-weight: 700;
             text-decoration: none;
             display: flex;
@@ -60,102 +63,152 @@
         }
 
         .sidebar-brand img {
-            width: 40px;
-            height: 40px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
         }
 
         .sidebar-nav {
             padding: 1rem 0;
+            overflow-y: auto;
+            max-height: calc(100vh - 150px);
         }
 
         .nav-section {
-            padding: 0.5rem 1.5rem;
-            color: rgba(255,255,255,0.5);
-            font-size: 0.75rem;
+            padding: 0.45rem 1.4rem;
+            color: rgba(255, 255, 255, 0.48);
+            font-size: 0.7rem;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.08em;
         }
 
         .sidebar-nav .nav-link {
-            color: rgba(255,255,255,0.7);
-            padding: 0.75rem 1.5rem;
+            color: rgba(255, 255, 255, 0.76);
+            margin: 2px 12px;
+            padding: 0.62rem 1rem;
+            border-radius: 10px;
             display: flex;
             align-items: center;
-            transition: all 0.2s ease;
+            font-size: 0.92rem;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
-        .sidebar-nav .nav-link:hover,
-        .sidebar-nav .nav-link.active {
-            color: white;
-            background-color: rgba(255,255,255,0.1);
+        .sidebar-nav .nav-link:hover {
+            color: #FFFFFF;
+            background-color: rgba(255, 255, 255, 0.08);
         }
 
         .sidebar-nav .nav-link.active {
-            border-left: 3px solid var(--primary-color);
+            color: #FFFFFF;
+            background-color: rgba(107, 181, 162, 0.18);
+            font-weight: 600;
+        }
+
+        .sidebar-nav .nav-link.active i {
+            color: var(--secondary-color);
         }
 
         .sidebar-nav .nav-link i {
-            width: 25px;
+            width: 22px;
             margin-right: 10px;
+            text-align: center;
         }
 
         .main-content {
             margin-left: var(--sidebar-width);
             min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: margin-left 0.25s ease;
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            z-index: 1020;
+        }
+
+        @media (min-width: 768px) {
+            html.sidebar-collapsed .sidebar {
+                transform: translateX(-100%);
+            }
+            html.sidebar-collapsed .main-content {
+                margin-left: 0;
+            }
         }
 
         .top-navbar {
-            background: white;
-            padding: 1rem 1.5rem;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            background: var(--surface-color);
+            padding: 0.9rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
         }
 
         .content-wrapper {
             padding: 1.5rem;
-        }
-
-        .card {
-            border: none;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            border-radius: 10px;
-        }
-
-        .btn-primary {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-        }
-
-        .btn-primary:hover {
-            background-color: #3d7a8a;
-            border-color: #3d7a8a;
-        }
-
-        .text-primary-custom {
-            color: var(--primary-color) !important;
-        }
-
-        .bg-primary-custom {
-            background-color: var(--primary-color) !important;
+            flex: 1 0 auto;
         }
 
         .stat-card {
-            border-radius: 10px;
-            padding: 1.5rem;
-            color: white;
+            background-color: var(--surface-color);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-top-width: 3px;
+            border-radius: 14px;
+            padding: 1.3rem 1.45rem;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
         }
 
-        .stat-card.primary { background: linear-gradient(135deg, #4A90A4 0%, #3d7a8a 100%); }
-        .stat-card.success { background: linear-gradient(135deg, #6BB5A2 0%, #5aa391 100%); }
-        .stat-card.warning { background: linear-gradient(135deg, #F5A962 0%, #e89a53 100%); }
-        .stat-card.danger { background: linear-gradient(135deg, #E74C3C 0%, #c0392b 100%); }
+        .stat-card h6 {
+            color: var(--text-muted-custom) !important;
+            opacity: 1 !important;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
 
-        @media (max-width: 768px) {
+        .stat-card h2 {
+            color: #0F172A;
+            font-size: 1.65rem;
+            font-weight: 700;
+        }
+
+        .stat-card i {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            opacity: 1 !important;
+            flex-shrink: 0;
+        }
+
+        .stat-card.primary { border-top-color: #4A90A4; }
+        .stat-card.primary i { background-color: #EDF5F7; color: #4A90A4; }
+
+        .stat-card.success { border-top-color: #6BB5A2; }
+        .stat-card.success i { background-color: #EAF5F2; color: #3D8B78; }
+
+        .stat-card.warning { border-top-color: #F5A962; }
+        .stat-card.warning i { background-color: #FEF5EC; color: #C97A2B; }
+
+        .stat-card.danger { border-top-color: #DC4C46; }
+        .stat-card.danger i { background-color: #FDECEC; color: #C53030; }
+
+        @media (max-width: 767.98px) {
             .sidebar {
                 transform: translateX(-100%);
             }
             .sidebar.show {
                 transform: translateX(0);
+            }
+            .sidebar-backdrop.show {
+                display: block;
             }
             .main-content {
                 margin-left: 0;
@@ -169,7 +222,7 @@
     <!-- Sidebar -->
     <aside class="sidebar">
         <div class="sidebar-brand">
-            <a href="{{ route('home') }}">
+            <a href="{{ route('dashboard') }}">
                 <img src="{{ asset('images/logo-kutkatha.png') }}" alt="Kutkatha Logo">
                 Kutkatha
             </a>
@@ -188,32 +241,37 @@
             </form>
         </div>
     </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
     <!-- Main Content -->
     <div class="main-content">
         <!-- Top Navbar -->
         <nav class="top-navbar d-flex justify-content-between align-items-center">
             <div class="d-flex align-items-center">
-                <button class="btn btn-link d-md-none" id="sidebarToggle">
+                <button type="button" class="btn btn-outline-secondary btn-sm me-3" id="sidebarToggle" title="Buka/Tutup Sidebar" aria-label="Toggle Sidebar">
                     <i class="fas fa-bars"></i>
                 </button>
-                <a href="{{ route('home') }}" class="btn btn-outline-primary btn-sm me-3" title="Kembali ke Beranda">
-                    <i class="fas fa-home me-1"></i>Beranda
-                </a>
                 <h5 class="mb-0 d-inline">@yield('page-title', 'Dashboard')</h5>
             </div>
-            <div class="d-flex align-items-center">
-                <a href="{{ route('settings.index') }}" class="btn btn-link text-muted me-2" title="Pengaturan">
+            <div class="d-flex align-items-center gap-2">
+                @php
+                    $isDark = (auth()->user()?->preferences['dark_mode'] ?? false);
+                @endphp
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="quickThemeToggle"
+                        title="{{ $isDark ? 'Mode Terang' : 'Mode Gelap' }}" aria-label="Ubah Tema">
+                    <i class="fas {{ $isDark ? 'fa-sun text-warning' : 'fa-moon' }}"></i>
+                </button>
+                <a href="{{ route('settings.index') }}" class="btn btn-link text-muted px-2" title="Pengaturan">
                     <i class="fas fa-cog"></i>
                 </a>
-                <span class="me-3">{{ Auth::user()->name }}</span>
+                <span class="me-2 d-none d-sm-inline">{{ Auth::user()->name }}</span>
                 <img src="{{ Auth::user()->photo_url ?? asset('images/default-avatar.svg') }}" alt="Profile" class="rounded-circle"
                      style="width: 40px; height: 40px; object-fit: cover;">
             </div>
         </nav>
 
         <!-- Content -->
-        <div class="content-wrapper">
+        <main class="content-wrapper">
             <!-- Flash Messages -->
             @if(session('success'))
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -237,16 +295,66 @@
             @endif
 
             @yield('content')
-        </div>
+        </main>
     </div>
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-        document.getElementById('sidebarToggle')?.addEventListener('click', function() {
-            document.querySelector('.sidebar').classList.toggle('show');
-        });
+        (function () {
+            const toggleBtn = document.getElementById('sidebarToggle');
+            const sidebar = document.querySelector('.sidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+
+            if (toggleBtn && sidebar) {
+                toggleBtn.addEventListener('click', function () {
+                    if (window.innerWidth >= 768) {
+                        const collapsed = document.documentElement.classList.toggle('sidebar-collapsed');
+                        try {
+                            localStorage.setItem('kutkatha_sidebar_collapsed', collapsed ? '1' : '0');
+                        } catch (e) {}
+                    } else {
+                        const open = sidebar.classList.toggle('show');
+                        if (backdrop) backdrop.classList.toggle('show', open);
+                    }
+                });
+            }
+
+            if (backdrop && sidebar) {
+                backdrop.addEventListener('click', function () {
+                    sidebar.classList.remove('show');
+                    backdrop.classList.remove('show');
+                });
+            }
+
+            const themeBtn = document.getElementById('quickThemeToggle');
+            if (themeBtn) {
+                themeBtn.addEventListener('click', async function () {
+                    const icon = themeBtn.querySelector('i');
+                    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                    try {
+                        const res = await fetch('{{ route('settings.dark-mode') }}', {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRF-TOKEN': csrf,
+                                'Accept': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            const dark = Boolean(data.dark_mode);
+                            document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+                            themeBtn.title = dark ? 'Mode Terang' : 'Mode Gelap';
+                            if (icon) {
+                                icon.className = dark ? 'fas fa-sun text-warning' : 'fas fa-moon';
+                            }
+                        }
+                    } catch (e) {}
+                });
+            }
+        })();
     </script>
 
     @stack('scripts')

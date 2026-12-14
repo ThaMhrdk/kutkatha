@@ -30,10 +30,10 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        $monthlyConsultations = Consultation::selectRaw('MONTH(created_at) as month, COUNT(*) as count')
-            ->whereYear('created_at', now()->year)
-            ->groupBy('month')
-            ->pluck('count', 'month')
+        $monthlyConsultations = Consultation::whereYear('created_at', now()->year)
+            ->get(['created_at'])
+            ->groupBy(fn ($c) => (int) $c->created_at->format('n'))
+            ->map->count()
             ->toArray();
 
         return view('admin.dashboard', compact(

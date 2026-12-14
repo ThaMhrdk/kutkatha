@@ -1,9 +1,16 @@
-@extends('layouts.app')
+@extends(auth()->check() ? 'layouts.dashboard' : 'layouts.app')
 
 @section('title', $article->title)
+@section('page-title', 'Detail Artikel')
+
+@auth
+@section('sidebar')
+    @include('partials.role-sidebar')
+@endsection
+@endauth
 
 @section('content')
-<div class="container py-5">
+<div class="@auth container-fluid px-0 @else container py-5 @endauth">
     <div class="row">
         <div class="col-lg-8">
             <nav aria-label="breadcrumb" class="mb-4">
@@ -19,7 +26,7 @@
                     <h1 class="mb-3">{{ $article->title }}</h1>
 
                     <div class="d-flex align-items-center mb-4">
-                        <img src="{{ $article->author->photo_url ?? asset('images/default-avatar.png') }}" alt="" class="rounded-circle me-3"
+                        <img src="{{ $article->author->photo_url ?? asset('images/default-avatar.svg') }}" alt="" class="rounded-circle me-3"
                              style="width: 48px; height: 48px; object-fit: cover;">
                         <div>
                             <p class="mb-0 fw-bold">
@@ -38,8 +45,8 @@
                     </div>
 
                     @if($article->featured_image)
-                    <img src="{{ Storage::url($article->featured_image) }}" alt="" class="img-fluid rounded mb-4"
-                         style="width: 100%; max-height: 400px; object-fit: cover;">
+                    <img src="{{ $article->image_url }}" alt="{{ $article->title }}" class="img-fluid rounded mb-4"
+                         style="width: 100%; max-height: 420px; object-fit: cover; object-position: center 25%;">
                     @endif
                 </header>
 
@@ -87,16 +94,22 @@
             <div class="card mt-4">
                 <div class="card-body">
                     <div class="d-flex">
-                        <img src="{{ $article->author->photo_url ?? asset('images/default-avatar.png') }}" alt="" class="rounded-circle me-3"
+                        <img src="{{ $article->author->photo_url ?? asset('images/default-avatar.svg') }}" alt="" class="rounded-circle me-3"
                              style="width: 80px; height: 80px; object-fit: cover;">
                         <div>
                             <h5 class="mb-1">{{ $article->author->name }}</h5>
                             @if($article->author->psikolog)
                             <p class="text-primary-custom mb-2">{{ $article->author->psikolog->specialization }}</p>
                             <p class="text-muted small mb-2">{{ Str::limit($article->author->psikolog->bio, 150) }}</p>
+                            @guest
+                            <a href="{{ route('login') }}" class="btn btn-sm btn-outline-primary">
+                                Masuk untuk Lihat Profil
+                            </a>
+                            @elseif(Auth::user()->isUser())
                             <a href="{{ route('user.psikolog.show', $article->author->psikolog) }}" class="btn btn-sm btn-outline-primary">
                                 Lihat Profil
                             </a>
+                            @endguest
                             @else
                             <p class="text-muted small mb-2">Penulis</p>
                             @endif
@@ -113,14 +126,21 @@
                 <div class="row g-4">
                     @foreach($relatedArticles as $related)
                     <div class="col-md-4">
-                        <div class="card h-100">
-                            @if($related->featured_image)
-                            <img src="{{ Storage::url($related->featured_image) }}" class="card-img-top" alt=""
-                                 style="height: 120px; object-fit: cover;">
-                            @endif
+                        <div class="card h-100 position-relative article-card-clickable">
+                            <div class="article-thumb-wrap rounded-top">
+                                @if($related->featured_image)
+                                <img src="{{ $related->image_url }}" class="card-img-top" alt="{{ $related->title }}"
+                                     style="height: 120px; object-fit: cover;">
+                                @else
+                                <div class="card-img-top article-placeholder d-flex align-items-center justify-content-center"
+                                     style="height: 120px;">
+                                    <i class="fas fa-newspaper fa-2x text-primary-custom opacity-75"></i>
+                                </div>
+                                @endif
+                            </div>
                             <div class="card-body">
-                                <h6 class="card-title">
-                                    <a href="{{ route('articles.show', $related) }}" class="text-decoration-none text-dark">
+                                <h6 class="card-title article-card-title">
+                                    <a href="{{ route('articles.show', $related) }}" class="text-decoration-none text-dark stretched-link article-card-title">
                                         {{ Str::limit($related->title, 50) }}
                                     </a>
                                 </h6>
@@ -140,13 +160,18 @@
                 </div>
                 <div class="card-body">
                     @foreach($popularArticles as $popular)
-                    <div class="d-flex mb-3">
+                    <div class="d-flex align-items-start position-relative article-row-clickable rounded-3 p-2 mb-2">
                         @if($popular->featured_image)
-                        <img src="{{ Storage::url($popular->featured_image) }}" alt="" class="rounded me-3"
+                        <img src="{{ $popular->image_url }}" alt="{{ $popular->title }}" class="rounded me-3 flex-shrink-0"
                              style="width: 60px; height: 60px; object-fit: cover;">
+                        @else
+                        <div class="rounded article-placeholder me-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                             style="width: 60px; height: 60px;">
+                            <i class="fas fa-newspaper text-primary-custom opacity-75"></i>
+                        </div>
                         @endif
-                        <div>
-                            <a href="{{ route('articles.show', $popular) }}" class="text-decoration-none text-dark">
+                        <div class="flex-grow-1 min-w-0">
+                            <a href="{{ route('articles.show', $popular) }}" class="text-decoration-none text-dark stretched-link article-card-title">
                                 <h6 class="mb-1">{{ Str::limit($popular->title, 50) }}</h6>
                             </a>
                             <small class="text-muted">{{ $popular->views_count }} views</small>
@@ -162,9 +187,19 @@
                 </div>
                 <div class="card-body">
                     <p class="text-muted">Konsultasikan masalah kesehatan mental Anda dengan psikolog profesional.</p>
+                    @guest
+                    <a href="{{ route('login') }}" class="btn btn-primary w-100">
+                        <i class="fas fa-sign-in-alt me-2"></i>Masuk untuk Booking
+                    </a>
+                    @elseif(Auth::user()->isUser())
                     <a href="{{ route('user.psikolog.index') }}" class="btn btn-primary w-100">
                         <i class="fas fa-calendar-check me-2"></i>Booking Sekarang
                     </a>
+                    @else
+                    <a href="{{ route('dashboard') }}" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-tachometer-alt me-2"></i>Ke Dashboard
+                    </a>
+                    @endguest
                 </div>
             </div>
         </div>

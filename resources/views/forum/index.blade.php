@@ -1,13 +1,20 @@
-@extends('layouts.app')
+@extends(auth()->check() ? 'layouts.dashboard' : 'layouts.app')
 
 @section('title', 'Forum Diskusi')
+@section('page-title', 'Forum Diskusi')
+
+@auth
+@section('sidebar')
+    @include('partials.role-sidebar')
+@endsection
+@endauth
 
 @section('content')
-<div class="container py-5">
+<div class="@auth container-fluid px-0 @else container py-5 @endauth">
     <div class="row">
         <div class="col-lg-8">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="mb-0">Forum Diskusi</h2>
+                <h2 class="mb-0">@auth Percakapan Forum @else Forum Diskusi @endauth</h2>
                 @auth
                 <a href="{{ route('forum.create') }}" class="btn btn-primary">
                     <i class="fas fa-plus me-2"></i>Buat Topik Baru
@@ -17,7 +24,7 @@
 
             <div class="card mb-4">
                 <div class="card-body">
-                    <form action="{{ route('forum.index') }}" method="GET" class="row g-3">
+                    <form action="{{ route('forum.index') }}" method="GET" class="row g-2 align-items-center">
                         <div class="col-md-6">
                             <input type="text" name="search" class="form-control" placeholder="Cari topik..."
                                    value="{{ request('search') }}">
@@ -33,8 +40,8 @@
                             </select>
                         </div>
                         <div class="col-md-2">
-                            <button type="submit" class="btn btn-outline-primary w-100">
-                                <i class="fas fa-search"></i>
+                            <button type="submit" class="btn btn-outline-primary w-100" title="Cari Topik">
+                                <i class="fas fa-search me-1"></i>Cari
                             </button>
                         </div>
                     </form>
@@ -45,16 +52,16 @@
             <div class="mb-4">
                 <h5 class="text-muted mb-3"><i class="fas fa-thumbtack me-2"></i>Topik Terpin</h5>
                 @foreach($pinnedTopics as $topic)
-                <div class="card mb-2 border-primary">
+                <div class="card mb-2 border-primary position-relative article-card-clickable">
                     <div class="card-body py-3">
-                        <div class="d-flex justify-content-between">
+                        <div class="d-flex justify-content-between align-items-center gap-2">
                             <div>
-                                <span class="badge bg-primary me-2">Pinned</span>
-                                <a href="{{ route('forum.topic', $topic) }}" class="text-decoration-none fw-bold">
+                                <span class="badge bg-primary me-1">Pinned</span>
+                                <a href="{{ route('forum.topic', $topic) }}" class="text-decoration-none text-dark fw-semibold ms-1 stretched-link article-card-title">
                                     {{ $topic->title }}
                                 </a>
                             </div>
-                            <small class="text-muted">{{ $topic->posts_count }} balasan</small>
+                            <small class="text-muted text-nowrap">{{ $topic->posts_count }} balasan</small>
                         </div>
                     </div>
                 </div>
@@ -74,25 +81,27 @@
                                 <img src="{{ $topic->user->photo_url }}" alt="" class="rounded-circle me-3"
                                      style="width: 48px; height: 48px; object-fit: cover;">
                                 <div class="flex-grow-1">
-                                    <div class="d-flex justify-content-between align-items-start">
-                                        <div>
-                                            <a href="{{ route('forum.topic', $topic) }}" class="text-decoration-none">
-                                                <h6 class="mb-1">
-                                                    @if($topic->is_closed)
-                                                        <i class="fas fa-lock text-muted me-1"></i>
-                                                    @endif
-                                                    {{ $topic->title }}
-                                                </h6>
-                                            </a>
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div class="flex-grow-1 min-w-0">
+                                        <a href="{{ route('forum.topic', $topic) }}" class="text-decoration-none text-dark article-card-title">
+                                            <h6 class="mb-1 fw-semibold">
+                                                @if($topic->is_closed)
+                                                    <i class="fas fa-lock text-muted me-1"></i>
+                                                @endif
+                                                {{ $topic->title }}
+                                            </h6>
+                                        </a>
                                             <small class="text-muted">
-                                                oleh <strong>{{ $topic->user->name }}</strong>
-                                                @if($topic->user->role == 'psikolog')
+                                                oleh <strong>{{ $topic->author_name }}</strong>
+                                                @if(!$topic->is_anonymous && $topic->user->role == 'psikolog')
                                                     <span class="badge bg-success">Psikolog</span>
                                                 @endif
                                                 • {{ $topic->created_at->diffForHumans() }}
                                             </small>
                                         </div>
-                                        <span class="badge bg-secondary">{{ $topic->category }}</span>
+                                        <div class="d-flex flex-wrap gap-1 justify-content-end">
+                                            <span class="badge bg-secondary">{{ $topic->category }}</span>
+                                        </div>
                                     </div>
                                     <p class="text-muted small mb-2 mt-2">{{ Str::limit($topic->description, 150) }}</p>
                                     <div class="d-flex text-muted small">

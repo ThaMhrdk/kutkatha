@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 
@@ -132,24 +133,50 @@ class AuthController extends ApiController
 
             $request->validate([
                 'name' => 'sometimes|string|max:255',
+                'email' => ['sometimes', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
                 'phone' => 'nullable|string|max:20',
                 'address' => 'nullable|string',
-                'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+                'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             ]);
 
             if ($request->hasFile('photo')) {
                 if ($user->photo && Storage::disk('public')->exists($user->photo)) {
                     Storage::disk('public')->delete($user->photo);
                 }
-                $photoPath = $request->file('photo')->store('profile-photos', 'public');
+                $photoPath = $request->file('photo')->store('profiles', 'public');
                 $user->photo = $photoPath;
             }
 
-            $user->fill($request->only(['name', 'phone', 'address']));
+            $user->fill($request->only(['name', 'email', 'phone', 'address']));
             $user->save();
 
-            return $this->success($user, 'Profil berhasil diperbarui.');
+            return $this->success($user->fresh()->load('psikolog'), 'Profil berhasil diperbarui.');
 
+        } catch (ValidationException $e) {
+            return $this->error('Validasi gagal.', 422, $e->errors());
+        }
+    }
+
+    /**
+     * Change authenticated user password.
+     */
+    public function changePassword(Request $request): JsonResponse
+    {
+        try {
+            $request->validate([
+                'current_password' => 'required|string',
+                'password' => ['required', 'confirmed', Password::min(8)],
+            ]);
+
+            $user = $request->user();
+            if (!Hash::check($request->current_password, $user->password)) {
+                return $this->error('Password saat ini tidak sesuai.', 422);
+            }
+
+            $user->password = Hash::make($request->password);
+            $user->save();
+
+            return $this->success(null, 'Password berhasil diubah.');
         } catch (ValidationException $e) {
             return $this->error('Validasi gagal.', 422, $e->errors());
         }

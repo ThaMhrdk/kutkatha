@@ -8,6 +8,18 @@
 @endsection
 
 @section('content')
+@if($errors->any())
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <strong>Validasi gagal:</strong>
+    <ul class="mb-0 mt-1">
+        @foreach($errors->all() as $err)
+            <li>{{ $err }}</li>
+        @endforeach
+    </ul>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+@endif
+
 <div class="row">
     <div class="col-lg-8">
         <div class="card mb-4">
@@ -39,9 +51,11 @@
 
                 @if($booking->canBeCancelled())
                 <hr>
-                <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancelModal">
-                    <i class="fas fa-times me-2"></i>Batalkan Booking
-                </button>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancelModal">
+                        <i class="fas fa-times me-2"></i>Batalkan Booking
+                    </button>
+                </div>
                 @endif
             </div>
         </div>
@@ -87,11 +101,11 @@
                     <div class="text-center py-4">
                         <i class="fas fa-spinner fa-spin fa-2x text-primary-custom mb-3"></i>
                         <p class="text-muted">Konsultasi sedang berlangsung</p>
-                        @if($booking->schedule->type == 'chat')
+                        @if($booking->schedule->consultation_type == 'chat')
                         <a href="{{ route('user.consultation.chat', $booking->consultation) }}" class="btn btn-primary">
                             <i class="fas fa-comments me-2"></i>Buka Chat
                         </a>
-                        @elseif($booking->schedule->type == 'online')
+                        @elseif($booking->schedule->consultation_type == 'online')
                         <a href="{{ route('user.consultation.chat', $booking->consultation) }}" class="btn btn-primary">
                             <i class="fas fa-video me-2"></i>Lihat Link Meeting
                         </a>
@@ -165,7 +179,7 @@
                         <span class="fw-bold text-primary-custom">{{ $booking->payment->formatted_amount }}</span>
                     </div>
 
-                    @if(!$booking->isPaid() && in_array($booking->status, ['pending', 'confirmed']))
+                    @if(!$booking->isPaid() && in_array($booking->status, ['pending', 'confirmed', 'rescheduled']))
                         <a href="{{ route('user.booking.payment', $booking) }}" class="btn btn-primary w-100">
                             <i class="fas fa-credit-card me-2"></i>Bayar Sekarang
                         </a>
@@ -192,8 +206,16 @@
                     <p>Apakah Anda yakin ingin membatalkan booking ini?</p>
                     <div class="mb-3">
                         <label class="form-label">Alasan Pembatalan <span class="text-danger">*</span></label>
-                        <textarea name="cancel_reason" class="form-control" rows="3" required
-                                  placeholder="Masukkan alasan pembatalan..."></textarea>
+                        <textarea name="cancel_reason" id="cancelReasonInput" class="form-control @error('cancel_reason') is-invalid @enderror"
+                                  rows="3" minlength="10" maxlength="500" required
+                                  placeholder="Masukkan alasan pembatalan...">{{ old('cancel_reason') }}</textarea>
+                        @error('cancel_reason')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        <div class="d-flex justify-content-between mt-1">
+                            <small class="text-muted">Minimal 10 karakter, maksimal 500 karakter</small>
+                            <small class="text-muted"><span id="cancelReasonCount">{{ strlen(old('cancel_reason', '')) }}</span>/500</small>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -204,4 +226,27 @@
         </div>
     </div>
 </div>
+
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    [
+        ['cancelReasonInput', 'cancelReasonCount']
+    ].forEach(function(pair) {
+        const el = document.getElementById(pair[0]);
+        const cnt = document.getElementById(pair[1]);
+        if (el && cnt) {
+            const update = () => { cnt.textContent = el.value.length; };
+            el.addEventListener('input', update);
+            update();
+        }
+    });
+
+    @if($errors->has('cancel_reason'))
+        new bootstrap.Modal(document.getElementById('cancelModal')).show();
+    @endif
+});
+</script>
+@endpush
 @endsection

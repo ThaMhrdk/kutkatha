@@ -57,6 +57,6 @@ class Schedule extends Model
 
     public function isBooked()
     {
-        return $this->bookings()->whereIn('status', ['pending', 'confirmed'])->exists();
+        return $this->bookings()->whereIn('status', ['pending', 'confirmed', 'rescheduled'])->exists();
     }
 }

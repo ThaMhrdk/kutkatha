@@ -1,9 +1,16 @@
-@extends('layouts.app')
+@extends(auth()->check() ? 'layouts.dashboard' : 'layouts.app')
 
 @section('title', $topic->title)
+@section('page-title', 'Detail Topik Forum')
+
+@auth
+@section('sidebar')
+    @include('partials.role-sidebar')
+@endsection
+@endauth
 
 @section('content')
-<div class="container py-5">
+<div class="@auth container-fluid px-0 @else container py-5 @endauth">
     <nav aria-label="breadcrumb" class="mb-4">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ route('forum.index') }}">Forum</a></li>
@@ -16,8 +23,8 @@
             <!-- Topic -->
             <div class="card mb-4">
                 <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                    <div>
-                        <span class="badge bg-secondary me-2">{{ $topic->category }}</span>
+                    <div class="d-flex flex-wrap align-items-center gap-1">
+                        <span class="badge bg-secondary">{{ $topic->category }}</span>
                         @if($topic->is_pinned)
                             <span class="badge bg-primary">Pinned</span>
                         @endif
@@ -31,12 +38,12 @@
                     <h4 class="mb-3">{{ $topic->title }}</h4>
 
                     <div class="d-flex mb-4">
-                        <img src="{{ $topic->user->photo_url }}" alt="" class="rounded-circle me-3"
+                        <img src="{{ $topic->is_anonymous ? asset('images/default-avatar.svg') : $topic->user->photo_url }}" alt="" class="rounded-circle me-3"
                              style="width: 48px; height: 48px; object-fit: cover;">
                         <div>
                             <p class="mb-0 fw-bold">
-                                {{ $topic->user->name }}
-                                @if($topic->user->role == 'psikolog')
+                                {{ $topic->author_name }}
+                                @if(!$topic->is_anonymous && $topic->user->role == 'psikolog')
                                     <span class="badge bg-success">Psikolog</span>
                                 @endif
                             </p>
@@ -47,6 +54,23 @@
                     <div class="topic-content">
                         {!! nl2br(e($topic->description)) !!}
                     </div>
+
+                    @if(auth()->check() && auth()->user()->isAdmin())
+                    <hr class="my-3">
+                    <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
+                        <small class="text-muted"><i class="fas fa-shield-alt me-1"></i>Kontrol Moderasi Admin:</small>
+                        <div class="d-flex flex-wrap gap-2">
+                            <form action="{{ route('admin.forum.delete-topic', $topic) }}" method="POST" class="d-inline"
+                                  onsubmit="return confirm('Yakin ingin menghapus topik ini beserta seluruh balasan dan komentar?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash me-1"></i>Hapus Topik
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    @endif
                 </div>
             </div>
 
@@ -70,9 +94,21 @@
                                     </p>
                                     <small class="text-muted">{{ $post->created_at->format('d M Y, H:i') }}</small>
                                 </div>
-                                @if($post->is_best_answer)
-                                    <span class="badge bg-success"><i class="fas fa-check me-1"></i>Jawaban Terbaik</span>
-                                @endif
+                                <div class="d-flex align-items-center gap-2">
+                                    @if($post->is_best_answer)
+                                        <span class="badge bg-success"><i class="fas fa-check me-1"></i>Jawaban Terbaik</span>
+                                    @endif
+                                    @if(auth()->check() && auth()->user()->isAdmin())
+                                        <form action="{{ route('admin.forum.delete-post', $post) }}" method="POST" class="d-inline"
+                                              onsubmit="return confirm('Hapus balasan ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Hapus Balasan">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
                             </div>
 
                             <div class="mt-3">
@@ -82,7 +118,7 @@
                             @if($post->comments->count() > 0)
                             <div class="mt-3 ps-3 border-start">
                                 @foreach($post->comments as $comment)
-                                <div class="mb-2">
+                                <div class="mb-2 d-flex justify-content-between align-items-start gap-2">
                                     <small>
                                         <strong>{{ $comment->user->name }}</strong>
                                         @if($comment->user->role == 'psikolog')
@@ -91,12 +127,23 @@
                                         : {{ $comment->content }}
                                         <span class="text-muted">• {{ $comment->created_at->diffForHumans() }}</span>
                                     </small>
+                                    @if(auth()->check() && auth()->user()->isAdmin())
+                                        <form action="{{ route('admin.forum.delete-comment', $comment) }}" method="POST" class="d-inline flex-shrink-0"
+                                              onsubmit="return confirm('Hapus komentar ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-link text-danger p-0" style="font-size: 0.78rem;" title="Hapus Komentar">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </form>
+                                    @endif
                                 </div>
                                 @endforeach
                             </div>
                             @endif
 
                             @auth
+                            @if(!$topic->is_closed)
                             <div class="mt-3">
                                 <button class="btn btn-sm btn-outline-secondary"
                                         onclick="toggleCommentForm({{ $post->id }})">
@@ -113,6 +160,7 @@
                                     </div>
                                 </form>
                             </div>
+                            @endif
                             @endauth
                         </div>
                     </div>

@@ -4,15 +4,7 @@
 @section('page-title', 'Pengaturan Akun')
 
 @section('sidebar')
-    @if(auth()->user()->role === 'user')
-        @include('user.partials.sidebar')
-    @elseif(auth()->user()->role === 'psikolog')
-        @include('psikolog.partials.sidebar')
-    @elseif(auth()->user()->role === 'admin')
-        @include('admin.partials.sidebar')
-    @elseif(auth()->user()->role === 'pemerintah')
-        @include('pemerintah.partials.sidebar')
-    @endif
+    @include('partials.role-sidebar')
 @endsection
 
 @section('content')

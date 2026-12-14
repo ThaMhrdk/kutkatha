@@ -54,6 +54,8 @@ Route::post('/login', [AuthController::class, 'login']);
             ]);
         });
         Route::put('/user/profile', [AuthController::class, 'updateProfile']);
+        Route::post('/user/profile', [AuthController::class, 'updateProfile']);
+        Route::put('/user/password', [AuthController::class, 'changePassword']);
         Route::post('/logout', [AuthController::class, 'logout']);
 
         /*

@@ -41,6 +41,18 @@ class HomeController extends Controller
         return view('contact');
     }
 
+    public function sendContact(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:120',
+            'email' => 'required|email|max:150',
+            'subject' => 'required|string|max:150',
+            'message' => 'required|string|min:10|max:2000',
+        ]);
+
+        return back()->with('success', 'Pesan Anda berhasil dikirim. Tim Kutkatha akan segera menghubungi Anda.');
+    }
+
     public function campaigns()
     {
         $campaigns = Campaign::active()

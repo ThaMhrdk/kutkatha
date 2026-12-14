@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 380" fill="none">
+  <defs>
+    <linearGradient id="bgCard" x1="0" y1="0" x2="520" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="tealSoft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6BB5A2"/>
+      <stop offset="100%" stop-color="#4A90A4"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft decorative circles -->
+  <circle cx="95" cy="90" r="64" fill="#FFFFFF" fill-opacity="0.08"/>
+  <circle cx="430" cy="295" r="76" fill="#FFFFFF" fill-opacity="0.08"/>
+
+  <!-- Main mock counseling window -->
+  <rect x="44" y="34" width="432" height="310" rx="22" fill="url(#bgCard)" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="1.5"/>
+
+  <!-- Top window header -->
+  <rect x="64" y="54" width="392" height="44" rx="12" fill="#FFFFFF" fill-opacity="0.95"/>
+  <circle cx="92" cy="76" r="14" fill="#E6F3F6"/>
+  <path d="M86 76.5c0-3.5 2.7-6.2 6-6.2s6 2.7 6 6.2c0 2.5-1.5 4.7-3.6 5.6V84h-4.8v-1.9c-2.1-.9-3.6-3.1-3.6-5.6z" fill="#4A90A4"/>
+  <rect x="116" y="67" width="128" height="9" rx="4.5" fill="#2C3E50"/>
+  <rect x="116" y="81" width="84" height="6" rx="3" fill="#94A3B8"/>
+  <rect x="364" y="65" width="76" height="22" rx="11" fill="#6BB5A2" fill-opacity="0.22"/>
+  <circle cx="378" cy="76" r="4" fill="#10B981"/>
+  <rect x="387" y="73" width="40" height="6" rx="3" fill="#0F766E"/>
+
+  <!-- Left panel: Session Card -->
+  <rect x="64" y="114" width="224" height="208" rx="16" fill="#FFFFFF" fill-opacity="0.96"/>
+  <rect x="82" y="132" width="144" height="28" rx="12" fill="#E6F3F6"/>
+  <rect x="94" y="143" width="118" height="6" rx="3" fill="#4A90A4"/>
+
+  <rect x="136" y="172" width="134" height="32" rx="12" fill="url(#tealSoft)"/>
+  <rect x="148" y="182" width="108" height="6" rx="3" fill="#FFFFFF"/>
+  <rect x="178" y="193" width="78" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.75"/>
+
+  <rect x="82" y="216" width="156" height="32" rx="12" fill="#F1F5F9"/>
+  <rect x="94" y="226" width="128" height="6" rx="3" fill="#475569"/>
+  <rect x="94" y="237" width="82" height="5" rx="2.5" fill="#94A3B8"/>
+
+  <!-- Schedule pill strip inside card -->
+  <rect x="82" y="264" width="188" height="42" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <rect x="94" y="274" width="24" height="22" rx="6" fill="#F5A962" fill-opacity="0.25"/>
+  <circle cx="106" cy="285" r="5" fill="#F5A962"/>
+  <rect x="128" y="277" width="86" height="7" rx="3.5" fill="#334155"/>
+  <rect x="128" y="289" width="58" height="5" rx="2.5" fill="#94A3B8"/>
+  <rect x="228" y="276" width="32" height="18" rx="9" fill="#4A90A4"/>
+
+  <!-- Right panel: Wellness & Care Summary -->
+  <rect x="302" y="114" width="154" height="122" rx="16" fill="#FFFFFF" fill-opacity="0.96"/>
+  <circle cx="379" cy="156" r="24" fill="#6BB5A2" fill-opacity="0.18"/>
+  <path d="M379 169s-13-7.6-13-16.2c0-4.2 3.3-7.4 7.3-7.4 2.4 0 4.5 1.2 5.7 3.1 1.2-1.9 3.3-3.1 5.7-3.1 4 0 7.3 3.2 7.3 7.4 0 8.6-13 16.2-13 16.2z" fill="#4A90A4"/>
+  <rect x="330" y="192" width="98" height="8" rx="4" fill="#2C3E50"/>
+  <rect x="342" y="207" width="74" height="6" rx="3" fill="#94A3B8"/>
+
+  <!-- Right bottom metric pill -->
+  <rect x="302" y="248" width="154" height="74" rx="16" fill="#FFFFFF" fill-opacity="0.96"/>
+  <rect x="318" y="264" width="28" height="28" rx="8" fill="#6BB5A2" fill-opacity="0.2"/>
+  <path d="M326 278l4 4 8-8" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="356" y="268" width="82" height="8" rx="4" fill="#2C3E50"/>
+  <rect x="356" y="282" width="64" height="6" rx="3" fill="#64748B"/>
+  <rect x="318" y="302" width="120" height="7" rx="3.5" fill="#E2E8F0"/>
+  <rect x="318" y="302" width="88" height="7" rx="3.5" fill="#6BB5A2"/>
+</svg>
