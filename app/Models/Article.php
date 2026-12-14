@@ -35,7 +35,9 @@ class Article extends Model
         parent::boot();
 
         static::creating(function ($article) {
-            $article->slug = Str::slug($article->title);
+            if (empty($article->slug)) {
+                $article->slug = Str::slug($article->title) . '-' . Str::random(5);
+            }
         });
     }
 
@@ -54,9 +56,19 @@ class Article extends Model
     // Helper methods
     public function getImageUrlAttribute()
     {
-        return $this->featured_image
-            ? asset('storage/' . $this->featured_image)
-            : asset('images/default-article.jpg');
+        if (empty($this->featured_image)) {
+            return asset('images/default-article.svg');
+        }
+
+        if (str_starts_with($this->featured_image, 'http://') || str_starts_with($this->featured_image, 'https://')) {
+            return $this->featured_image;
+        }
+
+        if (str_starts_with($this->featured_image, 'images/')) {
+            return asset($this->featured_image);
+        }
+
+        return asset('storage/' . ltrim($this->featured_image, '/'));
     }
 
     public function incrementViews()

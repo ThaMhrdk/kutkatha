@@ -33,8 +33,8 @@
                     @endguest
                 </div>
             </div>
-            <div class="col-lg-6 text-center py-5">
-                <img src="https://illustrations.popsy.co/amber/remote-work.svg" alt="Mental Health" class="img-fluid" style="max-height: 400px;">
+            <div class="col-lg-6 text-center py-4">
+                <img src="{{ asset('images/hero-kutkatha-hd.png') }}" alt="Ilustrasi Layanan Konseling Kesehatan Mental Kutkatha" class="img-fluid" style="max-height: 410px;">
             </div>
         </div>
     </div>
@@ -204,11 +204,19 @@
         <div class="row g-4">
             @foreach($articles as $article)
             <div class="col-md-4">
-                <div class="card h-100">
-                    <img src="{{ $article->image_url }}" class="card-img-top" alt="{{ $article->title }}" style="height: 200px; object-fit: cover;">
+                <div class="card h-100 position-relative article-card-clickable">
+                    <div class="article-thumb-wrap rounded-top">
+                        @if($article->featured_image)
+                        <img src="{{ $article->image_url }}" class="card-img-top" alt="{{ $article->title }}" style="height: 190px; width: 100%; object-fit: cover; object-position: center 25%;">
+                        @else
+                        <div class="card-img-top article-placeholder d-flex align-items-center justify-content-center" style="height: 190px;">
+                            <i class="fas fa-newspaper fa-3x text-primary-custom opacity-75"></i>
+                        </div>
+                        @endif
+                    </div>
                     <div class="card-body">
                         <span class="badge bg-primary-custom mb-2">{{ $article->category }}</span>
-                        <h5 class="card-title">{{ Str::limit($article->title, 50) }}</h5>
+                        <h5 class="card-title article-card-title">{{ Str::limit($article->title, 50) }}</h5>
                         <p class="card-text text-muted small">{{ Str::limit($article->excerpt ?? strip_tags($article->content), 100) }}</p>
                     </div>
                     <div class="card-footer bg-white border-0">
@@ -216,7 +224,7 @@
                             <small class="text-muted">
                                 <i class="fas fa-calendar me-1"></i>{{ $article->published_at?->format('d M Y') ?? $article->created_at->format('d M Y') }}
                             </small>
-                            <a href="{{ route('articles.show', $article->slug) }}" class="btn btn-sm btn-outline-primary">
+                            <a href="{{ route('articles.show', $article->slug) }}" class="btn btn-sm btn-outline-primary stretched-link">
                                 Baca <i class="fas fa-arrow-right ms-1"></i>
                             </a>
                         </div>
@@ -230,7 +238,7 @@
 @endif
 
 <!-- CTA Section -->
-<section class="py-5 bg-primary-custom text-white">
+<section class="py-5 text-white" style="background-color: #2F6677;">
     <div class="container text-center">
         <h2 class="fw-bold mb-3">Butuh Bantuan?</h2>
         <p class="lead mb-4">Jangan ragu untuk berkonsultasi. Kesehatan mental sama pentingnya dengan kesehatan fisik.</p>

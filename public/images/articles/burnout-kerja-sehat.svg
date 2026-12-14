@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Ilustrasi istirahat sejenak mengatasi burnout kerja">
+  <rect width="1200" height="675" fill="#EAF5F2"/>
+  <!-- Sunlit window & sky backdrop -->
+  <rect x="130" y="75" width="440" height="320" rx="20" fill="#FFFFFF" stroke="#BDDCD3" stroke-width="5"/>
+  <rect x="155" y="100" width="390" height="270" rx="12" fill="#E3F2F6"/>
+  <circle cx="445" cy="185" r="54" fill="#F5A962"/>
+  <circle cx="445" cy="185" r="78" fill="#F5A962" opacity="0.22"/>
+  <path d="M155 310 Q275 268 380 295 T545 280 L545 370 L155 370 Z" fill="#6BB5A2" opacity="0.35"/>
+  <!-- Tidy desk surface -->
+  <rect x="120" y="485" width="960" height="36" rx="14" fill="#2C3E50"/>
+  <rect x="175" y="521" width="28" height="154" fill="#334155"/>
+  <rect x="997" y="521" width="28" height="154" fill="#334155"/>
+  <!-- Closed laptop resting calmly -->
+  <rect x="275" y="442" width="285" height="22" rx="8" fill="#4A90A4"/>
+  <rect x="292" y="464" width="250" height="21" rx="6" fill="#3B7A8C"/>
+  <!-- Stacked balanced notebook on top of laptop/beside -->
+  <rect x="615" y="455" width="160" height="30" rx="6" fill="#FFFFFF" stroke="#4A90A4" stroke-width="3"/>
+  <rect x="630" y="438" width="130" height="17" rx="5" fill="#F5A962"/>
+  <!-- Steaming ceramic mug of tea -->
+  <rect x="820" y="395" width="76" height="90" rx="14" fill="#F5A962" stroke="#2C3E50" stroke-width="4"/>
+  <path d="M896 416 C922 416 922 464 896 464" fill="none" stroke="#2C3E50" stroke-width="4"/>
+  <path d="M842 372 Q832 346 846 322 M862 372 Q872 344 858 318 M878 376 Q886 354 876 334" fill="none" stroke="#4A90A4" stroke-width="4" stroke-linecap="round"/>
+  <!-- Potted fern on right side of desk -->
+  <rect x="955" y="410" width="76" height="75" rx="12" fill="#4A90A4"/>
+  <path d="M993 410 C985 340 945 305 918 292 C956 290 985 322 993 372 Z" fill="#6BB5A2"/>
+  <path d="M993 410 C1002 336 1042 298 1072 288 C1046 332 1018 362 996 392 Z" fill="#3A7C8E"/>
+  <path d="M993 405 C993 326 990 270 1004 228 C1018 272 1012 332 998 405 Z" fill="#6BB5A2"/>
+  <!-- Decorative subtle sparkle circles -->
+  <circle cx="715" cy="185" r="10" fill="#4A90A4" opacity="0.25"/>
+  <circle cx="785" cy="145" r="16" fill="#F5A962" opacity="0.35"/>
+  <circle cx="920" cy="195" r="8" fill="#6BB5A2" opacity="0.35"/>
+</svg>

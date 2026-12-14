@@ -35,6 +35,7 @@ Route::post('/login', [AuthController::class, 'login']);
 
     // Public psikolog list (for browsing)
     Route::get('/psikologs', [PsikologController::class, 'index']);
+    Route::get('/psikologs/recommended', [PsikologController::class, 'recommended']);
     Route::get('/psikologs/{psikolog}', [PsikologController::class, 'show']);
     Route::get('/psikologs/{psikolog}/schedules', [ScheduleController::class, 'getByPsikolog']);
 
@@ -53,6 +54,8 @@ Route::post('/login', [AuthController::class, 'login']);
             ]);
         });
         Route::put('/user/profile', [AuthController::class, 'updateProfile']);
+        Route::post('/user/profile', [AuthController::class, 'updateProfile']);
+        Route::put('/user/password', [AuthController::class, 'changePassword']);
         Route::post('/logout', [AuthController::class, 'logout']);
 
         /*

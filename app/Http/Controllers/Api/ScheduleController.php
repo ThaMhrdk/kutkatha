@@ -55,17 +55,24 @@ class ScheduleController extends ApiController
      */
     public function getByPsikolog(Request $request, Psikolog $psikolog): JsonResponse
     {
+        if (!$psikolog->isVerified()) {
+            return $this->error('Psikolog tidak ditemukan atau belum terverifikasi.', 404);
+        }
+
         $query = $psikolog->schedules()
-            ->where('date', '>=', now()->toDateString())
-            ->where('is_available', true);
+            ->whereDate('date', '>=', now()->toDateString())
+            ->where('is_available', true)
+            ->whereDoesntHave('bookings', function ($bookingQuery) {
+                $bookingQuery->whereIn('status', ['pending', 'confirmed', 'rescheduled']);
+            });
 
         // Filter by date range
         if ($request->filled('from_date')) {
-            $query->where('date', '>=', $request->from_date);
+            $query->whereDate('date', '>=', $request->from_date);
         }
 
         if ($request->filled('to_date')) {
-            $query->where('date', '<=', $request->to_date);
+            $query->whereDate('date', '<=', $request->to_date);
         }
 
         // Filter by consultation type

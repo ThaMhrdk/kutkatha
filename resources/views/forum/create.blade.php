@@ -1,9 +1,16 @@
-@extends('layouts.app')
+@extends(auth()->check() ? 'layouts.dashboard' : 'layouts.app')
 
 @section('title', 'Buat Topik Baru')
+@section('page-title', 'Buat Topik Diskusi')
+
+@auth
+@section('sidebar')
+    @include('partials.role-sidebar')
+@endsection
+@endauth
 
 @section('content')
-<div class="container py-5">
+<div class="@auth container-fluid px-0 @else container py-5 @endauth">
     <div class="row justify-content-center">
         <div class="col-lg-8">
             <nav aria-label="breadcrumb" class="mb-4">

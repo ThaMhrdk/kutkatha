@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Ilustrasi kartun menulis jurnal mindfulness dengan secangkir teh">
+  <rect width="1200" height="675" fill="#EAF5F2"/>
+  <!-- Soft pastel horizon & sunlit window -->
+  <rect x="145" y="55" width="380" height="295" rx="22" fill="#FFFFFF" stroke="#BDDCD3" stroke-width="5"/>
+  <rect x="170" y="80" width="330" height="245" rx="12" fill="#E3F2F6"/>
+  <circle cx="410" cy="155" r="46" fill="#F5A962"/>
+  <circle cx="410" cy="155" r="68" fill="#F5A962" opacity="0.22"/>
+  <polygon points="170,350 500,350 760,675 300,675" fill="#FEF5EC" opacity="0.65"/>
+
+  <!-- Calm concentric botanical halo on right -->
+  <circle cx="885" cy="225" r="145" fill="#DDF0EE"/>
+  <circle cx="885" cy="225" r="105" fill="#FFFFFF" opacity="0.7" stroke="#6BB5A2" stroke-width="3" stroke-dasharray="9 9"/>
+  <path d="M885 160 L895 190 L925 190 L901 208 L910 238 L885 220 L860 238 L869 208 L845 190 L875 190 Z" fill="#F5A962" stroke="#2C3E50" stroke-width="3"/>
+
+  <!-- Tidy wooden desk -->
+  <rect x="120" y="480" width="960" height="36" rx="14" fill="#2C3E50"/>
+  <rect x="175" y="516" width="28" height="159" fill="#334155"/>
+  <rect x="997" y="516" width="28" height="159" fill="#334155"/>
+
+  <!-- Cartoon figure sitting happily at desk writing journal -->
+  <rect x="520" y="340" width="160" height="140" rx="22" fill="#4A90A4" stroke="#2C3E50" stroke-width="4"/>
+  <!-- Cute rounded character -->
+  <path d="M510 480 C512 375 548 338 600 338 C652 338 688 375 690 480 Z" fill="#F5A962" stroke="#2C3E50" stroke-width="4"/>
+  <circle cx="600" cy="274" r="46" fill="#2C3E50"/>
+  <circle cx="600" cy="282" r="36" fill="#F2C6A0" stroke="#2C3E50" stroke-width="4"/>
+  <path d="M565 270 C574 242 626 242 635 270 C616 260 584 260 565 270 Z" fill="#2C3E50"/>
+  <!-- Happy closed-arc smiling eyes -->
+  <path d="M582 280 Q587 274 592 280 M608 280 Q613 274 618 280" fill="none" stroke="#2C3E50" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M590 296 Q600 304 610 296" fill="none" stroke="#2C3E50" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Open Journal on desk + pen -->
+  <path d="M445 456 Q522 440 600 456 Q678 440 755 456 L755 480 L445 480 Z" fill="#FFFFFF" stroke="#2C3E50" stroke-width="4"/>
+  <line x1="600" y1="456" x2="600" y2="480" stroke="#2C3E50" stroke-width="3"/>
+  <!-- Arms resting peacefully holding pen -->
+  <path d="M532 396 C512 422 528 450 562 456" fill="none" stroke="#2C3E50" stroke-width="14" stroke-linecap="round"/>
+  <path d="M532 396 C512 422 528 450 562 456" fill="none" stroke="#F2C6A0" stroke-width="8" stroke-linecap="round"/>
+  <path d="M668 396 C688 422 672 450 638 456" fill="none" stroke="#2C3E50" stroke-width="14" stroke-linecap="round"/>
+  <path d="M668 396 C688 422 672 450 638 456" fill="none" stroke="#F2C6A0" stroke-width="8" stroke-linecap="round"/>
+  <line x1="636" y1="455" x2="660" y2="432" stroke="#4A90A4" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Steaming warm mug on left -->
+  <rect x="275" y="408" width="68" height="72" rx="14" fill="#FFFFFF" stroke="#2C3E50" stroke-width="4"/>
+  <path d="M258 424 C236 424 236 462 258 462" fill="none" stroke="#2C3E50" stroke-width="4"/>
+  <rect x="285" y="422" width="48" height="22" rx="6" fill="#F5A962"/>
+  <path d="M294 388 Q286 364 298 342 M316 388 Q324 364 312 342" fill="none" stroke="#4A90A4" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Potted botanical plant on right of desk -->
+  <rect x="855" y="410" width="76" height="70" rx="14" fill="#4A90A4" stroke="#2C3E50" stroke-width="4"/>
+  <path d="M893 410 C882 348 844 316 818 304 C854 302 882 332 893 376 Z" fill="#6BB5A2" stroke="#2C3E50" stroke-width="3"/>
+  <path d="M893 410 C904 344 942 312 968 300 C940 340 914 368 896 394 Z" fill="#3A7C8E" stroke="#2C3E50" stroke-width="3"/>
+  <path d="M893 404 C893 328 890 278 902 238 C916 280 912 338 898 404 Z" fill="#6BB5A2" stroke="#2C3E50" stroke-width="3"/>
+</svg>

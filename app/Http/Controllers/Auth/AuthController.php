@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Psikolog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 
@@ -29,12 +30,17 @@ class AuthController extends Controller
 
             $user = Auth::user();
 
-            return match($user->role) {
-                'admin' => redirect()->route('admin.dashboard'),
-                'psikolog' => redirect()->route('psikolog.dashboard'),
-                'pemerintah' => redirect()->route('pemerintah.dashboard'),
-                default => redirect()->route('user.dashboard'),
-            };
+            if (!$user->is_active) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withErrors([
+                    'email' => 'Akun Anda tidak aktif. Silakan hubungi admin.',
+                ])->onlyInput('email');
+            }
+
+            return $this->redirectToDashboard();
         }
 
         return back()->withErrors([
@@ -42,9 +48,21 @@ class AuthController extends Controller
         ])->onlyInput('email');
     }
 
-    public function showRegisterForm()
+    public function redirectToDashboard()
     {
-        return view('auth.register');
+        $user = Auth::user();
+
+        return match($user?->role) {
+            'admin' => redirect()->route('admin.dashboard'),
+            'psikolog' => redirect()->route('psikolog.dashboard'),
+            'pemerintah' => redirect()->route('pemerintah.dashboard'),
+            default => redirect()->route('user.dashboard'),
+        };
+    }
+
+    public function showRegisterForm(string $role = 'user')
+    {
+        return view('auth.register', compact('role'));
     }
 
     public function showRoleSelection()
@@ -54,47 +72,55 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
-        $request->validate([
+        $rules = [
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => ['required', 'confirmed', Password::min(8)],
             'phone' => 'nullable|string|max:20',
             'role' => 'required|in:user,psikolog',
-        ]);
+        ];
 
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'phone' => $request->phone,
-            'role' => $request->role,
-        ]);
-
-        // Jika register sebagai psikolog, buat record psikolog
-        if ($request->role === 'psikolog') {
-            $request->validate([
+        if ($request->input('role') === 'psikolog') {
+            $rules = array_merge($rules, [
                 'str_number' => 'required|string|unique:psikologs',
                 'specialization' => 'required|string',
                 'experience_years' => 'required|integer|min:0',
                 'consultation_fee' => 'required|numeric|min:0',
                 'certificate_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
             ]);
+        }
 
-            $certificatePath = null;
-            if ($request->hasFile('certificate_file')) {
-                $certificatePath = $request->file('certificate_file')->store('certificates', 'public');
+        $validated = $request->validate($rules);
+
+        $user = DB::transaction(function () use ($request, $validated): User {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+                'phone' => $validated['phone'] ?? null,
+                'role' => $validated['role'],
+            ]);
+
+            // Jika register sebagai psikolog, buat record psikolog secara atomik
+            if ($validated['role'] === 'psikolog') {
+                $certificatePath = null;
+                if ($request->hasFile('certificate_file')) {
+                    $certificatePath = $request->file('certificate_file')->store('certificates', 'public');
+                }
+
+                Psikolog::create([
+                    'user_id' => $user->id,
+                    'str_number' => $validated['str_number'],
+                    'specialization' => $validated['specialization'],
+                    'experience_years' => $validated['experience_years'],
+                    'consultation_fee' => $validated['consultation_fee'],
+                    'certificate_document' => $certificatePath,
+                    'verification_status' => 'pending',
+                ]);
             }
 
-            Psikolog::create([
-                'user_id' => $user->id,
-                'str_number' => $request->str_number,
-                'specialization' => $request->specialization,
-                'experience_years' => $request->experience_years,
-                'consultation_fee' => $request->consultation_fee,
-                'certificate_document' => $certificatePath,
-                'verification_status' => 'pending',
-            ]);
-        }
+            return $user;
+        });
 
         Auth::login($user);
 
