@@ -21,21 +21,29 @@
 
                     <div class="mb-4">
                         <label class="form-label">Keluhan/Masalah yang Ingin Dikonsultasikan <span class="text-danger">*</span></label>
-                        <textarea name="complaint" class="form-control @error('complaint') is-invalid @enderror"
-                                  rows="5" required placeholder="Ceritakan keluhan atau masalah yang ingin Anda konsultasikan...">{{ old('complaint') }}</textarea>
+                        <textarea name="complaint" id="bookingComplaint" class="form-control @error('complaint') is-invalid @enderror"
+                                  rows="5" minlength="10" maxlength="1000" required
+                                  placeholder="Ceritakan keluhan atau masalah yang ingin Anda konsultasikan...">{{ old('complaint') }}</textarea>
                         @error('complaint')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
-                        <small class="text-muted">Minimal 10 karakter</small>
+                        <div class="d-flex justify-content-between mt-1">
+                            <small class="text-muted">Minimal 10 karakter, maksimal 1.000 karakter</small>
+                            <small class="text-muted"><span id="bookingComplaintCount">{{ strlen(old('complaint', '')) }}</span>/1000 karakter</small>
+                        </div>
                     </div>
 
                     <div class="mb-4">
                         <label class="form-label">Catatan Tambahan</label>
-                        <textarea name="notes" class="form-control @error('notes') is-invalid @enderror"
-                                  rows="3" placeholder="Catatan tambahan (opsional)">{{ old('notes') }}</textarea>
+                        <textarea name="notes" id="bookingNotes" class="form-control @error('notes') is-invalid @enderror"
+                                  rows="3" maxlength="500" placeholder="Catatan tambahan (opsional)">{{ old('notes') }}</textarea>
                         @error('notes')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
+                        <div class="d-flex justify-content-between mt-1">
+                            <small class="text-muted">Opsional, maksimal 500 karakter</small>
+                            <small class="text-muted"><span id="bookingNotesCount">{{ strlen(old('notes', '')) }}</span>/500 karakter</small>
+                        </div>
                     </div>
 
                     <div class="d-flex gap-2">
@@ -99,4 +107,23 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    [
+        ['bookingComplaint', 'bookingComplaintCount'],
+        ['bookingNotes', 'bookingNotesCount']
+    ].forEach(function(pair) {
+        const el = document.getElementById(pair[0]);
+        const cnt = document.getElementById(pair[1]);
+        if (el && cnt) {
+            const update = () => { cnt.textContent = el.value.length; };
+            el.addEventListener('input', update);
+            update();
+        }
+    });
+});
+</script>
+@endpush
 @endsection

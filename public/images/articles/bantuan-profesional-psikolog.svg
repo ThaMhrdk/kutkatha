@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Ilustrasi kartun sesi konsultasi bersama psikolog klinis profesional">
+  <rect width="1200" height="675" fill="#EDF5F7"/>
+  <!-- Soft room wall & sunny window -->
+  <rect x="0" y="510" width="1200" height="165" fill="#DFECEF"/>
+  <rect x="360" y="65" width="480" height="310" rx="22" fill="#FFFFFF" stroke="#C5DDE4" stroke-width="5"/>
+  <rect x="385" y="90" width="205" height="260" rx="12" fill="#E6F3F6"/>
+  <rect x="610" y="90" width="205" height="260" rx="12" fill="#E6F3F6"/>
+  <circle cx="715" cy="170" r="46" fill="#F5A962"/>
+  <circle cx="715" cy="170" r="68" fill="#F5A962" opacity="0.22"/>
+  <path d="M385 315 Q480 280 590 305 L590 350 L385 350 Z" fill="#6BB5A2" opacity="0.32"/>
+
+  <!-- Potted tall indoor plant in corner -->
+  <rect x="125" y="420" width="90" height="90" rx="14" fill="#4A90A4"/>
+  <rect x="115" y="410" width="110" height="18" rx="9" fill="#3B7A8C"/>
+  <path d="M170 410 C155 320 110 280 78 265 C120 260 160 305 170 365 Z" fill="#6BB5A2"/>
+  <path d="M170 410 C188 315 232 275 268 262 C236 312 198 352 174 390 Z" fill="#3A7C8E"/>
+  <path d="M170 405 C170 305 162 242 178 195 C195 245 190 325 176 405 Z" fill="#6BB5A2"/>
+
+  <!-- Left Armchair + Cartoon Client -->
+  <rect x="255" y="340" width="235" height="175" rx="28" fill="#4A90A4" stroke="#2C3E50" stroke-width="4"/>
+  <rect x="235" y="408" width="44" height="108" rx="18" fill="#3B7A8C" stroke="#2C3E50" stroke-width="4"/>
+  <rect x="466" y="408" width="44" height="108" rx="18" fill="#3B7A8C" stroke="#2C3E50" stroke-width="4"/>
+  <rect x="275" y="452" width="195" height="44" rx="14" fill="#6BB5A2" stroke="#2C3E50" stroke-width="3"/>
+  <!-- Client legs & shoes -->
+  <rect x="335" y="476" width="110" height="42" rx="14" fill="#2C3E50"/>
+  <rect x="342" y="512" width="44" height="22" rx="10" fill="#F5A962" stroke="#2C3E50" stroke-width="3"/>
+  <!-- Client torso & friendly cartoon head -->
+  <path d="M318 446 C318 380 342 350 374 350 C406 350 432 380 434 446 Z" fill="#F5A962" stroke="#2C3E50" stroke-width="4"/>
+  <circle cx="375" cy="296" r="42" fill="#2C3E50"/>
+  <circle cx="382" cy="303" r="33" fill="#F2C6A0" stroke="#2C3E50" stroke-width="4"/>
+  <path d="M349 292 C356 266 404 264 414 290 C395 282 368 282 349 292 Z" fill="#2C3E50"/>
+  <path d="M372 301 Q376 297 380 301 M391 301 Q395 297 399 301" fill="none" stroke="#2C3E50" stroke-width="3" stroke-linecap="round"/>
+  <path d="M377 316 Q386 322 395 316" fill="none" stroke="#2C3E50" stroke-width="3" stroke-linecap="round"/>
+  <!-- Gesturing arm -->
+  <path d="M418 382 C448 395 458 418 446 430 C435 436 418 424 408 408" fill="#F2C6A0" stroke="#2C3E50" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Cozy Coffee Table in Center -->
+  <rect x="520" y="458" width="160" height="20" rx="10" fill="#2C3E50"/>
+  <rect x="550" y="478" width="16" height="58" rx="6" fill="#2C3E50"/>
+  <rect x="634" y="478" width="16" height="58" rx="6" fill="#2C3E50"/>
+  <!-- Two warm teacups -->
+  <rect x="552" y="432" width="28" height="26" rx="6" fill="#FFFFFF" stroke="#2C3E50" stroke-width="3"/>
+  <rect x="618" y="432" width="28" height="26" rx="6" fill="#F5A962" stroke="#2C3E50" stroke-width="3"/>
+
+  <!-- Right Armchair + Cartoon Clinical Psychologist -->
+  <rect x="710" y="340" width="235" height="175" rx="28" fill="#6BB5A2" stroke="#2C3E50" stroke-width="4"/>
+  <rect x="690" y="408" width="44" height="108" rx="18" fill="#529E8B" stroke="#2C3E50" stroke-width="4"/>
+  <rect x="921" y="408" width="44" height="108" rx="18" fill="#529E8B" stroke="#2C3E50" stroke-width="4"/>
+  <rect x="730" y="452" width="195" height="44" rx="14" fill="#FFFFFF" stroke="#2C3E50" stroke-width="3"/>
+  <!-- Psychologist legs -->
+  <rect x="748" y="476" width="115" height="42" rx="14" fill="#2C3E50"/>
+  <!-- Psychologist body + cardigan + clipboard -->
+  <path d="M770 446 C772 378 796 348 828 348 C860 348 886 378 888 446 Z" fill="#3A7C8E" stroke="#2C3E50" stroke-width="4"/>
+  <path d="M812 350 L828 415 L844 350 Z" fill="#FFFFFF"/>
+  <!-- Cartoon psychologist head with glasses -->
+  <circle cx="826" cy="296" r="42" fill="#2C3E50"/>
+  <circle cx="860" cy="285" r="16" fill="#2C3E50"/>
+  <circle cx="819" cy="303" r="33" fill="#F2C6A0" stroke="#2C3E50" stroke-width="4"/>
+  <path d="M787 292 C794 265 842 263 852 288 C834 281 806 281 787 292 Z" fill="#2C3E50"/>
+  <!-- Round glasses -->
+  <circle cx="803" cy="301" r="8" fill="none" stroke="#2C3E50" stroke-width="3"/>
+  <circle cx="825" cy="301" r="8" fill="none" stroke="#2C3E50" stroke-width="3"/>
+  <line x1="811" y1="301" x2="817" y2="301" stroke="#2C3E50" stroke-width="3"/>
+  <path d="M806 317 Q815 324 824 317" fill="none" stroke="#2C3E50" stroke-width="3" stroke-linecap="round"/>
+  <!-- Notepad held gently -->
+  <rect x="746" y="404" width="54" height="38" rx="6" fill="#FFFFFF" stroke="#2C3E50" stroke-width="3" transform="rotate(-10 746 404)"/>
+  <line x1="756" y1="414" x2="788" y2="408" stroke="#4A90A4" stroke-width="3" stroke-linecap="round"/>
+  <line x1="758" y1="424" x2="785" y2="419" stroke="#6BB5A2" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Empathy Speech & Heart Bubble Between Them -->
+  <rect x="530" y="210" width="140" height="86" rx="24" fill="#FFFFFF" stroke="#4A90A4" stroke-width="4"/>
+  <polygon points="566,296 588,296 558,322" fill="#FFFFFF" stroke="#4A90A4" stroke-width="4"/>
+  <rect x="562" y="292" width="32" height="8" fill="#FFFFFF"/>
+  <path d="M600 270 C576 254 570 232 586 226 C595 222 600 230 600 236 C600 230 605 222 614 226 C630 232 624 254 600 270 Z" fill="#F5A962" stroke="#2C3E50" stroke-width="3"/>
+
+  <!-- Small potted floor plant on right -->
+  <rect x="1005" y="452" width="70" height="58" rx="12" fill="#F5A962"/>
+  <path d="M1040 452 C1026 402 996 382 976 376 C1004 374 1030 398 1040 434 Z" fill="#6BB5A2"/>
+  <path d="M1040 452 C1054 402 1086 382 1106 376 C1078 374 1052 398 1040 434 Z" fill="#4A90A4"/>
+</svg>

@@ -129,7 +129,7 @@
                         <td>
                             @if($report->status == 'sent')
                                 <span class="badge bg-success">Terkirim</span>
-                                <br><small class="text-muted">{{ $report->sent_at->format('d M Y H:i') }}</small>
+                                <br><small class="text-muted">{{ $report->sent_at?->format('d M Y H:i') ?? '-' }}</small>
                             @else
                                 <span class="badge bg-warning">Draft</span>
                             @endif

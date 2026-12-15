@@ -13,7 +13,7 @@
         <h5 class="mb-0">Filter Laporan</h5>
     </div>
     <div class="card-body">
-        <form action="{{ route('pemerintah.report') }}" method="GET" class="row g-3">
+        <form action="{{ route('pemerintah.reports') }}" method="GET" class="row g-3">
             <div class="col-md-3">
                 <label class="form-label">Periode</label>
                 <select name="period" class="form-select">
@@ -34,9 +34,9 @@
                 <button type="submit" class="btn btn-primary me-2">
                     <i class="fas fa-filter me-2"></i>Filter
                 </button>
-                <a href="{{ route('pemerintah.report.export') }}" class="btn btn-outline-success">
-                    <i class="fas fa-file-excel me-2"></i>Export
-                </a>
+                <button type="button" onclick="window.print()" class="btn btn-outline-success">
+                    <i class="fas fa-print me-2"></i>Cetak
+                </button>
             </div>
         </form>
     </div>

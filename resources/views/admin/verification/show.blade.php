@@ -134,7 +134,7 @@
                 @if($psikolog->verified_at)
                 <div class="d-flex justify-content-between">
                     <span class="text-muted">Diverifikasi</span>
-                    <span>{{ $psikolog->verified_at->format('d M Y') }}</span>
+                    <span>{{ $psikolog->verified_at?->format('d M Y') ?? '-' }}</span>
                 </div>
                 @endif
             </div>

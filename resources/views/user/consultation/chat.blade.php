@@ -54,6 +54,21 @@
     padding: 1rem;
     background: white;
 }
+
+[data-theme="dark"] .chat-messages {
+    background: #0F172A;
+}
+
+[data-theme="dark"] .message-received {
+    background: #1E293B;
+    border-color: #334155;
+    color: #E2E8F0;
+}
+
+[data-theme="dark"] .chat-input {
+    background: #1E293B;
+    border-top-color: #334155;
+}
 </style>
 @endpush
 
@@ -92,7 +107,7 @@
                     <form action="{{ route('user.consultation.send-message', $consultation) }}" method="POST" id="chatForm">
                         @csrf
                         <div class="input-group">
-                            <input type="text" name="message" class="form-control" placeholder="Ketik pesan..." required>
+                            <input type="text" name="message" class="form-control" maxlength="1000" placeholder="Ketik pesan (maksimal 1.000 karakter)..." required>
                             <button type="submit" class="btn btn-primary">
                                 <i class="fas fa-paper-plane"></i>
                             </button>
@@ -125,7 +140,7 @@
                 </div>
                 <div class="d-flex justify-content-between">
                     <span class="text-muted">Tipe</span>
-                    <span>Chat</span>
+                    <span>{{ $consultation->booking->schedule->consultation_type_name }}</span>
                 </div>
             </div>
         </div>

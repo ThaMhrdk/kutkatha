@@ -179,10 +179,10 @@ new Chart(document.getElementById('consultationChart'), {
 new Chart(document.getElementById('roleChart'), {
     type: 'doughnut',
     data: {
-        labels: ['User', 'Psikolog', 'Admin'],
+        labels: ['User', 'Psikolog', 'Admin', 'Pemerintah'],
         datasets: [{
-            data: [{{ $totalUsers }}, {{ $verifiedPsikologs }}, 1],
-            backgroundColor: ['#4A90A4', '#6BB5A2', '#F4A261']
+            data: [{{ $totalUsers }}, {{ $totalPsikologs }}, {{ $totalAdmins ?? 1 }}, {{ $totalPemerintah ?? 0 }}],
+            backgroundColor: ['#4A90A4', '#6BB5A2', '#F5A962', '#2C3E50']
         }]
     },
     options: {
