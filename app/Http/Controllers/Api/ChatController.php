@@ -36,7 +36,7 @@ class ChatController extends ApiController
             // Create new consultation
             $consultation = Consultation::create([
                 'booking_id' => $booking->id,
-                'status' => 'in_progress',
+                'status' => 'ongoing',
                 'started_at' => now(),
             ]);
         }
@@ -79,7 +79,7 @@ class ChatController extends ApiController
 
                 $consultation = Consultation::create([
                     'booking_id' => $booking->id,
-                    'status' => 'in_progress',
+                    'status' => 'ongoing',
                     'started_at' => now(),
                 ]);
             }
@@ -177,7 +177,7 @@ class ChatController extends ApiController
             }
 
             // Check if consultation is active
-            if (!in_array($consultation->status, ['in_progress', 'pending'])) {
+            if ($consultation->status === 'completed') {
                 return $this->error('Konsultasi tidak aktif.', 400);
             }
 

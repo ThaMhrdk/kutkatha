@@ -94,6 +94,10 @@ class ConsultationController extends ApiController
     {
         $psikolog = Auth::user()->psikolog;
 
+        if (!$psikolog) {
+            return $this->error('Profil psikolog tidak ditemukan.', 404);
+        }
+
         if ((int) $booking->schedule->psikolog_id !== (int) $psikolog->id) {
             return $this->error('Unauthorized.', 403);
         }
@@ -108,7 +112,7 @@ class ConsultationController extends ApiController
 
         $consultation = Consultation::create([
             'booking_id' => $booking->id,
-            'status' => 'in_progress',
+            'status' => 'ongoing',
             'started_at' => now(),
         ]);
 
@@ -127,6 +131,10 @@ class ConsultationController extends ApiController
         try {
             $psikolog = Auth::user()->psikolog;
 
+            if (!$psikolog) {
+                return $this->error('Profil psikolog tidak ditemukan.', 404);
+            }
+
             if ((int) $consultation->booking->schedule->psikolog_id !== (int) $psikolog->id) {
                 return $this->error('Unauthorized.', 403);
             }
@@ -136,10 +144,10 @@ class ConsultationController extends ApiController
             }
 
             $request->validate([
-                'summary' => 'required|string|min:50',
-                'diagnosis' => 'nullable|string',
-                'recommendation' => 'required|string|min:20',
-                'follow_up_notes' => 'nullable|string',
+                'summary' => 'required|string|min:20|max:3000',
+                'diagnosis' => 'nullable|string|max:1000',
+                'recommendation' => 'required|string|min:20|max:3000',
+                'follow_up_notes' => 'nullable|string|max:1000',
                 'next_session_date' => 'nullable|date|after:today',
             ]);
 
@@ -182,6 +190,10 @@ class ConsultationController extends ApiController
     {
         try {
             $psikolog = Auth::user()->psikolog;
+
+            if (!$psikolog) {
+                return $this->error('Profil psikolog tidak ditemukan.', 404);
+            }
 
             if ((int) $consultation->booking->schedule->psikolog_id !== (int) $psikolog->id) {
                 return $this->error('Unauthorized.', 403);
