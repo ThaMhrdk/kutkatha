@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Models\ForumTopic;
 use App\Models\ForumPost;
 use App\Models\ForumComment;
+use App\Services\NaiveBayesSentimentService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
@@ -26,6 +27,11 @@ class ForumController extends ApiController
             $query->where('category', $request->category);
         }
 
+        // Filter by Naive Bayes sentiment label
+        if ($request->filled('sentiment')) {
+            $query->where('sentiment_label', $request->sentiment);
+        }
+
         // Search
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
@@ -35,6 +41,10 @@ class ForumController extends ApiController
         }
 
         // Sorting
+        if ($request->get('sort') === 'urgent') {
+            $query->orderByRaw(NaiveBayesSentimentService::sentimentOrderSql());
+        }
+
         $query->orderByDesc('is_pinned')
               ->orderByDesc('created_at');
 
@@ -46,7 +56,7 @@ class ForumController extends ApiController
     /**
      * Create a new topic.
      */
-    public function storeTopic(Request $request): JsonResponse
+    public function storeTopic(Request $request, NaiveBayesSentimentService $sentimentService): JsonResponse
     {
         try {
             $request->validate([
@@ -56,12 +66,15 @@ class ForumController extends ApiController
                 'is_anonymous' => 'boolean',
             ]);
 
+            $sentimentLabel = $sentimentService->categorizeForumTopic($request->title, $request->description);
+
             $topic = ForumTopic::create([
                 'user_id' => Auth::id(),
                 'title' => $request->title,
                 'slug' => Str::slug($request->title) . '-' . Str::random(5),
                 'category' => $request->category,
                 'description' => $request->description,
+                'sentiment_label' => $sentimentLabel,
                 'is_anonymous' => $request->boolean('is_anonymous'),
             ]);
 
@@ -81,6 +94,55 @@ class ForumController extends ApiController
         $topic->load(['user', 'posts.user', 'posts.comments.user']);
 
         return $this->success($topic, 'Detail topik berhasil diambil.');
+    }
+
+    /**
+     * Update a forum topic by its owner.
+     */
+    public function updateTopic(Request $request, ForumTopic $topic, NaiveBayesSentimentService $sentimentService): JsonResponse
+    {
+        if ((int) $topic->user_id !== (int) Auth::id() && $request->user()->role !== 'admin') {
+            return $this->error('Anda tidak memiliki izin mengubah topik ini.', 403);
+        }
+
+        try {
+            $request->validate([
+                'title' => 'required|string|max:255',
+                'category' => 'required|string|max:50',
+                'description' => 'required|string|min:20|max:2000',
+            ]);
+
+            $sentimentLabel = $sentimentService->categorizeForumTopic($request->title, $request->description);
+
+            $topic->update([
+                'title' => $request->title,
+                'category' => $request->category,
+                'description' => $request->description,
+                'sentiment_label' => $sentimentLabel,
+            ]);
+
+            return $this->success($topic->fresh()->load('user'), 'Topik berhasil diperbarui.');
+        } catch (ValidationException $e) {
+            return $this->error('Validasi gagal.', 422, $e->errors());
+        }
+    }
+
+    /**
+     * Delete a forum topic by its owner or admin.
+     */
+    public function deleteTopic(Request $request, ForumTopic $topic): JsonResponse
+    {
+        if ((int) $topic->user_id !== (int) Auth::id() && $request->user()->role !== 'admin') {
+            return $this->error('Anda tidak memiliki izin menghapus topik ini.', 403);
+        }
+
+        $topic->posts()->each(function ($post) {
+            $post->comments()->delete();
+        });
+        $topic->posts()->delete();
+        $topic->delete();
+
+        return $this->success(null, 'Topik berhasil dihapus.');
     }
 
     /**

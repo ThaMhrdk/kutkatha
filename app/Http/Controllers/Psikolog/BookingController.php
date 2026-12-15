@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Psikolog;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Services\NaiveBayesSentimentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -22,9 +23,18 @@ class BookingController extends Controller
             $query->where('status', $request->status);
         }
 
-        $bookings = $query->orderBy('created_at', 'desc')->paginate(15);
+        if ($request->filled('sentiment')) {
+            $query->where('sentiment_label', $request->sentiment);
+        }
 
-        return view('psikolog.booking.index', compact('bookings'));
+        $bookings = $query->orderByRaw(NaiveBayesSentimentService::sentimentOrderSql('sentiment_label'))
+            ->orderByRaw('COALESCE(priority_score, 0) DESC')
+            ->orderBy('created_at', 'desc')
+            ->paginate(15);
+
+        $sentimentClasses = NaiveBayesSentimentService::classes();
+
+        return view('psikolog.booking.index', compact('bookings', 'sentimentClasses'));
     }
 
     public function show(Booking $booking)
@@ -48,7 +58,7 @@ class BookingController extends Controller
             abort(403, 'Unauthorized');
         }
 
-        if ($booking->status !== 'pending') {
+        if (!in_array($booking->status, ['pending', 'rescheduled'])) {
             return back()->with('error', 'Booking tidak dapat dikonfirmasi.');
         }
 
@@ -96,12 +106,16 @@ class BookingController extends Controller
             abort(403, 'Unauthorized');
         }
 
-        if ($booking->status !== 'pending') {
+        if (!in_array($booking->status, ['pending', 'rescheduled'])) {
             return back()->with('error', 'Booking tidak dapat ditolak.');
         }
 
         $request->validate([
-            'cancel_reason' => 'required|string|min:10',
+            'cancel_reason' => 'required|string|min:10|max:500',
+        ], [
+            'cancel_reason.required' => 'Alasan penolakan wajib diisi.',
+            'cancel_reason.min' => 'Alasan penolakan minimal 10 karakter.',
+            'cancel_reason.max' => 'Alasan penolakan maksimal 500 karakter.',
         ]);
 
         $booking->update([

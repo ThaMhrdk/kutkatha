@@ -28,8 +28,11 @@ use App\Http\Controllers\Pemerintah\DashboardController as PemerintahDashboardCo
 */
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::redirect('/home', '/');
+Route::get('/download/mobile', [HomeController::class, 'downloadMobileApp'])->name('mobile.download');
 Route::get('/about', [HomeController::class, 'about'])->name('about');
 Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
+Route::post('/contact', [HomeController::class, 'sendContact'])->name('contact.send');
 
 // Articles
 Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
@@ -51,12 +54,13 @@ Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRoleSelection'])->name('register.role');
     Route::get('/register/{role}', [AuthController::class, 'showRegisterForm'])->name('register')
         ->where('role', 'user|psikolog');
-    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/register', [AuthController::class, 'register'])->name('register.store');
     Route::get('/forgot-password', [AuthController::class, 'showForgotPasswordForm'])->name('password.request');
     Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+Route::get('/dashboard', [AuthController::class, 'redirectToDashboard'])->middleware('auth')->name('dashboard');
 
 /*
 |--------------------------------------------------------------------------
@@ -113,6 +117,7 @@ Route::middleware(['auth', 'role:user'])->prefix('user')->name('user.')->group(f
     Route::get('/booking/{booking}/payment', [UserBookingController::class, 'payment'])->name('booking.payment');
     Route::post('/booking/{booking}/payment', [UserBookingController::class, 'processPayment'])->name('booking.process-payment');
     Route::post('/booking/{booking}/cancel', [UserBookingController::class, 'cancel'])->name('booking.cancel');
+    Route::post('/booking/{booking}/reschedule', [UserBookingController::class, 'reschedule'])->name('booking.reschedule');
 
     // Consultation
     Route::get('/consultation', [UserConsultationController::class, 'index'])->name('consultation.index');
@@ -193,6 +198,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::delete('/forum/comment/{comment}', [ForumManagementController::class, 'deleteComment'])->name('forum.delete-comment');
     Route::get('/forum/topic/create', [ForumManagementController::class, 'createTopic'])->name('forum.create-topic');
     Route::post('/forum/topic', [ForumManagementController::class, 'storeTopic'])->name('forum.store-topic');
+
 });
 
 /*

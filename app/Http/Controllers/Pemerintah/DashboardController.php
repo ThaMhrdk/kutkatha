@@ -46,11 +46,11 @@ class DashboardController extends Controller
             ->get();
 
         // Statistics for charts
-        $monthlyConsultations = Consultation::selectRaw('MONTH(created_at) as month, COUNT(*) as count')
-            ->whereYear('created_at', now()->year)
+        $monthlyConsultations = Consultation::whereYear('created_at', now()->year)
             ->where('status', 'completed')
-            ->groupBy('month')
-            ->pluck('count', 'month')
+            ->get(['created_at'])
+            ->groupBy(fn ($c) => (int) $c->created_at->format('n'))
+            ->map->count()
             ->toArray();
 
         $consultationsByType = Booking::selectRaw('consultation_type, COUNT(*) as count')

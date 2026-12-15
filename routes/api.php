@@ -53,6 +53,8 @@ Route::post('/login', [AuthController::class, 'login']);
             ]);
         });
         Route::put('/user/profile', [AuthController::class, 'updateProfile']);
+        Route::post('/user/profile', [AuthController::class, 'updateProfile']);
+        Route::put('/user/password', [AuthController::class, 'changePassword']);
         Route::post('/logout', [AuthController::class, 'logout']);
 
         /*
@@ -79,6 +81,9 @@ Route::post('/login', [AuthController::class, 'login']);
             // Chat by Booking (auto-create consultation)
             Route::get('/bookings/{booking}/chat', [ChatController::class, 'getMessagesByBooking']);
             Route::post('/bookings/{booking}/chat', [ChatController::class, 'sendMessageByBooking']);
+
+            // Personalized Article Recommendations (Naive Bayes)
+            Route::get('/articles/recommended', [ArticleController::class, 'recommended']);
         });
 
         /*
@@ -97,6 +102,7 @@ Route::post('/login', [AuthController::class, 'login']);
 
             // Consultations
             Route::get('/consultations', [ConsultationController::class, 'psikologConsultations']);
+            Route::get('/consultations/{consultation}', [ConsultationController::class, 'show']);
             Route::post('/consultations/{booking}/start', [ConsultationController::class, 'start']);
             Route::post('/consultations/{consultation}/complete', [ConsultationController::class, 'complete']);
             Route::put('/consultations/{consultation}', [ConsultationController::class, 'update']);
@@ -110,6 +116,7 @@ Route::post('/login', [AuthController::class, 'login']);
             Route::post('/bookings/{booking}/chat', [ChatController::class, 'sendMessageByBooking']);
 
             // Articles
+            Route::get('/articles', [ArticleController::class, 'psikologIndex']);
             Route::apiResource('articles', ArticleController::class)->except(['index', 'show']);
         });
 
@@ -169,6 +176,8 @@ Route::post('/login', [AuthController::class, 'login']);
             Route::get('/topics', [ForumController::class, 'topics']);
             Route::post('/topics', [ForumController::class, 'storeTopic']);
             Route::get('/topics/{topic}', [ForumController::class, 'showTopic']);
+            Route::put('/topics/{topic}', [ForumController::class, 'updateTopic']);
+            Route::delete('/topics/{topic}', [ForumController::class, 'deleteTopic']);
             Route::get('/topics/{topic}/posts', [ForumController::class, 'posts']);
             Route::post('/topics/{topic}/posts', [ForumController::class, 'storePost']);
             Route::get('/posts/{post}/comments', [ForumController::class, 'comments']);

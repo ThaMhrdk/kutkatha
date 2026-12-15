@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ForumTopic;
 use App\Models\ForumPost;
 use App\Models\ForumComment;
+use App\Services\NaiveBayesSentimentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -19,6 +20,8 @@ class ForumController extends Controller
     {
         // Get unique categories from topics
         $categories = ForumTopic::distinct()->pluck('category')->filter()->values();
+        $canSeeTriage = auth()->check() && in_array(auth()->user()->role, ['psikolog', 'admin']);
+        $sentimentClasses = $canSeeTriage ? NaiveBayesSentimentService::classes() : [];
 
         // Get pinned topics
         $pinnedTopics = ForumTopic::with('user')
@@ -42,6 +45,15 @@ class ForumController extends Controller
             $query->where('category', request('category'));
         }
 
+        // Filter and sort by sentiment (khusus Psikolog & Admin)
+        if ($canSeeTriage && request('sentiment')) {
+            $query->where('sentiment_label', request('sentiment'));
+        }
+
+        if ($canSeeTriage && request('sort') === 'urgent') {
+            $query->orderByRaw(NaiveBayesSentimentService::sentimentOrderSql());
+        }
+
         $topics = $query->latest()->paginate(15);
 
         // Stats for sidebar
@@ -57,7 +69,17 @@ class ForumController extends Controller
             ->limit(5)
             ->get();
 
-        return view('forum.index', compact('topics', 'categories', 'pinnedTopics', 'totalTopics', 'totalPosts', 'activeMembers', 'topContributors'));
+        return view('forum.index', compact(
+            'topics',
+            'categories',
+            'sentimentClasses',
+            'canSeeTriage',
+            'pinnedTopics',
+            'totalTopics',
+            'totalPosts',
+            'activeMembers',
+            'topContributors'
+        ));
     }
 
     public function create()
@@ -65,7 +87,7 @@ class ForumController extends Controller
         return view('forum.create');
     }
 
-    public function store(Request $request)
+    public function store(Request $request, NaiveBayesSentimentService $sentimentService)
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
@@ -73,18 +95,27 @@ class ForumController extends Controller
             'description' => 'nullable|string',
         ]);
 
-        $validated['slug'] = Str::slug($validated['title']);
+        $baseSlug = Str::slug($validated['title']);
+        $validated['slug'] = ForumTopic::where('slug', $baseSlug)->exists()
+            ? $baseSlug . '-' . Str::lower(Str::random(5))
+            : $baseSlug;
         $validated['user_id'] = auth()->id();
+        $validated['is_anonymous'] = $request->boolean('is_anonymous');
+        $validated['sentiment_label'] = $sentimentService->categorizeForumTopic(
+            $validated['title'],
+            $validated['description'] ?? ''
+        );
 
         ForumTopic::create($validated);
 
         return redirect()->route('forum.index')
-            ->with('success', 'Topik forum berhasil dibuat');
+            ->with('success', 'Topik forum berhasil dibuat.');
     }
 
     public function topic(ForumTopic $topic)
     {
         $topic->load('user');
+        $canSeeTriage = auth()->check() && in_array(auth()->user()->role, ['psikolog', 'admin']);
 
         // Get paginated posts for this topic
         $posts = ForumPost::with(['user', 'comments.user'])
@@ -103,25 +134,27 @@ class ForumController extends Controller
         // Increment views count
         $topic->increment('views_count');
 
-        return view('forum.topic', compact('topic', 'posts', 'relatedTopics'));
+        return view('forum.topic', compact('topic', 'posts', 'relatedTopics', 'canSeeTriage'));
     }
 
     public function showPost(ForumPost $post)
     {
-        $post->load(['author', 'topic', 'comments.author']);
-
-        return view('forum.post', compact('post'));
+        return redirect()->route('forum.topic', $post->topic_id);
     }
 
     public function createPost(ForumTopic $topic)
     {
-        return view('forum.create-post', compact('topic'));
+        return redirect()->route('forum.topic', $topic);
     }
 
     public function storePost(Request $request, ForumTopic $topic)
     {
+        if ($topic->is_closed) {
+            return back()->with('error', 'Topik ini sudah ditutup dan tidak menerima balasan baru.');
+        }
+
         $validated = $request->validate([
-            'content' => 'required|string',
+            'content' => 'required|string|max:5000',
         ]);
 
         $validated['topic_id'] = $topic->id;
@@ -135,6 +168,11 @@ class ForumController extends Controller
 
     public function storeComment(Request $request, ForumPost $post)
     {
+        $post->loadMissing('topic');
+        if ($post->topic && $post->topic->is_closed) {
+            return back()->with('error', 'Topik ini sudah ditutup dan tidak menerima komentar baru.');
+        }
+
         $validated = $request->validate([
             'content' => 'required|string',
         ]);

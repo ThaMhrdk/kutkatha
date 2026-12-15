@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
@@ -36,6 +37,14 @@ class ArticleController extends Controller
             'category' => 'required|string',
             'featured_image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'status' => 'required|in:draft,published',
+        ], [
+            'title.required' => 'Judul artikel wajib diisi.',
+            'title.max' => 'Judul artikel maksimal 255 karakter.',
+            'excerpt.max' => 'Ringkasan artikel maksimal 500 karakter.',
+            'content.required' => 'Konten artikel wajib diisi.',
+            'content.min' => 'Konten artikel minimal 100 karakter.',
+            'category.required' => 'Kategori artikel wajib dipilih.',
+            'featured_image.max' => 'Ukuran gambar cover maksimal 2 MB.',
         ]);
 
         $imagePath = null;
@@ -77,6 +86,14 @@ class ArticleController extends Controller
             'category' => 'required|string',
             'featured_image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'status' => 'required|in:draft,published',
+        ], [
+            'title.required' => 'Judul artikel wajib diisi.',
+            'title.max' => 'Judul artikel maksimal 255 karakter.',
+            'excerpt.max' => 'Ringkasan artikel maksimal 500 karakter.',
+            'content.required' => 'Konten artikel wajib diisi.',
+            'content.min' => 'Konten artikel minimal 100 karakter.',
+            'category.required' => 'Kategori artikel wajib dipilih.',
+            'featured_image.max' => 'Ukuran gambar cover maksimal 2 MB.',
         ]);
 
         $data = [
@@ -104,6 +121,11 @@ class ArticleController extends Controller
     public function destroy(Article $article)
     {
         $this->authorize('delete', $article);
+
+        $path = $article->featured_image;
+        if ($path && !str_starts_with($path, 'images/') && !str_starts_with($path, 'http://') && !str_starts_with($path, 'https://')) {
+            Storage::disk('public')->delete($path);
+        }
 
         $article->delete();
 

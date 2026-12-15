@@ -51,20 +51,8 @@ class ScheduleController extends Controller
 
         $psikolog = Auth::user()->psikolog;
 
-        // Check for overlapping schedules
-        $overlap = Schedule::where('psikolog_id', $psikolog->id)
-            ->where('date', $request->date)
-            ->where(function($q) use ($request) {
-                $q->whereBetween('start_time', [$request->start_time, $request->end_time])
-                  ->orWhereBetween('end_time', [$request->start_time, $request->end_time])
-                  ->orWhere(function($q2) use ($request) {
-                      $q2->where('start_time', '<=', $request->start_time)
-                         ->where('end_time', '>=', $request->end_time);
-                  });
-            })
-            ->exists();
-
-        if ($overlap) {
+        // Check for strict overlapping schedules (adjacent 09:00-10:00 and 10:00-11:00 are allowed)
+        if ($this->hasScheduleOverlap($psikolog->id, $request->date, $request->start_time, $request->end_time)) {
             return back()->with('error', 'Jadwal bertumpuk dengan jadwal yang sudah ada.')
                 ->withInput();
         }
@@ -106,6 +94,17 @@ class ScheduleController extends Controller
             return back()->with('error', 'Tidak dapat mengubah jadwal yang sudah dibooking.');
         }
 
+        if ($this->hasScheduleOverlap(
+            (int) $schedule->psikolog_id,
+            $request->date,
+            $request->start_time,
+            $request->end_time,
+            (int) $schedule->id
+        )) {
+            return back()->with('error', 'Jadwal bertumpuk dengan jadwal yang sudah ada.')
+                ->withInput();
+        }
+
         $schedule->update([
             'date' => $request->date,
             'start_time' => $request->start_time,
@@ -130,5 +129,30 @@ class ScheduleController extends Controller
 
         return redirect()->route('psikolog.schedule.index')
             ->with('success', 'Jadwal berhasil dihapus.');
+    }
+
+    /**
+     * Memeriksa irisan waktu jadwal praktik secara ketat (slot berurutan diperbolehkan).
+     */
+    private function hasScheduleOverlap(
+        int $psikologId,
+        string $date,
+        string $startTime,
+        string $endTime,
+        ?int $ignoreScheduleId = null
+    ): bool {
+        $newStart = date('H:i:s', strtotime($startTime));
+        $newEnd = date('H:i:s', strtotime($endTime));
+
+        return Schedule::where('psikolog_id', $psikologId)
+            ->whereDate('date', $date)
+            ->when($ignoreScheduleId !== null, fn ($q) => $q->where('id', '!=', $ignoreScheduleId))
+            ->get(['id', 'start_time', 'end_time'])
+            ->contains(function (Schedule $existing) use ($newStart, $newEnd): bool {
+                $existingStart = date('H:i:s', strtotime((string) $existing->start_time));
+                $existingEnd = date('H:i:s', strtotime((string) $existing->end_time));
+
+                return $existingStart < $newEnd && $existingEnd > $newStart;
+            });
     }
 }
