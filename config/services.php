@@ -35,4 +35,15 @@ return [
         ],
     ],
 
+    'ml' => [
+        'url' => env('ML_SERVICE_URL', 'http://127.0.0.1:5000'),
+        'enabled' => env('ML_SERVICE_ENABLED', true),
+    ],
+
+    'mobile_app' => [
+        'version' => env('MOBILE_APP_VERSION', '1.0.0'),
+        'download_url' => env('MOBILE_APP_DOWNLOAD_URL', ''),
+        'apk_filename' => env('MOBILE_APP_APK_FILENAME', 'Kutkatha-Mobile-v1.0.0.apk'),
+    ],
+
 ];
