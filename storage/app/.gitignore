@@ -1,4 +1,6 @@
 *
 !private/
 !public/
+!ml/
+!ml/naive_bayes_model.json
 !.gitignore
