@@ -40,6 +40,11 @@ class Schedule extends Model
     }
 
     // Helper methods
+    public function getTypeAttribute()
+    {
+        return $this->consultation_type;
+    }
+
     public function getFormattedTimeAttribute()
     {
         return date('H:i', strtotime($this->start_time)) . ' - ' . date('H:i', strtotime($this->end_time));
@@ -57,6 +62,6 @@ class Schedule extends Model
 
     public function isBooked()
     {
-        return $this->bookings()->whereIn('status', ['pending', 'confirmed'])->exists();
+        return $this->bookings()->whereIn('status', ['pending', 'confirmed', 'rescheduled'])->exists();
     }
 }

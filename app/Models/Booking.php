@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\NaiveBayesSentimentService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -16,6 +17,8 @@ class Booking extends Model
         'booking_code',
         'status',
         'complaint',
+        'sentiment_label',
+        'priority_score',
         'notes',
         'confirmed_at',
         'cancelled_at',
@@ -26,6 +29,7 @@ class Booking extends Model
         'id' => 'integer',
         'user_id' => 'integer',
         'schedule_id' => 'integer',
+        'priority_score' => 'float',
         'confirmed_at' => 'datetime',
         'cancelled_at' => 'datetime',
     ];
@@ -80,6 +84,21 @@ class Booking extends Model
 
     public function canBeCancelled()
     {
-        return in_array($this->status, ['pending', 'confirmed']);
+        return in_array($this->status, ['pending', 'confirmed', 'rescheduled']);
+    }
+
+    public function canBeRescheduled()
+    {
+        return in_array($this->status, ['pending', 'confirmed', 'rescheduled']);
+    }
+
+    public function getSentimentBadgeAttribute(): string
+    {
+        return NaiveBayesSentimentService::renderBadge($this->sentiment_label, $this->priority_score);
+    }
+
+    public function getPriorityPercentageAttribute(): ?int
+    {
+        return $this->priority_score !== null ? (int) round($this->priority_score * 100) : null;
     }
 }
