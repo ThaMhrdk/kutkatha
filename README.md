@@ -2,12 +2,12 @@
 
 Platform kesehatan mental berbasis **Smart Living (SDGs 3 & 9)** untuk Kabupaten Kutai Kartanegara. Repositori ini mencakup modul layanan konseling, forum komunitas, artikel edukasi, REST API untuk klien web & mobile Flutter, halaman unduh aplikasi Android (`.apk`), serta **model Machine Learning Multinomial Naive Bayes + TF-IDF** (`ml/app.py` + inferensi matematis PHP `storage/app/ml/naive_bayes_model.json`) untuk triase urgensi keluhan psikolog dan rekomendasi konten edukatif.
 
-## Tim Pengembang (Kelompok 8 — Proyek Inovasi II)
+## Tim Pengembang (Kelompok 6 — Proyek Inovasi Kota Cerdas II)
 | Nama | Akun GitHub | Peran |
 | :--- | :--- | :--- |
 | Muhammad Anantha Mahardika Ridwan | `@ThaMhrdk` | Ketua & PIC Modul Konseling & Psikolog (`FR-01`–`FR-11`, Model ML Naive Bayes) |
-| Hani Nadia Hendra | `@haninadia005` | Anggota Kelompok 8 (Modul Akun, Pencarian KNN & Booking) |
-| Mumpuni Nur Idzati | `@MumpuniNurIdzati` | Anggota Kelompok 8 (Modul Forum, Admin, Pemerintah & Monitoring) |
+| Hani Nadia Hendra | `@haninadia005` | Anggota Kelompok 6 (Modul Akun, Pencarian KNN & Booking) |
+| Mumpuni Nur Idzati | `@MumpuniNurIdzati` | Anggota Kelompok 6 (Modul Forum, Admin, Pemerintah & Monitoring IoT) |
 
 ## Teknologi Utama
 - **Backend & API:** PHP `8.5` (kompatibel `>= 8.2`), Laravel `12`, Laravel Sanctum `4`
@@ -31,6 +31,7 @@ Menjalankan pengujian otomatis backend: `php artisan test`
 ## Tautan Demo & Akun Pengujian
 - **Demo Produksi:** https://kutkatha.sikc.my.id
 - **Unduh Aplikasi Android:** https://kutkatha.sikc.my.id/download/mobile
+- **Repo Mobile Resmi:** https://github.com/ThaMhrdk/kutkatha_mobile
 - **Akun Seeder Lokal** (kata sandi `password`): `dika@kutkatha.com` (`user`), `anantha@kutkatha.com` (`psikolog`), `admin@kutkatha.com` (`admin`), `dinkes@kutkatha.com` (`pemerintah`).
 - **Keamanan Kredensial:** File `.env`, `.env.production`, dan biner `.apk` tidak di-track oleh Git; gunakan `.env.example` atau `.env.production.example` sebagai templat.
 

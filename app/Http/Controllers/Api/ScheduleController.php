@@ -45,7 +45,7 @@ class ScheduleController extends ApiController
 
         $schedules = $query->orderBy('date')
             ->orderBy('start_time')
-            ->paginate($request->get('per_page', 15));
+            ->paginate($this->resolvePerPage($request, 15));
 
         return $this->paginated($schedules, 'Jadwal berhasil diambil.');
     }
@@ -63,7 +63,7 @@ class ScheduleController extends ApiController
             ->whereDate('date', '>=', now()->toDateString())
             ->where('is_available', true)
             ->whereDoesntHave('bookings', function ($bookingQuery) {
-                $bookingQuery->whereIn('status', ['pending', 'confirmed', 'rescheduled']);
+                $bookingQuery->whereIn('status', ['pending', 'confirmed', 'rescheduled', 'completed']);
             });
 
         // Filter by date range
@@ -115,18 +115,18 @@ class ScheduleController extends ApiController
                 'location' => 'required_if:consultation_type,offline|nullable|string',
             ]);
 
-            // Check for overlapping schedules
+            // Check for strict overlapping schedules (adjacent slots allowed)
+            $newStart = date('H:i:s', strtotime($request->start_time));
+            $newEnd = date('H:i:s', strtotime($request->end_time));
             $overlapping = $psikolog->schedules()
-                ->where('date', $request->date)
-                ->where(function ($q) use ($request) {
-                    $q->whereBetween('start_time', [$request->start_time, $request->end_time])
-                      ->orWhereBetween('end_time', [$request->start_time, $request->end_time])
-                      ->orWhere(function ($q2) use ($request) {
-                          $q2->where('start_time', '<=', $request->start_time)
-                             ->where('end_time', '>=', $request->end_time);
-                      });
-                })
-                ->exists();
+                ->whereDate('date', $request->date)
+                ->get(['id', 'start_time', 'end_time'])
+                ->contains(function (Schedule $existing) use ($newStart, $newEnd): bool {
+                    $existingStart = date('H:i:s', strtotime((string) $existing->start_time));
+                    $existingEnd = date('H:i:s', strtotime((string) $existing->end_time));
+
+                    return $existingStart < $newEnd && $existingEnd > $newStart;
+                });
 
             if ($overlapping) {
                 return $this->error('Jadwal bertabrakan dengan jadwal yang sudah ada.', 422);
@@ -156,7 +156,7 @@ class ScheduleController extends ApiController
     {
         $psikolog = Auth::user()->psikolog;
 
-        if ((int) $schedule->psikolog_id !== (int) $psikolog->id) {
+        if (!$psikolog || (int) $schedule->psikolog_id !== (int) $psikolog->id) {
             return $this->error('Unauthorized.', 403);
         }
 
@@ -173,7 +173,7 @@ class ScheduleController extends ApiController
         try {
             $psikolog = Auth::user()->psikolog;
 
-            if ((int) $schedule->psikolog_id !== (int) $psikolog->id) {
+            if (!$psikolog || (int) $schedule->psikolog_id !== (int) $psikolog->id) {
                 return $this->error('Unauthorized.', 403);
             }
 
@@ -185,11 +185,36 @@ class ScheduleController extends ApiController
             $request->validate([
                 'date' => 'sometimes|date|after_or_equal:today',
                 'start_time' => 'sometimes|date_format:H:i',
-                'end_time' => 'sometimes|date_format:H:i|after:start_time',
+                'end_time' => 'sometimes|date_format:H:i',
                 'consultation_type' => 'sometimes|in:online,offline,chat',
                 'location' => 'nullable|string',
                 'is_available' => 'sometimes|boolean',
             ]);
+
+            $effectiveDate = $request->input('date', $schedule->date?->toDateString() ?? (string) $schedule->date);
+            $effectiveStart = $request->input('start_time', date('H:i', strtotime((string) $schedule->start_time)));
+            $effectiveEnd = $request->input('end_time', date('H:i', strtotime((string) $schedule->end_time)));
+
+            $newStart = date('H:i:s', strtotime($effectiveStart));
+            $newEnd = date('H:i:s', strtotime($effectiveEnd));
+            if ($newEnd <= $newStart) {
+                return $this->error('Jam selesai harus setelah jam mulai.', 422);
+            }
+
+            $overlapping = $psikolog->schedules()
+                ->where('id', '!=', $schedule->id)
+                ->whereDate('date', $effectiveDate)
+                ->get(['id', 'start_time', 'end_time'])
+                ->contains(function (Schedule $existing) use ($newStart, $newEnd): bool {
+                    $existingStart = date('H:i:s', strtotime((string) $existing->start_time));
+                    $existingEnd = date('H:i:s', strtotime((string) $existing->end_time));
+
+                    return $existingStart < $newEnd && $existingEnd > $newStart;
+                });
+
+            if ($overlapping) {
+                return $this->error('Jadwal bertabrakan dengan jadwal yang sudah ada.', 422);
+            }
 
             $schedule->update($request->only([
                 'date', 'start_time', 'end_time',
@@ -210,7 +235,7 @@ class ScheduleController extends ApiController
     {
         $psikolog = Auth::user()->psikolog;
 
-        if ((int) $schedule->psikolog_id !== (int) $psikolog->id) {
+        if (!$psikolog || (int) $schedule->psikolog_id !== (int) $psikolog->id) {
             return $this->error('Unauthorized.', 403);
         }
 

@@ -37,6 +37,12 @@ class ApiController extends Controller
         return response()->json($response, $code);
     }
 
+    protected function resolvePerPage(Request $request, int $default = 10, int $max = 100): int
+    {
+        $raw = (int) $request->get('per_page', $default);
+        return max(1, min($raw, $max));
+    }
+
     /**
      * Return a paginated JSON response.
      */

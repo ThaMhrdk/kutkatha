@@ -2,7 +2,7 @@ name: CI SIKC2 Kutkatha
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/modul-konseling-naive-bayes]
   pull_request:
     branches: [main]
 
@@ -26,12 +26,15 @@ jobs:
           test -f storage/app/ml/naive_bayes_model.json
           test ! -f .env
           test ! -f .env.production
+          test ! -f public/debug-auth.php
+          test ! -f public/index.php.production
+          test ! -f bootstrap/app.php.production
 
       - name: Setup PHP 8.5
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
-          extensions: mbstring, xml, ctype, json, pdo_sqlite, sqlite3
+          extensions: mbstring, xml, ctype, json, pdo_sqlite, sqlite3, gd
           coverage: none
 
       - name: Install dependencies

@@ -41,8 +41,9 @@
                     <h4 class="mb-3">{{ $topic->title }}</h4>
 
                     <div class="d-flex mb-4">
-                        <img src="{{ $topic->is_anonymous ? asset('images/default-avatar.svg') : $topic->user->photo_url }}" alt="" class="rounded-circle me-3"
-                             style="width: 48px; height: 48px; object-fit: cover;">
+                        <img src="{{ $topic->is_anonymous ? asset('images/default-avatar.svg') : ($topic->user->photo_url ?? asset('images/default-avatar.svg')) }}" alt="" class="rounded-circle flex-shrink-0 me-3"
+                             style="width: 48px; height: 48px; object-fit: cover;"
+                             onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.svg') }}';">
                         <div>
                             <p class="mb-0 fw-bold">
                                 {{ $topic->author_name }}
@@ -63,6 +64,18 @@
                     <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
                         <small class="text-muted"><i class="fas fa-shield-alt me-1"></i>Kontrol Moderasi Admin:</small>
                         <div class="d-flex flex-wrap gap-2">
+                            <form action="{{ route('admin.forum.toggle-pin', $topic) }}" method="POST" class="d-inline">
+                                @csrf
+                                <button type="submit" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-thumbtack me-1"></i>{{ $topic->is_pinned ? 'Lepas Pin' : 'Pin Topik' }}
+                                </button>
+                            </form>
+                            <form action="{{ route('admin.forum.toggle-close', $topic) }}" method="POST" class="d-inline">
+                                @csrf
+                                <button type="submit" class="btn btn-sm btn-outline-warning">
+                                    <i class="fas {{ $topic->is_closed ? 'fa-lock-open' : 'fa-lock' }} me-1"></i>{{ $topic->is_closed ? 'Buka Topik' : 'Tutup Topik' }}
+                                </button>
+                            </form>
                             <form action="{{ route('admin.forum.delete-topic', $topic) }}" method="POST" class="d-inline"
                                   onsubmit="return confirm('Yakin ingin menghapus topik ini beserta seluruh balasan dan komentar?')">
                                 @csrf
@@ -84,14 +97,15 @@
             <div class="card mb-3" id="post-{{ $post->id }}">
                 <div class="card-body">
                     <div class="d-flex">
-                        <img src="{{ $post->user->photo_url }}" alt="" class="rounded-circle me-3"
-                             style="width: 48px; height: 48px; object-fit: cover;">
+                        <img src="{{ $post->is_anonymous ? asset('images/default-avatar.svg') : ($post->user->photo_url ?? asset('images/default-avatar.svg')) }}" alt="" class="rounded-circle flex-shrink-0 me-3"
+                             style="width: 48px; height: 48px; object-fit: cover;"
+                             onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.svg') }}';">
                         <div class="flex-grow-1">
                             <div class="d-flex justify-content-between align-items-start">
                                 <div>
                                     <p class="mb-0 fw-bold">
-                                        {{ $post->user->name }}
-                                        @if($post->user->role == 'psikolog')
+                                        {{ $post->author_name }}
+                                        @if(!$post->is_anonymous && $post->user->role == 'psikolog')
                                             <span class="badge bg-success">Psikolog</span>
                                         @endif
                                     </p>
@@ -123,8 +137,8 @@
                                 @foreach($post->comments as $comment)
                                 <div class="mb-2 d-flex justify-content-between align-items-start gap-2">
                                     <small>
-                                        <strong>{{ $comment->user->name }}</strong>
-                                        @if($comment->user->role == 'psikolog')
+                                        <strong>{{ $comment->author_name }}</strong>
+                                        @if(!$comment->is_anonymous && ($comment->is_psikolog_answer || ($comment->user->role ?? '') == 'psikolog'))
                                             <span class="badge bg-success badge-sm">Psikolog</span>
                                         @endif
                                         : {{ $comment->content }}
@@ -158,8 +172,14 @@
                                 <form action="{{ route('forum.store-comment', $post) }}" method="POST">
                                     @csrf
                                     <div class="input-group">
-                                        <input type="text" name="content" class="form-control" placeholder="Tulis komentar...">
+                                        <input type="text" name="content" class="form-control" maxlength="2000" placeholder="Tulis komentar..." required>
                                         <button type="submit" class="btn btn-primary">Kirim</button>
+                                    </div>
+                                    <div class="form-check mt-2">
+                                        <input type="checkbox" name="is_anonymous" value="1" id="comment_anon_{{ $post->id }}" class="form-check-input">
+                                        <label class="form-check-label small text-muted" for="comment_anon_{{ $post->id }}">
+                                            Kirim sebagai anonim
+                                        </label>
                                     </div>
                                 </form>
                             </div>
@@ -189,6 +209,14 @@
                             @error('content')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input type="checkbox" name="is_anonymous" value="1" id="post_is_anonymous" class="form-check-input" {{ old('is_anonymous') ? 'checked' : '' }}>
+                                <label class="form-check-label" for="post_is_anonymous">
+                                    Kirim balasan secara anonim (nama Anda akan ditampilkan sebagai "Anonim")
+                                </label>
+                            </div>
                         </div>
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-paper-plane me-2"></i>Kirim Balasan

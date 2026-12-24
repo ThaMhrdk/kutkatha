@@ -68,4 +68,9 @@ class Payment extends Model
             default => $this->payment_method,
         };
     }
+
+    public function getProofUrlAttribute(): ?string
+    {
+        return $this->proof_of_payment ? route('private.payment.proof', $this) : null;
+    }
 }

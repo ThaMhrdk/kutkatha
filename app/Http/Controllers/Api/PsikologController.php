@@ -16,7 +16,7 @@ class PsikologController extends ApiController
      */
     public function index(Request $request): JsonResponse
     {
-        $query = Psikolog::with('user')
+        $query = Psikolog::with('user:id,name,role,photo')
             ->where('verification_status', 'verified');
 
         // Filter by specialization
@@ -43,7 +43,7 @@ class PsikologController extends ApiController
 
         // Sorting
         $sortBy = $request->get('sort_by', 'average_rating');
-        $sortOrder = $request->get('sort_order', 'desc');
+        $sortOrder = in_array(strtolower((string) $request->get('sort_order', 'desc')), ['asc', 'desc'], true) ? strtolower((string) $request->get('sort_order', 'desc')) : 'desc';
 
         if ($sortBy === 'fee') {
             $query->orderBy('consultation_fee', $sortOrder);
@@ -53,8 +53,9 @@ class PsikologController extends ApiController
             $query->orderByDesc('average_rating');
         }
 
-        $psikologs = $query->paginate($request->get('per_page', 10));
+        $psikologs = $query->paginate($this->resolvePerPage($request, 10));
 
+        $psikologs->getCollection()->transform(fn ($p) => $p->makeHidden(['str_document', 'certificate_document']));
         return $this->paginated($psikologs, 'Daftar psikolog berhasil diambil.');
     }
 
@@ -63,7 +64,7 @@ class PsikologController extends ApiController
      */
     public function show(Psikolog $psikolog): JsonResponse
     {
-        $psikolog->load(['user', 'schedules' => function ($q) {
+        $psikolog->load(['user:id,name,role,photo', 'schedules' => function ($q) {
             $q->where('date', '>=', now()->toDateString())
               ->where('is_available', true)
               ->orderBy('date')
@@ -73,6 +74,7 @@ class PsikologController extends ApiController
         // Calculate stats
         $psikolog->total_consultations = $psikolog->getTotalConsultationsAttribute();
 
+        $psikolog->makeHidden(['str_document', 'certificate_document']);
         return $this->success($psikolog, 'Detail psikolog berhasil diambil.');
     }
 
@@ -81,7 +83,7 @@ class PsikologController extends ApiController
      */
     public function pending(Request $request): JsonResponse
     {
-        $psikologs = Psikolog::with('user')
+        $psikologs = Psikolog::with('user:id,name,role,photo')
             ->where('verification_status', 'pending')
             ->orderBy('created_at', 'desc')
             ->paginate($request->get('per_page', 10));

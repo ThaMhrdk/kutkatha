@@ -137,7 +137,7 @@ class BookingController extends Controller
             'proof_of_payment' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
         ]);
 
-        $proofPath = $request->file('proof_of_payment')->store('payments', 'public');
+        $proofPath = $request->file('proof_of_payment')->store('payment-proofs', 'local');
 
         $booking->payment->update([
             'payment_method' => $request->payment_method,

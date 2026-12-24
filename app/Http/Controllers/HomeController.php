@@ -6,6 +6,8 @@ use App\Models\Article;
 use App\Models\Psikolog;
 use App\Models\Campaign;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class HomeController extends Controller
 {
@@ -78,11 +80,18 @@ class HomeController extends Controller
 
     public function sendContact(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:120',
             'email' => 'required|email|max:150',
             'subject' => 'required|string|max:150',
             'message' => 'required|string|min:10|max:2000',
+        ]);
+
+        Log::info('Contact inquiry received', [
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'subject' => $validated['subject'],
+            'message_length' => mb_strlen($validated['message']),
         ]);
 
         return back()->with('success', 'Pesan Anda berhasil dikirim. Tim Kutkatha akan segera menghubungi Anda.');
@@ -104,8 +113,17 @@ class HomeController extends Controller
 
     public function campaignShow(Campaign $campaign)
     {
-        // Increment view count
-        $campaign->increment('views_count');
+        $user = Auth::user();
+        $canPreview = $user && in_array($user->role, ['admin', 'pemerintah'], true);
+        $isActive = $campaign->isActive();
+
+        if (!$isActive && !$canPreview) {
+            abort(404);
+        }
+
+        if ($isActive) {
+            $campaign->increment('views_count');
+        }
 
         $relatedCampaigns = Campaign::active()
             ->where('id', '!=', $campaign->id)

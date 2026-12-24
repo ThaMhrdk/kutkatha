@@ -17,7 +17,7 @@ class ArticleController extends ApiController
      */
     public function index(Request $request): JsonResponse
     {
-        $query = Article::with('author')
+        $query = Article::with('author:id,name,role,photo')
             ->where('status', 'published');
 
         // Filter by category
@@ -35,7 +35,7 @@ class ArticleController extends ApiController
 
         // Sorting
         $sortBy = $request->get('sort_by', 'published_at');
-        $sortOrder = $request->get('sort_order', 'desc');
+        $sortOrder = in_array(strtolower((string) $request->get('sort_order', 'desc')), ['asc', 'desc'], true) ? strtolower((string) $request->get('sort_order', 'desc')) : 'desc';
 
         if ($sortBy === 'views') {
             $query->orderBy('views_count', $sortOrder);
@@ -43,7 +43,7 @@ class ArticleController extends ApiController
             $query->orderBy('published_at', $sortOrder);
         }
 
-        $articles = $query->paginate($request->get('per_page', 10));
+        $articles = $query->paginate($this->resolvePerPage($request, 10));
 
         return $this->paginated($articles, 'Daftar artikel berhasil diambil.');
     }
@@ -63,7 +63,7 @@ class ArticleController extends ApiController
         // Increment view count (async-friendly)
         $article->incrementViews();
 
-        $article->load('author');
+        $article->load('author:id,name,role,photo');
 
         return $this->success($article, 'Detail artikel berhasil diambil.');
     }
@@ -90,7 +90,7 @@ class ArticleController extends ApiController
      */
     public function psikologIndex(Request $request): JsonResponse
     {
-        $query = Article::with('author')
+        $query = Article::with('author:id,name,role,photo')
             ->where('author_id', Auth::id());
 
         if ($request->filled('status')) {
@@ -98,7 +98,7 @@ class ArticleController extends ApiController
         }
 
         $articles = $query->orderByDesc('updated_at')
-            ->paginate($request->get('per_page', 15));
+            ->paginate($this->resolvePerPage($request, 15));
 
         return $this->paginated($articles, 'Daftar artikel psikolog berhasil diambil.');
     }

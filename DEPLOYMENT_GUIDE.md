@@ -1,359 +1,162 @@
-# 📦 PANDUAN HOSTING LARAVEL KE SERVER
+# Panduan Deployment Kutkatha ke CloudPanel VPS
 
-## Informasi Server
-- **Host:** sisteminformasikotacerdas.id
-- **URL Web:** https://kutkatha.sisteminformasikotacerdas.id/
-- **SSH Username:** sistem18
-- **SSH Port:** 45022
-- **Database:** sistem18_kutkatha
-- **phpMyAdmin:** https://pma.sisteminformasikotacerdas.id/
+Panduan ringkas deployment aplikasi **Kutkatha** (Laravel 12 + PHP 8.5 + MySQL + Vite Assets) pada server **CloudPanel (Ubuntu 24.04 + Nginx)** untuk domain `https://kutkatha.sikc.my.id`.
 
 ---
 
-## 🔧 LANGKAH 1: Setup Tools
-
-### A. Install FileZilla
-1. Download dari: https://filezilla-project.org/download.php
-2. Install seperti biasa
-
-### B. Install PuTTY
-1. Download dari: https://putty.org/index.html
-2. Install seperti biasa
+## 1. Spesifikasi Lingkungan Server
+- **Panel:** CloudPanel (Ubuntu 24.04)
+- **Web Server:** Nginx + PHP-FPM **8.5**
+- **Database:** MySQL 8.x (dump kanonik: `kutkatha.sql`, 26 tabel + 3 kolom ML)
+- **Domain:** `https://kutkatha.sikc.my.id`
+- **Site User:** `kutkatha`
+- **Direktori Situs:** `/home/kutkatha/htdocs/kutkatha.sikc.my.id`
 
 ---
 
-## 🔑 LANGKAH 2: Setup Koneksi SSH di PuTTY
+## 2. Struktur Folder yang Benar (Penting agar Tidak 403 Forbidden)
 
-1. Buka **PuTTYgen** (terinstall bersama PuTTY)
-2. Klik **Load** → pilih file private key SSH yang diberikan dosen
-3. Klik **Save private key** → simpan sebagai file `.ppk`
-4. Buka **PuTTY**:
-   - **Host Name:** sisteminformasikotacerdas.id
-   - **Port:** 45022
-   - **Connection → SSH → Auth → Credentials** → Browse ke file `.ppk`
-   - **Session** → Save session dengan nama "KUTKATHA"
-5. Klik **Open** untuk connect
+Letakkan **root proyek Laravel** langsung di dalam `/home/kutkatha/htdocs/kutkatha.sikc.my.id/` (JANGAN memasukkan seluruh folder proyek ke dalam subfolder `public/`), kemudian arahkan **Root Directory** pada pengaturan Vhost CloudPanel ke `/public`.
 
----
+> **Catatan `.htaccess`:** Karena server produksi menggunakan **Nginx**, berkas `.htaccess` Apache di **root** proyek tidak digunakan dan telah dihapus. Pertahankan hanya `public/.htaccess` untuk kompatibilitas server lokal Apache/XAMPP.
 
-## 📁 LANGKAH 3: Setup FileZilla (SFTP)
-
-1. Buka FileZilla
-2. **File → Site Manager → New Site**
-3. Isi:
-   - **Protocol:** SFTP - SSH File Transfer Protocol
-   - **Host:** sisteminformasikotacerdas.id
-   - **Port:** 45022
-   - **Logon Type:** Key file
-   - **User:** sistem18
-   - **Key file:** Browse ke file `.ppk` yang sudah dibuat
-4. Klik **Connect**
-
----
-
-## 🚀 LANGKAH 4: Persiapan & Push ke GitHub
-
-### A. Build Assets (Jika menggunakan Vite/Node.js)
-Jalankan di komputer lokal sebelum push:
-```bash
-npm install
-npm run build
-```
-
-### B. Push ke GitHub
-```bash
-# Pastikan sudah ada repository di GitHub
-
-# Add semua perubahan
-git add .
-
-# Commit
-git commit -m "Ready for production deployment"
-
-# Push ke GitHub
-git push origin main
-```
-
-**Catatan:** File `.env.production`, `public/build/`, `index.php.production`, dan `app.php.production` akan ikut ter-push karena sudah dikeluarkan dari `.gitignore`
-
----
-
-## 📤 LANGKAH 5: Clone dari GitHub ke Server (via PuTTY)
-
-### ⚠️ PENTING: Pisahkan folder public dan folder inti Laravel untuk keamanan!
-
-### Struktur folder di server:
-```
-/home/sistem18/
-├── kutkatha/                  ← Folder INTI Laravel (diluar public_html)
-│   ├── app/
-│   ├── bootstrap/
-│   ├── config/
-│   ├── database/
-│   ├── resources/
-│   ├── routes/
-│   ├── storage/
-│   ├── vendor/               ← akan di-generate via composer install
-│   ├── .env                  ← copy dari .env.production
-│   ├── artisan
-│   └── composer.json
-│
-└── public_html/               ← Folder PUBLIC (hanya file publik)
-    ├── index.php             ← GUNAKAN index.php.production
-    ├── .htaccess
-    ├── robots.txt
-    ├── build/                ← hasil npm run build
-    ├── images/
-    └── storage/              ← symlink ke ../kutkatha/storage/app/public
-```
-
-### 🚀 METODE 1: Via GitHub (RECOMMENDED - Lebih Cepat!)
-
-Connect ke server via PuTTY, lalu jalankan:
-
-```bash
-# 1. Masuk ke home directory
-cd ~
-
-# 2. Clone repository dari GitHub
-git clone https://github.com/USERNAME/kutkatha.git kutkatha
-
-# 3. Pindahkan ISI folder public ke public_html
-cp -r kutkatha/public/* public_html/
-
-# 4. Copy file production ke lokasi yang benar
-cp kutkatha/public/index.php.production public_html/index.php
-cp kutkatha/bootstrap/app.php.production kutkatha/bootstrap/app.php
-
-# 5. Lanjut ke LANGKAH 6 untuk konfigurasi
+```text
+/home/kutkatha/htdocs/kutkatha.sikc.my.id/   <-- Root proyek Laravel
+├── app/
+├── bootstrap/
+├── config/
+├── database/
+├── public/                                 <-- Root Directory Vhost CloudPanel
+│   ├── build/                              <-- Aset hasil Vite build
+│   ├── downloads/Kutkatha-Mobile-v1.0.0.apk
+│   ├── images/
+│   ├── storage -> ../storage/app/public    <-- Symlink (dibuat di server)
+│   ├── .htaccess                           <-- Untuk Apache/XAMPP lokal
+│   └── index.php
+├── resources/
+├── routes/
+├── storage/
+│   ├── app/ml/naive_bayes_model.json       <-- Model JSON Naive Bayes (in-process PHP)
+│   ├── app/private/                        <-- Dokumen privat (STR, sertifikat, bukti bayar, lampiran chat)
+│   └── app/public/                         <-- Aset publik (foto profil, cover artikel, kampanye)
+├── vendor/
+├── .env                                    <-- Konfigurasi produksi server (TIDAK di-track Git)
+├── artisan
+└── composer.json
 ```
 
 ---
 
-### 📁 METODE 2: Via FileZilla (Manual Upload)
+## 3. Penyimpanan Dokumen Privat (Keamanan)
 
-#### BAGIAN 1: Upload folder INTI ke `/home/sistem18/kutkatha/`
-Upload semua KECUALI:
-- ❌ Folder `public/` (akan diupload terpisah)
-- ❌ Folder `vendor/` (akan di-install via composer)
-- ❌ Folder `node_modules/`
-- ❌ File `.env` (akan dibuat dari .env.production)
+Berkas sensitif berikut disimpan pada disk **`local`** (`storage/app/private/` di Laravel 12) dan **tidak** diekspos langsung melalui `/storage/...`:
+- `certificates/` & `str-documents/` (dokumen registrasi psikolog)
+- `payment-proofs/` (bukti pembayaran konsultasi)
+- `chat-attachments/` (lampiran ruang konsultasi)
 
-Yang diupload:
-- ✅ Folder `app/`
-- ✅ Folder `bootstrap/`
-- ✅ Folder `config/`
-- ✅ Folder `database/`
-- ✅ Folder `resources/`
-- ✅ Folder `routes/`
-- ✅ Folder `storage/`
-- ✅ File `artisan`
-- ✅ File `composer.json`
-- ✅ File `composer.lock`
-- ✅ File `.env.production`
-
-#### BAGIAN 2: Upload ISI folder `public/` ke `/home/sistem18/public_html/`
-- ✅ File `index.php.production` → rename jadi `index.php` di server
-- ✅ File `.htaccess`
-- ✅ File `robots.txt`
-- ✅ Folder `build/` (hasil npm run build)
-- ✅ Folder `images/`
-- ✅ File lainnya di public/
+Seluruh akses dokumen tersebut melalui rute terautentikasi dan terotorisasi:
+- `GET /private/psikolog/{psikolog}/document/{type}` (`type`: `str` | `certificate`)
+- `GET /private/payments/{payment}/proof`
+- `GET /private/chat-messages/{chatMessage}/attachment`
 
 ---
 
-## ⚙️ LANGKAH 6: Konfigurasi Server via PuTTY
+## 4. Pengaturan CloudPanel yang Wajib Dicek
 
-### Connect ke server dan jalankan perintah berikut:
+1. **Vhost / Settings -> Root Directory:**
+   - Pastikan mengarah ke: `/home/kutkatha/htdocs/kutkatha.sikc.my.id/public`
+2. **PHP Settings:**
+   - Pilih **PHP 8.5**.
+3. **SSL/TLS:**
+   - Aktifkan sertifikat Let's Encrypt / SSL untuk `kutkatha.sikc.my.id`.
+4. **Varnish Cache -> Nonaktifkan (Disable):**
+   - Laravel memakai session cookie login dan token CSRF dinamis. Membiarkan Varnish Cache aktif pada halaman HTML dapat menyebabkan error `419 Page Expired` atau status login tidak sinkron.
+
+---
+
+## 5. Konfigurasi `.env` Produksi
+
+Salin [`.env.production.example`](.env.production.example) menjadi `.env` di `/home/kutkatha/htdocs/kutkatha.sikc.my.id/.env`, lalu isi detail database yang dibuat melalui menu **Database** CloudPanel (jangan pernah menuliskan password asli di repositori):
+
+```env
+APP_NAME=KUTKATHA
+APP_ENV=production
+APP_KEY=base64:ISI_DENGAN_PHP_ARTISAN_KEY_GENERATE
+APP_DEBUG=false
+APP_URL=https://kutkatha.sikc.my.id
+
+LOG_LEVEL=warning
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=NAMA_DATABASE_CLOUDPANEL
+DB_USERNAME=USERNAME_DATABASE_CLOUDPANEL
+DB_PASSWORD=PASSWORD_DATABASE_CLOUDPANEL
+
+SESSION_DRIVER=database
+SESSION_DOMAIN=kutkatha.sikc.my.id
+SESSION_SECURE_COOKIE=true
+SESSION_SAME_SITE=lax
+FILESYSTEM_DISK=public
+SANCTUM_STATEFUL_DOMAINS=kutkatha.sikc.my.id
+SANCTUM_EXPIRATION=10080
+
+ML_SERVICE_ENABLED=false
+MOBILE_APP_VERSION=1.0.0
+MOBILE_APP_APK_FILENAME=Kutkatha-Mobile-v1.0.0.apk
+```
+
+---
+
+## 6. Perintah Pasca-Upload via SSH
+
+Masuk ke server menggunakan user situs (`kutkatha`) lalu jalankan urutan berikut:
 
 ```bash
-# 1. Masuk ke folder INTI Laravel (bukan public_html!)
-cd ~/kutkatha
+cd /home/kutkatha/htdocs/kutkatha.sikc.my.id
 
-# 2. Copy .env.production menjadi .env
-cp .env.production .env
+# 1. Install dependensi PHP produksi (jika vendor tidak ikut ter-upload)
+composer install --no-dev --optimize-autoloader
 
-# 3. Install dependencies dengan Composer
-composer install --optimize-autoloader --no-dev
+# 2. Hapus folder/symlink public/storage bawaan Windows/Git lalu buat symlink Linux yang valid
+rm -rf public/storage
+php artisan storage:link
 
-# 4. Generate application key (jika belum ada)
+# 3. Generate APP_KEY (hanya saat setup pertama jika APP_KEY di .env masih kosong)
 php artisan key:generate
 
-# 5. Set permission folder storage dan cache
-chmod -R 775 storage
-chmod -R 775 bootstrap/cache
-
-# 6. Jalankan migrasi database
+# 4. Jalankan migrasi database (tambahkan db:seed hanya saat inisialisasi awal)
 php artisan migrate --force
+# php artisan db:seed --force
 
-# 7. (Opsional) Jalankan seeder jika perlu
-php artisan db:seed --force
-
-# 8. Buat symbolic link storage ke public_html
-# PENTING: Karena struktur terpisah, buat symlink manual
-ln -s ~/kutkatha/storage/app/public ~/public_html/storage
-
-# 9. Clear dan cache config untuk production
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-
-# 10. Set permission ulang setelah cache
-chmod -R 775 storage
-chmod -R 775 bootstrap/cache
-```
-
----
-
-## 🌐 LANGKAH 7: Verifikasi Struktur
-
-Setelah selesai, struktur folder harus seperti ini:
-```
-/home/sistem18/
-├── kutkatha/                    ← Folder inti (TIDAK bisa diakses publik!)
-│   ├── app/
-│   ├── bootstrap/
-│   ├── config/
-│   ├── database/
-│   ├── resources/
-│   ├── routes/
-│   ├── storage/
-│   ├── vendor/
-│   ├── .env
-│   └── artisan
-│
-└── public_html/                 ← Folder publik (diakses via URL)
-    ├── index.php               ← Sudah dimodifikasi path-nya
-    ├── .htaccess
-    ├── build/
-    ├── images/
-    └── storage → (symlink)     ← Link ke ../kutkatha/storage/app/public
-```
-
-**Keuntungan struktur ini:**
-- ✅ File sensitif (.env, config, dll) tidak bisa diakses via URL
-- ✅ Lebih aman dari serangan hacker
-- ✅ Best practice untuk production
-
----
-
-## 📱 LANGKAH 8: Update Flutter untuk Production
-
-File Flutter sudah diupdate! Pastikan menggunakan URL:
-```dart
-static const String baseUrl = 'https://kutkatha.sisteminformasikotacerdas.id/api';
-```
-
-### Build APK Release:
-```bash
-cd kutkatha_mobile
-flutter build apk --release
-```
-
-APK akan ada di: `build/app/outputs/flutter-apk/app-release.apk`
-
----
-
-## 🔍 LANGKAH 8: Testing
-
-### Test API dari Browser:
-1. Buka: https://kutkatha.sisteminformasikotacerdas.id/
-2. Test endpoint: https://kutkatha.sisteminformasikotacerdas.id/api/psikologs
-
-### Test dari Flutter:
-1. Build dan install APK
-2. Coba login/register
-3. Cek koneksi API
-
----
-
-## ❗ TROUBLESHOOTING
-
-### Error 500 Internal Server Error
-```bash
-# Masuk ke folder kutkatha
-cd ~/kutkatha
-
-# Cek log error
-tail -f storage/logs/laravel.log
-
-# Pastikan permission benar
+# 5. Pastikan izin tulis folder storage & cache
 chmod -R 775 storage bootstrap/cache
+
+# 6. Bersihkan cache lama setelah update kode atau perubahan .env
+php artisan optimize:clear
+
+# 7. Cache ulang konfigurasi, route, dan view untuk performa produksi
+#    (jalankan optimize:clear dulu bila melakukan debugging di server)
+php artisan optimize
 ```
 
-### Error "Class not found" atau Autoload
+> **Perbedaan `optimize:clear` vs `optimize`:**
+> - Jalankan **`php artisan optimize:clear`** setiap kali selesai mengedit `.env`, debugging, atau mengunggah berkas baru agar Laravel tidak membaca cache lama.
+> - Jalankan **`php artisan optimize`** sebagai **langkah terakhir** saat situs siap produksi agar konfigurasi, route, dan view ter-cache dengan cepat.
+
+---
+
+## 7. Upload Berkas APK Mobile
+
+Karena berkas `*.apk` dikecualikan dari Git (`public/downloads/*.apk` di `.gitignore`), pastikan Anda mengunggah berkas rilis terbaru:
+
+- **Sumber lokal:** `public/downloads/Kutkatha-Mobile-v1.0.0.apk`
+- **Tujuan server:** `/home/kutkatha/htdocs/kutkatha.sikc.my.id/public/downloads/Kutkatha-Mobile-v1.0.0.apk`
+
 ```bash
-cd ~/kutkatha
-composer dump-autoload
-php artisan config:clear
-php artisan cache:clear
+chmod 755 public public/downloads
+chmod 644 public/downloads/Kutkatha-Mobile-v1.0.0.apk
 ```
 
-### Error Database Connection
-1. Cek credentials di `.env`
-2. Pastikan database sudah dibuat di phpMyAdmin
-3. Pastikan user database punya akses
-
-### CORS Error di Flutter
-Pastikan file `config/cors.php` mengizinkan semua origin:
-```php
-'allowed_origins' => ['*'],
-```
-
-### SSL/HTTPS tidak bekerja
-Hubungi admin server untuk setup SSL certificate.
-
-### Error "File not found" untuk assets/images
-Pastikan symlink storage sudah dibuat dengan benar:
-```bash
-ls -la ~/public_html/storage
-# Harus menunjuk ke ../kutkatha/storage/app/public
-```
-
----
-
-## 📊 DATABASE SETUP
-
-1. Buka https://pma.sisteminformasikotacerdas.id/
-2. Login dengan:
-   - **Username:** sistem18_kutkatha
-   - **Password:** qw^lrR)*@)M45LiA
-3. Pilih database `sistem18_kutkatha`
-4. Import file SQL jika ada, atau biarkan migration Laravel yang buat tabelnya
-
----
-
-## 📝 FILE YANG PERLU DIRENAME DI SERVER
-
-Setelah upload, rename file berikut di server:
-
-| File Lokal | Rename di Server |
-|------------|------------------|
-| `public/index.php.production` | `public_html/index.php` |
-| `bootstrap/app.php.production` | `kutkatha/bootstrap/app.php` |
-| `.env.production` | `kutkatha/.env` |
-
----
-
-## ✅ CHECKLIST DEPLOYMENT
-
-- [ ] `npm run build` sudah dijalankan (jika pakai Vite/Node.js)
-- [ ] Folder INTI Laravel sudah diupload ke `/home/sistem18/kutkatha/`
-- [ ] ISI folder public sudah diupload ke `/home/sistem18/public_html/`
-- [ ] `index.php.production` sudah direname jadi `index.php`
-- [ ] `bootstrap/app.php.production` sudah direname jadi `app.php`
-- [ ] `.env.production` sudah dicopy/rename jadi `.env`
-- [ ] `composer install` berhasil dijalankan
-- [ ] Database migration berhasil
-- [ ] Permission storage & cache sudah benar (775)
-- [ ] Symlink storage sudah dibuat
-- [ ] Cache sudah di-generate
-- [ ] Test akses web berhasil
-- [ ] Test API dari Flutter berhasil
-- [ ] Database migration berhasil
-- [ ] Permission storage & cache sudah benar
-- [ ] Storage link sudah dibuat
-- [ ] Cache sudah di-generate
-- [ ] Domain/subdomain sudah pointing ke folder public
-- [ ] Flutter sudah diupdate ke URL production
-- [ ] Test login dari aplikasi Flutter berhasil
+Unggah file APK tersebut melalui **SFTP / FileZilla** atau **Pengelola File CloudPanel** agar tombol **Unduh Aplikasi Android (APK)** di halaman beranda langsung bekerja.

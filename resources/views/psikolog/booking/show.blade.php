@@ -157,6 +157,12 @@
                     <span class="text-muted">Total</span>
                     <span class="fw-bold">{{ $booking->payment->formatted_amount }}</span>
                 </div>
+                @if($booking->payment->proof_of_payment)
+                <hr class="my-3">
+                <a href="{{ route('private.payment.proof', $booking->payment) }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm w-100">
+                    <i class="fas fa-file-invoice me-1"></i>Lihat Bukti Pembayaran
+                </a>
+                @endif
                 @else
                 <p class="text-muted mb-0">Data tidak tersedia</p>
                 @endif

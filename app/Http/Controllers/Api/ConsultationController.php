@@ -29,7 +29,7 @@ class ConsultationController extends ApiController
         }
 
         $consultations = $query->orderBy('created_at', 'desc')
-            ->paginate($request->get('per_page', 10));
+            ->paginate($this->resolvePerPage($request, 10));
 
         return $this->paginated($consultations, 'Daftar konsultasi berhasil diambil.');
     }
@@ -51,10 +51,10 @@ class ConsultationController extends ApiController
         }
 
         $consultation->load([
-            'booking.user',
-            'booking.schedule.psikolog.user',
+            'booking.user:id,name,role,photo',
+            'booking.schedule.psikolog.user:id,name,role,photo',
             'feedback',
-            'chatMessages.sender'
+            'chatMessages.sender:id,name,role,photo',
         ]);
 
         return $this->success($consultation, 'Detail konsultasi berhasil diambil.');
@@ -82,7 +82,7 @@ class ConsultationController extends ApiController
         }
 
         $consultations = $query->orderBy('created_at', 'desc')
-            ->paginate($request->get('per_page', 10));
+            ->paginate($this->resolvePerPage($request, 10));
 
         return $this->paginated($consultations, 'Daftar konsultasi berhasil diambil.');
     }
@@ -104,6 +104,10 @@ class ConsultationController extends ApiController
 
         if ($booking->status !== 'confirmed') {
             return $this->error('Booking belum dikonfirmasi.', 400);
+        }
+
+        if (!$booking->isPaid()) {
+            return $this->error('Pembayaran belum dilakukan.', 400);
         }
 
         if ($booking->consultation) {
@@ -200,11 +204,11 @@ class ConsultationController extends ApiController
             }
 
             $request->validate([
-                'summary' => 'sometimes|string',
-                'diagnosis' => 'nullable|string',
-                'recommendation' => 'sometimes|string',
-                'follow_up_notes' => 'nullable|string',
-                'next_session_date' => 'nullable|date',
+                'summary' => 'sometimes|string|min:20|max:3000',
+                'diagnosis' => 'nullable|string|max:1000',
+                'recommendation' => 'sometimes|string|min:20|max:3000',
+                'follow_up_notes' => 'nullable|string|max:1000',
+                'next_session_date' => 'nullable|date|after:today',
             ]);
 
             $consultation->update($request->only([

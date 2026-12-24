@@ -59,7 +59,7 @@ class ConsultationController extends Controller
 
         $attachmentPath = null;
         if ($request->hasFile('attachment')) {
-            $attachmentPath = $request->file('attachment')->store('chat-attachments', 'public');
+            $attachmentPath = $request->file('attachment')->store('chat-attachments', 'local');
         }
 
         ChatMessage::create([

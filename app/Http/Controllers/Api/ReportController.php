@@ -8,6 +8,7 @@ use App\Models\Booking;
 use App\Models\Consultation;
 use App\Models\Psikolog;
 use App\Notifications\ReportSentNotification;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
@@ -33,7 +34,7 @@ class ReportController extends ApiController
         }
 
         $reports = $query->orderByDesc('created_at')
-            ->paginate($request->get('per_page', 10));
+            ->paginate($this->resolvePerPage($request, 10));
 
         return $this->paginated($reports, 'Daftar laporan berhasil diambil.');
     }
@@ -82,9 +83,13 @@ class ReportController extends ApiController
     /**
      * Get report detail.
      */
-    public function show(Report $report): JsonResponse
+    public function show(Request $request, Report $report): JsonResponse
     {
-        $report->load('creator');
+        if ($request->user()?->role === 'pemerintah' && $report->status !== 'sent') {
+            return $this->error('Laporan tidak ditemukan.', 404);
+        }
+
+        $report->load('creator:id,name,role,photo');
 
         return $this->success($report, 'Detail laporan berhasil diambil.');
     }
@@ -130,7 +135,7 @@ class ReportController extends ApiController
         }
 
         $reports = $query->orderByDesc('sent_at')
-            ->paginate($request->get('per_page', 10));
+            ->paginate($this->resolvePerPage($request, 10));
 
         return $this->paginated($reports, 'Daftar laporan berhasil diambil.');
     }
@@ -140,30 +145,33 @@ class ReportController extends ApiController
      */
     private function generateStatistics(string $startDate, string $endDate): array
     {
-        $totalConsultations = Consultation::whereBetween('created_at', [$startDate, $endDate])
+        $startAt = Carbon::parse($startDate)->startOfDay();
+        $endAt = Carbon::parse($endDate)->endOfDay();
+
+        $totalConsultations = Consultation::whereBetween('created_at', [$startAt, $endAt])
             ->where('status', 'completed')
             ->count();
 
-        $totalBookings = Booking::whereBetween('created_at', [$startDate, $endDate])->count();
+        $totalBookings = Booking::whereBetween('created_at', [$startAt, $endAt])->count();
 
-        $completedBookings = Booking::whereBetween('created_at', [$startDate, $endDate])
+        $completedBookings = Booking::whereBetween('created_at', [$startAt, $endAt])
             ->where('status', 'completed')
             ->count();
 
-        $cancelledBookings = Booking::whereBetween('created_at', [$startDate, $endDate])
+        $cancelledBookings = Booking::whereBetween('created_at', [$startAt, $endAt])
             ->where('status', 'cancelled')
             ->count();
 
         $totalUsers = User::where('role', 'user')
-            ->whereBetween('created_at', [$startDate, $endDate])
+            ->whereBetween('created_at', [$startAt, $endAt])
             ->count();
 
         $totalPsikologs = Psikolog::where('verification_status', 'verified')
-            ->whereBetween('verified_at', [$startDate, $endDate])
+            ->whereBetween('verified_at', [$startAt, $endAt])
             ->count();
 
-        $consultationsByType = Booking::whereBetween('created_at', [$startDate, $endDate])
-            ->where('status', 'completed')
+        $consultationsByType = Booking::whereBetween('bookings.created_at', [$startAt, $endAt])
+            ->where('bookings.status', 'completed')
             ->join('schedules', 'bookings.schedule_id', '=', 'schedules.id')
             ->selectRaw('schedules.consultation_type, COUNT(*) as count')
             ->groupBy('schedules.consultation_type')

@@ -279,7 +279,7 @@ class BookingController extends ApiController
                 'proof_of_payment' => 'required|image|mimes:jpg,jpeg,png|max:2048',
             ]);
 
-            $proofPath = $request->file('proof_of_payment')->store('payment-proofs', 'public');
+            $proofPath = $request->file('proof_of_payment')->store('payment-proofs', 'local');
 
             $booking->payment->update([
                 'payment_method' => $request->payment_method,

@@ -25,11 +25,14 @@ use App\Http\Controllers\Api\CampaignController;
 */
 
 // Authentication
-Route::post('/login', [AuthController::class, 'login']);
+Route::middleware('throttle:15,1')->group(function () {
+    Route::post('/login', [AuthController::class, 'login']);
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+});
 
-    // Public articles
+    Route::middleware('throttle:120,1')->group(function () {
+// Public articles
     Route::get('/articles', [ArticleController::class, 'index']);
     Route::get('/articles/{article}', [ArticleController::class, 'show']);
 
@@ -41,9 +44,10 @@ Route::post('/login', [AuthController::class, 'login']);
     // Public campaigns
     Route::get('/campaigns', [CampaignController::class, 'index']);
     Route::get('/campaigns/{campaign}', [CampaignController::class, 'show']);
+});
 
     // Protected API Routes
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', 'active', 'throttle:120,1'])->group(function () {
 
         // User Profile
         Route::get('/user', function (Request $request) {

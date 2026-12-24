@@ -92,7 +92,7 @@ class AuthController extends Controller
 
         $certificatePath = null;
         if ($request->role === 'psikolog' && $request->hasFile('certificate_file')) {
-            $certificatePath = $request->file('certificate_file')->store('certificates', 'public');
+            $certificatePath = $request->file('certificate_file')->store('certificates', 'local');
         }
 
         $user = DB::transaction(function () use ($request, $certificatePath) {

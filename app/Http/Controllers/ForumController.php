@@ -179,6 +179,8 @@ class ForumController extends Controller
 
         $validated['post_id'] = $post->id;
         $validated['user_id'] = auth()->id();
+        $validated['is_anonymous'] = $request->boolean('is_anonymous');
+        $validated['is_psikolog_answer'] = auth()->check() && auth()->user()->role === 'psikolog';
 
         ForumComment::create($validated);
 

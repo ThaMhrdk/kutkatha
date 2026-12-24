@@ -103,7 +103,7 @@
             </div>
             <div class="card-body">
                 @if($psikolog->str_document)
-                <a href="{{ Storage::url($psikolog->str_document) }}" target="_blank" class="btn btn-outline-primary w-100 mb-2">
+                <a href="{{ route('private.psikolog.document', [$psikolog, 'str']) }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary w-100 mb-2">
                     <i class="fas fa-file-pdf me-2"></i>Lihat Dokumen STR
                 </a>
                 @else
@@ -111,7 +111,7 @@
                 @endif
 
                 @if($psikolog->certificate_document)
-                <a href="{{ Storage::url($psikolog->certificate_document) }}" target="_blank" class="btn btn-outline-primary w-100">
+                <a href="{{ route('private.psikolog.document', [$psikolog, 'certificate']) }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary w-100">
                     <i class="fas fa-file-pdf me-2"></i>Lihat Sertifikat
                 </a>
                 @endif

@@ -7,7 +7,7 @@ Dokumen ini memaparkan strategi verifikasi perangkat lunak pada **Modul Pelaksan
 ## 1. Lapisan Pengujian yang Diterapkan
 
 ### A. Pengujian Otomatis Backend (PHPUnit — CI & Lokal)
-Menggunakan basis data SQLite `:memory:` (`phpunit.xml`) agar terisolasi dan aman dijalankan di GitHub Actions maupun mesin lokal:
+Menggunakan basis data SQLite `:memory:` (`phpunit.xml`) agar terisolasi dan aman dijalankan di GitHub Actions (`.github/workflows/ci.yml`, PHP **`8.5`** + ekstensi **`gd`**) maupun mesin lokal:
 - **Unit Test (`tests/Unit/NaiveBayesSentimentServiceTest.php`):**
   - Verifikasi pengelompokan tepat untuk ke-4 kelas (`Depresi/Mendesak 0.91`, `Stres Berat 0.82`, `Kecemasan 0.78`, `Umum/Stabil 0.60`).
   - Verifikasi metadata warna badge (`bg-danger`, `#fd7e14`, `bg-warning`, `bg-success`).
@@ -26,4 +26,4 @@ Menggunakan basis data SQLite `:memory:` (`phpunit.xml`) agar terisolasi dan ama
 
 ### C. Evaluasi Model Klasifikasi & Kebergunaan Sistem (UAT)
 - **Evaluasi Model Naive Bayes (`3.5.3`):** Pengukuran *Confusion Matrix*, *Accuracy*, *Precision*, *Recall*, dan *F1-Score* dari pipa pelatihan nyata `ml/train_naive_bayes.py` pada dataset keluhan berbahasa Indonesia (`ml/dataset_keluhan_kutkatha.csv`).
-- **Evaluasi Pengguna (`3.5.4`):** Menggunakan instrumen **User Acceptance Test (UAT)** 14 butir skala Likert `1–5` dalam 5 aspek mutu (model evaluasi Kawaltani) untuk pengujian silang antar-kelompok (**Kelompok 8 ↔ Kelompok 7**).
+- **Evaluasi Pengguna (`3.5.4`):** Menggunakan instrumen **User Acceptance Test (UAT)** 14 butir skala Likert `1–5` dalam 5 aspek mutu (model evaluasi Kawaltani) untuk pengujian silang antar-kelompok (**Kelompok 6 ↔ Kelompok 7**).

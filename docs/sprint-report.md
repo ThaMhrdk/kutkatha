@@ -1,4 +1,4 @@
-# Sprint Report — Proyek Inovasi Kota Cerdas II (`KUTKATHA`)
+# Sprint Report — Proyek Inovasi Kota Cerdas II (`KUTKATHA` — Kelompok 6)
 
 ## Ringkasan Sprint Terkini: Wadah Machine Learning & Tata Kelola GitHub
 - **Branch Kerja:** `feature/modul-konseling-naive-bayes`
