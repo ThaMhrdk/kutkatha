@@ -27,6 +27,20 @@
                     document.documentElement.classList.add('sidebar-collapsed');
                 }
             } catch (e) {}
+
+            const defaultAvatar = @json(asset('images/default-avatar.svg'));
+            const defaultArticle = @json(asset('images/default-article.svg'));
+            document.addEventListener('error', function (e) {
+                const el = e.target;
+                if (!el || el.tagName !== 'IMG' || el.dataset.fbApplied) return;
+                el.dataset.fbApplied = '1';
+                const src = el.getAttribute('src') || '';
+                if (el.classList.contains('rounded-circle') || src.includes('profile-photos') || src.includes('profiles')) {
+                    el.src = defaultAvatar;
+                } else if (src.includes('/storage/') || src.includes('/images/articles/')) {
+                    el.src = defaultArticle;
+                }
+            }, true);
         })();
     </script>
 
@@ -256,17 +270,27 @@
             <div class="d-flex align-items-center gap-2">
                 @php
                     $isDark = (auth()->user()?->preferences['dark_mode'] ?? false);
+                    $unreadNotificationsCount = auth()->check() ? auth()->user()->unreadNotifications()->count() : 0;
                 @endphp
                 <button type="button" class="btn btn-outline-secondary btn-sm" id="quickThemeToggle"
                         title="{{ $isDark ? 'Mode Terang' : 'Mode Gelap' }}" aria-label="Ubah Tema">
                     <i class="fas {{ $isDark ? 'fa-sun text-warning' : 'fa-moon' }}"></i>
                 </button>
+                <a href="{{ route('notifications.index') }}" class="btn btn-link text-muted px-2 position-relative" title="Notifikasi" aria-label="Notifikasi">
+                    <i class="fas fa-bell"></i>
+                    @if($unreadNotificationsCount > 0)
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
+                            {{ $unreadNotificationsCount > 9 ? '9+' : $unreadNotificationsCount }}
+                        </span>
+                    @endif
+                </a>
                 <a href="{{ route('settings.index') }}" class="btn btn-link text-muted px-2" title="Pengaturan">
                     <i class="fas fa-cog"></i>
                 </a>
                 <span class="me-2 d-none d-sm-inline">{{ Auth::user()->name }}</span>
-                <img src="{{ Auth::user()->photo_url ?? asset('images/default-avatar.svg') }}" alt="Profile" class="rounded-circle"
-                     style="width: 40px; height: 40px; object-fit: cover;">
+                <img src="{{ Auth::user()->photo_url ?? asset('images/default-avatar.svg') }}" alt="Profile" class="rounded-circle flex-shrink-0"
+                     style="width: 40px; height: 40px; min-width: 40px; min-height: 40px; display: block; object-fit: cover;"
+                     onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.svg') }}';">
             </div>
         </nav>
 

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\ForumController;
 use App\Http\Controllers\ArticleController;
@@ -87,6 +88,14 @@ Route::middleware(['auth', 'active'])->prefix('private')->name('private.')->grou
 | Settings Routes (All Authenticated Users)
 |--------------------------------------------------------------------------
 */
+
+
+// Notifications Routes (All Authenticated Users)
+Route::middleware(['auth', 'active'])->prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::post('/read-all', [NotificationController::class, 'markAllRead'])->name('read-all');
+    Route::post('/{id}/read', [NotificationController::class, 'markAsRead'])->name('read');
+});
 
 Route::middleware(['auth', 'active'])->prefix('settings')->name('settings.')->group(function () {
     Route::get('/', [SettingsController::class, 'index'])->name('index');

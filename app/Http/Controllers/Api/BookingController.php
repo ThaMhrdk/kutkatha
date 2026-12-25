@@ -23,7 +23,7 @@ class BookingController extends ApiController
      */
     public function index(Request $request): JsonResponse
     {
-        $query = Booking::with(['schedule.psikolog.user', 'payment'])
+        $query = Booking::with(['schedule.psikolog.user:id,name,role,photo', 'payment'])
             ->where('user_id', Auth::id());
 
         // Filter by status
@@ -109,7 +109,7 @@ class BookingController extends ApiController
                     \Log::error('Failed to send booking notification: ' . $e->getMessage());
                 }
 
-                $booking->load(['schedule.psikolog.user', 'payment']);
+                $booking->load(['schedule.psikolog.user:id,name,role,photo', 'payment']);
 
                 return $this->success($booking, 'Booking berhasil dibuat.', 201);
 
@@ -133,7 +133,7 @@ class BookingController extends ApiController
             return $this->error('Unauthorized.', 403);
         }
 
-        $booking->load(['schedule.psikolog.user', 'payment', 'consultation']);
+        $booking->load(['schedule.psikolog.user:id,name,role,photo', 'payment', 'consultation']);
 
         return $this->success($booking, 'Detail booking berhasil diambil.');
     }
@@ -179,7 +179,7 @@ class BookingController extends ApiController
 
                 DB::commit();
 
-                return $this->success($booking->fresh()->load('schedule.psikolog.user'), 'Booking berhasil dibatalkan.');
+                return $this->success($booking->fresh()->load('schedule.psikolog.user:id,name,role,photo'), 'Booking berhasil dibatalkan.');
 
             } catch (\Exception $e) {
                 DB::rollBack();
@@ -246,7 +246,7 @@ class BookingController extends ApiController
                 DB::commit();
 
                 return $this->success(
-                    $booking->fresh()->load('schedule.psikolog.user'),
+                    $booking->fresh()->load('schedule.psikolog.user:id,name,role,photo'),
                     'Jadwal berhasil diubah.'
                 );
 
@@ -306,7 +306,7 @@ class BookingController extends ApiController
             return $this->error('Profil psikolog tidak ditemukan.', 404);
         }
 
-        $query = Booking::with(['user', 'schedule', 'payment'])
+        $query = Booking::with(['user:id,name,role,photo', 'schedule', 'payment'])
             ->whereHas('schedule', function ($q) use ($psikolog) {
                 $q->where('psikolog_id', $psikolog->id);
             });
@@ -373,7 +373,7 @@ class BookingController extends ApiController
             \Log::error('Failed to send confirmation notification: ' . $e->getMessage());
         }
 
-        return $this->success($booking->fresh()->load(['user', 'schedule', 'payment', 'consultation']), 'Booking berhasil dikonfirmasi.');
+        return $this->success($booking->fresh()->load(['user:id,name,role,photo', 'schedule', 'payment', 'consultation']), 'Booking berhasil dikonfirmasi.');
     }
 
     /**
@@ -428,7 +428,7 @@ class BookingController extends ApiController
                     \Log::error('Failed to send rejection notification: ' . $e->getMessage());
                 }
 
-                return $this->success($booking->fresh()->load('user'), 'Booking ditolak.');
+                return $this->success($booking->fresh()->load('user:id,name,role,photo'), 'Booking ditolak.');
 
             } catch (\Exception $e) {
                 DB::rollBack();

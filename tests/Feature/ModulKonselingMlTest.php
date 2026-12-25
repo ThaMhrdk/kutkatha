@@ -291,6 +291,17 @@ class ModulKonselingMlTest extends TestCase
             'description' => 'Saya merasa takut, gelisah, panik, dan overthinking setiap kali memikirkan wawancara.',
         ]);
         $apiTopic->assertStatus(201)
+            ->assertJsonMissingPath('data.sentiment_label');
+
+        $this->assertDatabaseHas('forum_topics', [
+            'title' => 'Cemas menghadapi wawancara kerja',
+            'sentiment_label' => 'Kecemasan',
+        ]);
+
+        $topicId = $apiTopic->json('data.id');
+        Sanctum::actingAs($this->psikologUser);
+        $this->getJson("/api/forum/topics/{$topicId}")
+            ->assertStatus(200)
             ->assertJsonPath('data.sentiment_label', 'Kecemasan');
     }
 

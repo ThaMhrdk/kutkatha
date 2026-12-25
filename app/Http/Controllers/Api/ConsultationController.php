@@ -18,7 +18,7 @@ class ConsultationController extends ApiController
      */
     public function index(Request $request): JsonResponse
     {
-        $query = Consultation::with(['booking.schedule.psikolog.user', 'feedback'])
+        $query = Consultation::with(['booking.schedule.psikolog.user:id,name,role,photo', 'feedback'])
             ->whereHas('booking', function ($q) {
                 $q->where('user_id', Auth::id());
             });
@@ -71,7 +71,7 @@ class ConsultationController extends ApiController
             return $this->error('Profil psikolog tidak ditemukan.', 404);
         }
 
-        $query = Consultation::with(['booking.user', 'booking.schedule'])
+        $query = Consultation::with(['booking.user:id,name,role,photo', 'booking.schedule'])
             ->whereHas('booking.schedule', function ($q) use ($psikolog) {
                 $q->where('psikolog_id', $psikolog->id);
             });
@@ -121,7 +121,7 @@ class ConsultationController extends ApiController
         ]);
 
         return $this->success(
-            $consultation->load('booking.user'),
+            $consultation->load('booking.user:id,name,role,photo'),
             'Konsultasi berhasil dimulai.',
             201
         );
@@ -178,7 +178,7 @@ class ConsultationController extends ApiController
             }
 
             return $this->success(
-                $consultation->fresh()->load('booking.user'),
+                $consultation->fresh()->load('booking.user:id,name,role,photo'),
                 'Konsultasi berhasil diselesaikan.'
             );
 
