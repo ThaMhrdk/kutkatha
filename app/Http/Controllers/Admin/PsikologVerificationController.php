@@ -4,7 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Psikolog;
+use App\Notifications\PsikologRejectedNotification;
+use App\Notifications\PsikologVerifiedNotification;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class PsikologVerificationController extends Controller
 {
@@ -16,7 +20,19 @@ class PsikologVerificationController extends Controller
             $query->where('verification_status', $request->status);
         }
 
-        $psikologs = $query->orderBy('created_at', 'desc')->paginate(15);
+        if ($request->filled('search')) {
+            $search = trim((string) $request->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('str_number', 'like', "%{$search}%")
+                  ->orWhere('specialization', 'like', "%{$search}%")
+                  ->orWhereHas('user', function ($uq) use ($search) {
+                      $uq->where('name', 'like', "%{$search}%")
+                         ->orWhere('email', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        $psikologs = $query->orderBy('created_at', 'desc')->paginate(15)->withQueryString();
 
         $pendingCount = Psikolog::where('verification_status', 'pending')->count();
         $verifiedCount = Psikolog::where('verification_status', 'verified')->count();
@@ -34,10 +50,20 @@ class PsikologVerificationController extends Controller
 
     public function verify(Psikolog $psikolog)
     {
+        $oldStatus = $psikolog->verification_status;
         $psikolog->update([
             'verification_status' => 'verified',
             'verified_at' => now(),
         ]);
+
+
+        if ($psikolog->user) {
+            try {
+                $psikolog->user->notify(new PsikologVerifiedNotification());
+            } catch (\Throwable $e) {
+                Log::warning('Failed to notify verified psikolog: ' . $e->getMessage());
+            }
+        }
 
         return back()->with('success', 'Psikolog berhasil diverifikasi.');
     }
@@ -48,11 +74,19 @@ class PsikologVerificationController extends Controller
             'rejection_reason' => 'required|string|min:10',
         ]);
 
+        $oldStatus = $psikolog->verification_status;
         $psikolog->update([
             'verification_status' => 'rejected',
         ]);
 
-        // TODO: Send notification email with rejection reason
+
+        if ($psikolog->user) {
+            try {
+                $psikolog->user->notify(new PsikologRejectedNotification($request->rejection_reason));
+            } catch (\Throwable $e) {
+                Log::warning('Failed to notify rejected psikolog: ' . $e->getMessage());
+            }
+        }
 
         return back()->with('success', 'Psikolog ditolak.');
     }

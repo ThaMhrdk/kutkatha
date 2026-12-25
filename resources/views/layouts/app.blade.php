@@ -20,6 +20,24 @@
 
     @include('partials.theme-tokens')
 
+    <script>
+        (function () {
+            const defaultAvatar = @json(asset('images/default-avatar.svg'));
+            const defaultArticle = @json(asset('images/default-article.svg'));
+            document.addEventListener('error', function (e) {
+                const el = e.target;
+                if (!el || el.tagName !== 'IMG' || el.dataset.fbApplied) return;
+                el.dataset.fbApplied = '1';
+                const src = el.getAttribute('src') || '';
+                if (el.classList.contains('rounded-circle') || src.includes('profile-photos') || src.includes('profiles')) {
+                    el.src = defaultAvatar;
+                } else if (src.includes('/storage/') || src.includes('/images/articles/')) {
+                    el.src = defaultArticle;
+                }
+            }, true);
+        })();
+    </script>
+
     <style>
         html,
         body {
@@ -157,7 +175,7 @@
                                 @elseif(Auth::user()->isAdmin())
                                     <li><a class="dropdown-item" href="{{ route('admin.dashboard') }}"><i class="fas fa-tachometer-alt me-2"></i>Dashboard Admin</a></li>
                                     <li><a class="dropdown-item" href="{{ route('admin.psikolog.index') }}"><i class="fas fa-user-check me-2"></i>Verifikasi Psikolog</a></li>
-                                    <li><a class="dropdown-item" href="{{ route('admin.report.index') }}"><i class="fas fa-chart-bar me-2"></i>Laporan</a></li>
+                                    <li><a class="dropdown-item" href="{{ (\Illuminate\Support\Facades\Route::has('admin.article.index') ? route('admin.article.index') : '#') }}"><i class="fas fa-newspaper me-2"></i>Kelola Artikel</a></li>
                                 @elseif(Auth::user()->isPemerintah())
                                     <li><a class="dropdown-item" href="{{ route('pemerintah.dashboard') }}"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
                                     <li><a class="dropdown-item" href="{{ route('pemerintah.reports') }}"><i class="fas fa-chart-bar me-2"></i>Laporan</a></li>

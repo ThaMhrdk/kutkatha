@@ -11,14 +11,23 @@ use Illuminate\Support\Facades\Auth;
 
 class ConsultationController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $consultations = Consultation::with(['booking.schedule.psikolog.user'])
-            ->whereHas('booking', function($q) {
+        $query = Consultation::with(['booking.schedule.psikolog.user'])
+            ->whereHas('booking', function ($q) {
                 $q->where('user_id', Auth::id());
-            })
-            ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            });
+
+        if ($request->filled('status')) {
+            $status = $request->status === 'in_progress' ? 'ongoing' : $request->status;
+            if (in_array($status, ['ongoing', 'completed'], true)) {
+                $query->where('status', $status);
+            }
+        }
+
+        $consultations = $query->orderBy('created_at', 'desc')
+            ->paginate(10)
+            ->withQueryString();
 
         return view('user.consultation.index', compact('consultations'));
     }
@@ -76,6 +85,11 @@ class ConsultationController extends Controller
     {
         $this->authorize('manage', $consultation);
 
+        if (!$consultation->isCompleted()) {
+            return redirect()->route('user.consultation.show', $consultation)
+                ->with('error', 'Feedback hanya dapat diberikan setelah konsultasi selesai.');
+        }
+
         if ($consultation->feedback) {
             return redirect()->route('user.consultation.show', $consultation)
                 ->with('info', 'Anda sudah memberikan feedback.');
@@ -89,6 +103,11 @@ class ConsultationController extends Controller
     public function storeFeedback(Request $request, Consultation $consultation)
     {
         $this->authorize('manage', $consultation);
+
+        if (!$consultation->isCompleted()) {
+            return redirect()->route('user.consultation.show', $consultation)
+                ->with('error', 'Feedback hanya dapat diberikan setelah konsultasi selesai.');
+        }
 
         if ($consultation->feedback) {
             return back()->with('error', 'Feedback sudah diberikan.');

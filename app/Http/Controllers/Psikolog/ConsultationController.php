@@ -6,24 +6,39 @@ use App\Http\Controllers\Controller;
 use App\Models\Consultation;
 use App\Models\Booking;
 use App\Models\ChatMessage;
+use App\Notifications\ConsultationCompletedNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class ConsultationController extends Controller
 {
     use AuthorizesRequests;
 
-    public function index()
+    public function index(Request $request)
     {
         $psikolog = Auth::user()->psikolog;
 
-        $consultations = Consultation::with(['booking.user', 'booking.schedule'])
-            ->whereHas('booking.schedule', function($q) use ($psikolog) {
+        if (!$psikolog) {
+            return redirect()->route('home')->with('error', 'Profil psikolog tidak ditemukan.');
+        }
+
+        $query = Consultation::with(['booking.user', 'booking.schedule'])
+            ->whereHas('booking.schedule', function ($q) use ($psikolog) {
                 $q->where('psikolog_id', $psikolog->id);
-            })
-            ->orderBy('created_at', 'desc')
-            ->paginate(15);
+            });
+
+        if ($request->filled('status')) {
+            $status = $request->status === 'in_progress' ? 'ongoing' : $request->status;
+            if (in_array($status, ['ongoing', 'completed'], true)) {
+                $query->where('status', $status);
+            }
+        }
+
+        $consultations = $query->orderBy('created_at', 'desc')
+            ->paginate(15)
+            ->withQueryString();
 
         return view('psikolog.consultation.index', compact('consultations'));
     }
@@ -138,6 +153,16 @@ class ConsultationController extends Controller
         ]);
 
         $consultation->booking->update(['status' => 'completed']);
+
+        if ($consultation->booking->user) {
+            try {
+                $consultation->booking->user->notify(
+                    new ConsultationCompletedNotification($consultation->loadMissing('booking.schedule.psikolog.user'))
+                );
+            } catch (\Throwable $e) {
+                Log::warning('Failed to notify user of completed consultation: ' . $e->getMessage());
+            }
+        }
 
         return redirect()->route('psikolog.consultation.index')
             ->with('success', 'Konsultasi selesai. Hasil telah dikirim ke user.');

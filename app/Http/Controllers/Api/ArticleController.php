@@ -35,7 +35,7 @@ class ArticleController extends ApiController
 
         // Sorting
         $sortBy = $request->get('sort_by', 'published_at');
-        $sortOrder = in_array(strtolower((string) $request->get('sort_order', 'desc')), ['asc', 'desc'], true) ? strtolower((string) $request->get('sort_order', 'desc')) : 'desc';
+        $sortOrder = strtolower((string) $request->get('sort_order', 'desc')) === 'asc' ? 'asc' : 'desc';
 
         if ($sortBy === 'views') {
             $query->orderBy('views_count', $sortOrder);
@@ -44,6 +44,9 @@ class ArticleController extends ApiController
         }
 
         $articles = $query->paginate($this->resolvePerPage($request, 10));
+        $articles->getCollection()->each(function (Article $article): void {
+            $article->author?->setVisible(['id', 'name', 'role', 'photo', 'photo_url']);
+        });
 
         return $this->paginated($articles, 'Daftar artikel berhasil diambil.');
     }
@@ -64,6 +67,7 @@ class ArticleController extends ApiController
         $article->incrementViews();
 
         $article->load('author:id,name,role,photo');
+        $article->author?->setVisible(['id', 'name', 'role', 'photo', 'photo_url']);
 
         return $this->success($article, 'Detail artikel berhasil diambil.');
     }
@@ -75,6 +79,11 @@ class ArticleController extends ApiController
     {
         $limit = max(1, min((int) $request->get('limit', 3), 10));
         $recommendation = $sentimentService->recommendArticlesForUser($request->user(), $limit);
+        collect($recommendation['articles'] ?? [])->each(function ($article): void {
+            if ($article instanceof Article) {
+                $article->author?->setVisible(['id', 'name', 'role', 'photo', 'photo_url']);
+            }
+        });
 
         return $this->success([
             'sentiment_label' => $recommendation['sentiment_label'],
@@ -99,6 +108,9 @@ class ArticleController extends ApiController
 
         $articles = $query->orderByDesc('updated_at')
             ->paginate($this->resolvePerPage($request, 15));
+        $articles->getCollection()->each(function (Article $article): void {
+            $article->author?->setVisible(['id', 'name', 'role', 'photo', 'photo_url']);
+        });
 
         return $this->paginated($articles, 'Daftar artikel psikolog berhasil diambil.');
     }

@@ -61,10 +61,10 @@ class ForumController extends Controller
         $totalPosts = ForumPost::count();
         $activeMembers = ForumTopic::distinct('user_id')->count('user_id');
 
-        // Top contributors - get users with most forum posts
+        // Top contributors - get users with most public (non-anonymous) forum posts
         $topContributors = \App\Models\User::select('users.*')
-            ->selectRaw('(SELECT COUNT(*) FROM forum_posts WHERE forum_posts.user_id = users.id) as posts_count')
-            ->whereRaw('(SELECT COUNT(*) FROM forum_posts WHERE forum_posts.user_id = users.id) > 0')
+            ->selectRaw('(SELECT COUNT(*) FROM forum_posts WHERE forum_posts.user_id = users.id AND forum_posts.is_anonymous = 0) as posts_count')
+            ->whereRaw('(SELECT COUNT(*) FROM forum_posts WHERE forum_posts.user_id = users.id AND forum_posts.is_anonymous = 0) > 0')
             ->orderByDesc('posts_count')
             ->limit(5)
             ->get();
@@ -87,13 +87,19 @@ class ForumController extends Controller
         return view('forum.create');
     }
 
-    public function store(Request $request, NaiveBayesSentimentService $sentimentService)
-    {
+    public function store(
+        Request $request,
+        NaiveBayesSentimentService $sentimentService
+    ) {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'category' => 'required|string',
             'description' => 'nullable|string',
         ]);
+
+        if ($validated['category'] === 'auto') {
+            $validated['category'] = 'Lainnya';
+        }
 
         $baseSlug = Str::slug($validated['title']);
         $validated['slug'] = ForumTopic::where('slug', $baseSlug)->exists()
@@ -155,10 +161,12 @@ class ForumController extends Controller
 
         $validated = $request->validate([
             'content' => 'required|string|max:5000',
+            'is_anonymous' => 'nullable|boolean',
         ]);
 
         $validated['topic_id'] = $topic->id;
         $validated['user_id'] = auth()->id();
+        $validated['is_anonymous'] = $request->boolean('is_anonymous');
 
         ForumPost::create($validated);
 
@@ -174,13 +182,15 @@ class ForumController extends Controller
         }
 
         $validated = $request->validate([
-            'content' => 'required|string',
+            'content' => 'required|string|max:2000',
+            'is_anonymous' => 'nullable|boolean',
         ]);
 
+        $isAnonymous = $request->boolean('is_anonymous');
         $validated['post_id'] = $post->id;
         $validated['user_id'] = auth()->id();
-        $validated['is_anonymous'] = $request->boolean('is_anonymous');
-        $validated['is_psikolog_answer'] = auth()->check() && auth()->user()->role === 'psikolog';
+        $validated['is_anonymous'] = $isAnonymous;
+        $validated['is_psikolog_answer'] = (auth()->user()?->role === 'psikolog') && !$isAnonymous;
 
         ForumComment::create($validated);
 

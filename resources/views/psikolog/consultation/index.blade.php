@@ -18,7 +18,6 @@
                 <select name="status" class="form-select">
                     <option value="">Semua Status</option>
                     <option value="ongoing" {{ request('status') == 'ongoing' ? 'selected' : '' }}>Berlangsung</option>
-                    <option value="in_progress" {{ request('status') == 'in_progress' ? 'selected' : '' }}>Berlangsung</option>
                     <option value="completed" {{ request('status') == 'completed' ? 'selected' : '' }}>Selesai</option>
                 </select>
             </div>

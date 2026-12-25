@@ -20,14 +20,37 @@
                 </ol>
             </nav>
 
+            @if(auth()->check() && auth()->user()->isAdmin())
+            <div class="alert alert-info d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                <div>
+                    <i class="fas fa-shield-alt me-2"></i><strong>Moderasi Admin:</strong>
+                    Status artikel saat ini <span class="badge bg-secondary ms-1">{{ ucfirst($article->status) }}</span>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ (\Illuminate\Support\Facades\Route::has('admin.article.index') ? route('admin.article.index') : '#') }}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-list me-1"></i>Kelola Artikel
+                    </a>
+                    <form action="{{ route('admin.article.destroy', $article) }}" method="POST" class="d-inline"
+                          onsubmit="return confirm('Yakin ingin menghapus artikel ini secara permanen?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-sm btn-danger">
+                            <i class="fas fa-trash me-1"></i>Hapus Artikel
+                        </button>
+                    </form>
+                </div>
+            </div>
+            @endif
+
             <article>
                 <header class="mb-4">
                     <span class="badge bg-primary mb-3">{{ $article->category }}</span>
                     <h1 class="mb-3">{{ $article->title }}</h1>
 
                     <div class="d-flex align-items-center mb-4">
-                        <img src="{{ $article->author->photo_url ?? asset('images/default-avatar.svg') }}" alt="" class="rounded-circle me-3"
-                             style="width: 48px; height: 48px; object-fit: cover;">
+                        <img src="{{ $article->author->photo_url ?? asset('images/default-avatar.svg') }}" alt="" class="rounded-circle flex-shrink-0 me-3"
+                             style="width: 48px; height: 48px; object-fit: cover;"
+                             onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.svg') }}';">
                         <div>
                             <p class="mb-0 fw-bold">
                                 {{ $article->author->name ?? 'Unknown Author' }}
@@ -51,7 +74,11 @@
                 </header>
 
                 <div class="article-content">
-                    {!! nl2br(e($article->content)) !!}
+                    {!! \Illuminate\Support\Str::markdown($article->content ?? '', [
+                        'html_input' => 'escape',
+                        'allow_unsafe_links' => false,
+                        'renderer' => ['soft_break' => "<br />\n"],
+                    ]) !!}
                 </div>
 
                 @if($article->tags)
@@ -94,8 +121,9 @@
             <div class="card mt-4">
                 <div class="card-body">
                     <div class="d-flex">
-                        <img src="{{ $article->author->photo_url ?? asset('images/default-avatar.svg') }}" alt="" class="rounded-circle me-3"
-                             style="width: 80px; height: 80px; object-fit: cover;">
+                        <img src="{{ $article->author->photo_url ?? asset('images/default-avatar.svg') }}" alt="" class="rounded-circle flex-shrink-0 me-3"
+                             style="width: 80px; height: 80px; object-fit: cover;"
+                             onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.svg') }}';">
                         <div>
                             <h5 class="mb-1">{{ $article->author->name }}</h5>
                             @if($article->author->psikolog)
@@ -213,7 +241,25 @@
 }
 
 .article-content p {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.article-content ol,
+.article-content ul {
+    margin-bottom: 1.25rem;
+    padding-left: 1.5rem;
+}
+
+.article-content li + li {
+    margin-top: 0.65rem;
+}
+
+.article-content h2,
+.article-content h3,
+.article-content h4 {
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+    font-weight: 700;
 }
 </style>
 @endsection

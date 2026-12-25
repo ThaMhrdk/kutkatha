@@ -1,9 +1,7 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PsikologController;
 use App\Http\Controllers\Api\ScheduleController;
 use App\Http\Controllers\Api\BookingController;
@@ -11,6 +9,7 @@ use App\Http\Controllers\Api\ConsultationController;
 use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\ArticleController;
 use App\Http\Controllers\Api\ForumController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\StatisticsController;
 use App\Http\Controllers\Api\CampaignController;
@@ -32,13 +31,14 @@ Route::middleware('throttle:15,1')->group(function () {
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
 });
 
-    Route::middleware('throttle:120,1')->group(function () {
-// Public articles
+Route::middleware('throttle:120,1')->group(function () {
+    // Public articles
     Route::get('/articles', [ArticleController::class, 'index']);
     Route::get('/articles/{article}', [ArticleController::class, 'show']);
 
     // Public psikolog list (for browsing)
     Route::get('/psikologs', [PsikologController::class, 'index']);
+    Route::get('/psikologs/recommended', [PsikologController::class, 'recommended']);
     Route::get('/psikologs/{psikolog}', [PsikologController::class, 'show']);
     Route::get('/psikologs/{psikolog}/schedules', [ScheduleController::class, 'getByPsikolog']);
 
@@ -47,16 +47,11 @@ Route::middleware('throttle:15,1')->group(function () {
     Route::get('/campaigns/{campaign}', [CampaignController::class, 'show']);
 });
 
-    // Protected API Routes
-    Route::middleware(['auth:sanctum', 'active', 'throttle:120,1'])->group(function () {
+// Protected API Routes
+Route::middleware(['auth:sanctum', 'active', 'throttle:120,1'])->group(function () {
 
         // User Profile
-        Route::get('/user', function (Request $request) {
-            return response()->json([
-                'success' => true,
-                'data' => $request->user()->load('psikolog')
-            ]);
-        });
+        Route::get('/user', [AuthController::class, 'me']);
         Route::put('/user/profile', [AuthController::class, 'updateProfile']);
         Route::post('/user/profile', [AuthController::class, 'updateProfile']);
         Route::put('/user/password', [AuthController::class, 'changePassword']);
@@ -67,7 +62,6 @@ Route::middleware('throttle:15,1')->group(function () {
         Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead']);
         Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
 
-
         /*
         |--------------------------------------------------------------------------
         | User Endpoints
@@ -75,7 +69,7 @@ Route::middleware('throttle:15,1')->group(function () {
         */
         Route::middleware('role:user')->prefix('user')->group(function () {
             // Bookings
-            Route::apiResource('bookings', BookingController::class);
+            Route::apiResource('bookings', BookingController::class)->only(['index', 'store', 'show']);
             Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel']);
             Route::post('/bookings/{booking}/reschedule', [BookingController::class, 'reschedule']);
             Route::post('/bookings/{booking}/payment', [BookingController::class, 'processPayment']);
@@ -143,7 +137,7 @@ Route::middleware('throttle:15,1')->group(function () {
             Route::post('/psikologs/{psikolog}/reject', [PsikologController::class, 'reject']);
 
             // Reports
-            Route::apiResource('reports', ReportController::class);
+            Route::apiResource('reports', ReportController::class)->only(['index', 'store', 'show']);
             Route::post('/reports/{report}/send', [ReportController::class, 'sendToGovernment']);
 
             // Forum Management
@@ -153,6 +147,8 @@ Route::middleware('throttle:15,1')->group(function () {
 
             // Statistics
             Route::get('/statistics', [StatisticsController::class, 'admin']);
+
+            // Moderation Logs & IoT DHT22 Sensor Telemetry
         });
 
         /*
@@ -169,6 +165,8 @@ Route::middleware('throttle:15,1')->group(function () {
             Route::get('/statistics', [StatisticsController::class, 'government']);
             Route::get('/statistics/monthly', [StatisticsController::class, 'monthly']);
             Route::get('/statistics/yearly', [StatisticsController::class, 'yearly']);
+
+            // IoT Sensor Monitoring Summary
 
             // Campaigns (Mengelola Kampanye Edukasi)
             Route::get('/campaigns', [CampaignController::class, 'adminIndex']);

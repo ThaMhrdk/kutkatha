@@ -11,6 +11,11 @@
 <a href="{{ route('pemerintah.campaigns.index') }}" class="nav-link {{ request()->routeIs('pemerintah.campaigns.*') ? 'active' : '' }}">
     <i class="fas fa-bullhorn"></i> Kampanye Edukasi
 </a>
+@if(\Illuminate\Support\Facades\Route::has('pemerintah.monitoring.index'))
+<a href="{{ route('pemerintah.monitoring.index') }}" class="nav-link {{ request()->routeIs('pemerintah.monitoring.*') ? 'active' : '' }}">
+    <i class="fas fa-thermometer-half"></i> Monitoring Lingkungan
+</a>
+@endif
 
 <div class="nav-section mt-3">Komunitas</div>
 <a href="{{ route('forum.index') }}" class="nav-link {{ request()->routeIs('forum.*') ? 'active' : '' }}">

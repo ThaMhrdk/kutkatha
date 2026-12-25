@@ -206,10 +206,10 @@
 new Chart(document.getElementById('consultationChart'), {
     type: 'bar',
     data: {
-        labels: {!! json_encode($chartLabels ?? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']) !!},
+        labels: {!! json_encode($chartLabels) !!},
         datasets: [{
             label: 'Konsultasi',
-            data: {!! json_encode($chartData ?? [12, 19, 15, 25, 22, 30]) !!},
+            data: {!! json_encode($chartData) !!},
             backgroundColor: '#4A90A4'
         }]
     },

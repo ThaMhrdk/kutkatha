@@ -113,7 +113,7 @@
             </div>
         </div>
 
-        <div class="card">
+        <div class="card mb-4">
             <div class="card-header bg-white">
                 <h5 class="mb-0">Quick Links</h5>
             </div>
@@ -121,11 +121,33 @@
                 <a href="{{ route('pemerintah.reports') }}" class="btn btn-outline-primary w-100 mb-2">
                     <i class="fas fa-file-alt me-2"></i>Lihat Laporan Lengkap
                 </a>
-                <a href="{{ route('pemerintah.statistics') }}" class="btn btn-outline-success w-100">
+                <a href="{{ route('pemerintah.statistics') }}" class="btn btn-outline-success w-100 mb-2">
                     <i class="fas fa-chart-pie me-2"></i>Statistik Detail
+                </a>
+                <a href="{{ route('pemerintah.campaigns.index') }}" class="btn btn-outline-warning w-100 mb-2">
+                    <i class="fas fa-bullhorn me-2"></i>Kampanye Edukasi
+                </a>
+                <a href="{{ (\Illuminate\Support\Facades\Route::has('pemerintah.monitoring.index') ? route('pemerintah.monitoring.index') : '#') }}" class="btn btn-outline-info w-100">
+                    <i class="fas fa-thermometer-half me-2"></i>Monitoring Lingkungan DHT22
                 </a>
             </div>
         </div>
+
+        @if(!empty($topicDistribution ?? []))
+        <div class="card">
+            <div class="card-header bg-white">
+                <h6 class="mb-0">Distribusi Kategori Forum Komunitas</h6>
+            </div>
+            <div class="card-body small">
+                @foreach($topicDistribution as $cat => $cnt)
+                <div class="d-flex justify-content-between mb-1">
+                    <span>{{ $cat }}</span>
+                    <span class="badge bg-primary">{{ $cnt }} topik</span>
+                </div>
+                @endforeach
+            </div>
+        </div>
+        @endif
     </div>
 </div>
 

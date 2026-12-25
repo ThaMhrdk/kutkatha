@@ -25,11 +25,20 @@ class ArticleController extends Controller
 
     public function create()
     {
+        $psikolog = Auth::user()->psikolog;
+        if (!$psikolog || !$psikolog->isVerified()) {
+            return back()->with('error', 'Hanya psikolog terverifikasi yang dapat membuat artikel.');
+        }
+
         return view('psikolog.article.create');
     }
 
     public function store(Request $request)
     {
+        $psikolog = Auth::user()->psikolog;
+        if (!$psikolog || !$psikolog->isVerified()) {
+            return back()->with('error', 'Hanya psikolog terverifikasi yang dapat membuat artikel.');
+        }
         $request->validate([
             'title' => 'required|string|max:255',
             'excerpt' => 'nullable|string|max:500',

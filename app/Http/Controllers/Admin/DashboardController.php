@@ -3,11 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
-use App\Models\Psikolog;
+use App\Models\Article;
 use App\Models\Booking;
 use App\Models\Consultation;
-use App\Models\Article;
+use App\Models\ForumTopic;
+use App\Models\Psikolog;
+use App\Models\User;
 
 class DashboardController extends Controller
 {
@@ -40,6 +41,15 @@ class DashboardController extends Controller
             ->map->count()
             ->toArray();
 
+        $topicDistribution = ForumTopic::selectRaw('category, COUNT(*) as count')
+            ->groupBy('category')
+            ->pluck('count', 'category')
+            ->toArray();
+
+        $latestSensorLog = null;
+        $sensorAlertCount = 0;
+        $recentModerationLogs = collect();
+
         return view('admin.dashboard', compact(
             'totalUsers',
             'totalAdmins',
@@ -52,7 +62,11 @@ class DashboardController extends Controller
             'totalArticles',
             'recentBookings',
             'pendingPsikologs',
-            'monthlyConsultations'
+            'monthlyConsultations',
+            'topicDistribution',
+            'latestSensorLog',
+            'sensorAlertCount',
+            'recentModerationLogs'
         ));
     }
 }

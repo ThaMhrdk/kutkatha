@@ -39,7 +39,7 @@ class BookingController extends ApiController
         }
 
         $bookings = $query->orderBy('created_at', 'desc')
-            ->paginate($request->get('per_page', 10));
+            ->paginate($this->resolvePerPage($request, 10));
 
         return $this->paginated($bookings, 'Daftar booking berhasil diambil.');
     }
@@ -56,28 +56,40 @@ class BookingController extends ApiController
                 'notes' => 'nullable|string|max:500',
             ]);
 
-            $schedule = Schedule::findOrFail($request->schedule_id);
-
-            // Check if schedule is available
-            if (!$schedule->is_available) {
-                return $this->error('Jadwal tidak tersedia.', 400);
-            }
-
-            // Check if already booked
-            if ($schedule->isBooked()) {
-                return $this->error('Jadwal sudah di-booking.', 400);
-            }
-
-            // Check if psikolog is verified
-            if (!$schedule->psikolog->isVerified()) {
-                return $this->error('Psikolog belum terverifikasi.', 400);
-            }
-
             $classification = $sentimentService->classifyComplaint($request->complaint);
 
             DB::beginTransaction();
 
             try {
+                $schedule = Schedule::with('psikolog.user')
+                    ->whereKey($request->schedule_id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                // Check if schedule is in the past
+                if ($schedule->date && $schedule->date->lt(now()->startOfDay())) {
+                    DB::rollBack();
+                    return $this->error('Jadwal yang sudah lewat tidak dapat dipilih.', 400);
+                }
+
+                // Check if schedule is available
+                if (!$schedule->is_available) {
+                    DB::rollBack();
+                    return $this->error('Jadwal tidak tersedia.', 400);
+                }
+
+                // Check if already booked
+                if ($schedule->isBooked()) {
+                    DB::rollBack();
+                    return $this->error('Jadwal sudah di-booking.', 400);
+                }
+
+                // Check if psikolog is verified
+                if (!$schedule->psikolog || !$schedule->psikolog->isVerified()) {
+                    DB::rollBack();
+                    return $this->error('Psikolog belum terverifikasi.', 400);
+                }
+
                 // Create booking
                 $booking = Booking::create([
                     'user_id' => Auth::id(),
@@ -210,29 +222,48 @@ class BookingController extends ApiController
                 'complaint' => 'nullable|string|min:10|max:1000',
             ]);
 
-            $newSchedule = Schedule::findOrFail($request->new_schedule_id);
-
-            // Validate new schedule
-            if ((int) $newSchedule->id === (int) $booking->schedule_id || !$newSchedule->is_available || $newSchedule->isBooked()) {
-                return $this->error('Jadwal baru tidak tersedia.', 400);
-            }
-
-            // Must be same psikolog
-            if ((int) $newSchedule->psikolog_id !== (int) $booking->schedule->psikolog_id) {
-                return $this->error('Jadwal baru harus dengan psikolog yang sama.', 400);
-            }
-
             $finalComplaint = $request->filled('complaint') ? trim($request->complaint) : $booking->complaint;
             $classification = $sentimentService->classifyComplaint($finalComplaint);
 
             DB::beginTransaction();
 
             try {
+                $lockedBooking = Booking::with('schedule')
+                    ->whereKey($booking->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if (!in_array($lockedBooking->status, ['pending', 'confirmed', 'rescheduled'])) {
+                    DB::rollBack();
+                    return $this->error('Booking tidak dapat dijadwalkan ulang.', 400);
+                }
+
+                $newSchedule = Schedule::whereKey($request->new_schedule_id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if ($newSchedule->date && $newSchedule->date->lt(now()->startOfDay())) {
+                    DB::rollBack();
+                    return $this->error('Jadwal yang sudah lewat tidak dapat dipilih.', 400);
+                }
+
+                // Validate new schedule
+                if ((int) $newSchedule->id === (int) $lockedBooking->schedule_id || !$newSchedule->is_available || $newSchedule->isBooked()) {
+                    DB::rollBack();
+                    return $this->error('Jadwal baru tidak tersedia.', 400);
+                }
+
+                // Must be same psikolog
+                if ((int) $newSchedule->psikolog_id !== (int) $lockedBooking->schedule->psikolog_id) {
+                    DB::rollBack();
+                    return $this->error('Jadwal baru harus dengan psikolog yang sama.', 400);
+                }
+
                 // Release old schedule
-                $booking->schedule->update(['is_available' => true]);
+                $lockedBooking->schedule->update(['is_available' => true]);
 
                 // Update booking + re-classify sentiment
-                $booking->update([
+                $lockedBooking->update([
                     'schedule_id' => $newSchedule->id,
                     'status' => 'rescheduled',
                     'complaint' => $finalComplaint,
@@ -246,7 +277,7 @@ class BookingController extends ApiController
                 DB::commit();
 
                 return $this->success(
-                    $booking->fresh()->load('schedule.psikolog.user:id,name,role,photo'),
+                    $lockedBooking->fresh()->load('schedule.psikolog.user:id,name,role,photo'),
                     'Jadwal berhasil diubah.'
                 );
 
@@ -270,25 +301,54 @@ class BookingController extends ApiController
                 return $this->error('Unauthorized.', 403);
             }
 
+            if (in_array($booking->status, ['cancelled', 'completed'])) {
+                return $this->error('Booking yang sudah dibatalkan atau selesai tidak dapat dibayar.', 400);
+            }
+
             if (!$booking->payment || $booking->payment->status !== 'pending') {
                 return $this->error('Tidak ada pembayaran yang pending.', 400);
             }
 
             $request->validate([
                 'payment_method' => 'required|in:transfer,ewallet',
-                'proof_of_payment' => 'required|image|mimes:jpg,jpeg,png|max:2048',
+                'proof_of_payment' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
             ]);
 
             $proofPath = $request->file('proof_of_payment')->store('payment-proofs', 'local');
 
-            $booking->payment->update([
-                'payment_method' => $request->payment_method,
-                'proof_of_payment' => $proofPath,
-                'status' => 'paid',
-                'paid_at' => now(),
-            ]);
+            $status = DB::transaction(function () use ($booking, $request, $proofPath): string {
+                $lockedBooking = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
+                if (in_array($lockedBooking->status, ['cancelled', 'completed'])) {
+                    return 'invalid_status';
+                }
 
-            return $this->success($booking->fresh()->load('payment'), 'Pembayaran berhasil diproses.');
+                $payment = Payment::where('booking_id', $lockedBooking->id)->lockForUpdate()->first();
+                if (!$payment || $payment->status !== 'pending') {
+                    return 'no_pending';
+                }
+
+                $payment->update([
+                    'payment_method' => $request->payment_method,
+                    'proof_of_payment' => $proofPath,
+                    'status' => 'paid',
+                    'paid_at' => now(),
+                ]);
+
+                return 'paid';
+            });
+
+            if ($status === 'invalid_status') {
+                return $this->error('Booking yang sudah dibatalkan atau selesai tidak dapat dibayar.', 400);
+            }
+
+            if ($status === 'no_pending') {
+                return $this->error('Tidak ada pembayaran yang pending.', 400);
+            }
+
+            return $this->success(
+                $booking->fresh()->load(['schedule.psikolog.user:id,name,role,photo', 'payment', 'consultation']),
+                'Pembayaran berhasil diproses.'
+            );
 
         } catch (ValidationException $e) {
             return $this->error('Validasi gagal.', 422, $e->errors());
@@ -324,7 +384,7 @@ class BookingController extends ApiController
         $bookings = $query->orderByRaw(NaiveBayesSentimentService::sentimentOrderSql('sentiment_label'))
             ->orderByRaw('COALESCE(priority_score, 0) DESC')
             ->orderBy('created_at', 'desc')
-            ->paginate($request->get('per_page', 10));
+            ->paginate($this->resolvePerPage($request, 10));
 
         return $this->paginated($bookings, 'Daftar booking berhasil diambil.');
     }
@@ -414,9 +474,11 @@ class BookingController extends ApiController
                 // Make schedule available again
                 $booking->schedule->update(['is_available' => true]);
 
-                // Refund if paid
-                if ($booking->payment && $booking->payment->status === 'paid') {
-                    $booking->payment->update(['status' => 'refunded']);
+                // Refund if paid, otherwise mark pending payment as failed
+                if ($booking->payment) {
+                    $booking->payment->update([
+                        'status' => $booking->payment->status === 'paid' ? 'refunded' : 'failed',
+                    ]);
                 }
 
                 DB::commit();

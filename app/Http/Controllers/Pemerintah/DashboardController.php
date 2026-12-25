@@ -60,6 +60,14 @@ class DashboardController extends Controller
             ->pluck('count', 'consultation_type')
             ->toArray();
 
+        $topicDistribution = ForumTopic::selectRaw('category, COUNT(*) as count')
+            ->groupBy('category')
+            ->pluck('count', 'category')
+            ->toArray();
+
+        $latestSensorLog = null;
+        $sensorAlertCount = 0;
+
         return view('pemerintah.dashboard', compact(
             'totalUsers',
             'totalPsikologs',
@@ -71,7 +79,10 @@ class DashboardController extends Controller
             'chatConsultations',
             'latestReports',
             'monthlyConsultations',
-            'consultationsByType'
+            'consultationsByType',
+            'topicDistribution',
+            'latestSensorLog',
+            'sensorAlertCount'
         ));
     }
 

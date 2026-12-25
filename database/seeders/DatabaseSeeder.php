@@ -3,9 +3,14 @@
 namespace Database\Seeders;
 
 use App\Models\Article;
-use App\Models\ForumTopic;
+use App\Models\Booking;
+use App\Models\Consultation;
+use App\Models\Feedback;
+use App\Models\ForumComment;
 use App\Models\ForumPost;
+use App\Models\ForumTopic;
 use App\Models\Psikolog;
+use App\Models\Report;
 use App\Models\Schedule;
 use App\Models\User;
 use App\Services\NaiveBayesSentimentService;
@@ -210,15 +215,79 @@ class DatabaseSeeder extends Seeder
         // 6. Artikel Edukasi Kesehatan Mental Realistis
         $this->createArticles($psikologs);
 
-        // 7. Skenario Booking, Konsultasi, & Feedback Demo ML + Kelas 01
-        $this->call(MlDemoSeeder::class);
+        // 7. Skenario Demo Terintegrasi Tiga Modul (Anantha ML + Hani KNN + Tyas Forum/Admin/IoT)
+        foreach ([MlDemoSeeder::class, KnnPsikologDemoSeeder::class, TyasModulDemoSeeder::class] as $seederClass) {
+            if (class_exists($seederClass)) {
+                $this->call($seederClass);
+            }
+        }
+
+        // 8. Seed komentar forum contoh (termasuk 1 anonim), 1 laporan terkirim, & sinkronisasi rating/ulasan psikolog
+        $samplePost = ForumPost::first();
+        if ($samplePost && ForumComment::count() === 0) {
+            ForumComment::create([
+                'post_id' => $samplePost->id,
+                'user_id' => $patientModels[1]->id,
+                'content' => 'Terima kasih penjelasannya Dok, teknik pernapasannya sangat membantu saat presentasi.',
+                'is_anonymous' => false,
+                'is_psikolog_answer' => false,
+            ]);
+            ForumComment::create([
+                'post_id' => $samplePost->id,
+                'user_id' => $patientModels[2]->id,
+                'content' => 'Saya juga merasakan hal serupa dan merasa lebih tenang setelah membaca diskusi ini.',
+                'is_anonymous' => true,
+                'is_psikolog_answer' => false,
+            ]);
+        }
+
+        $adminUser = User::where('email', 'admin@kutkatha.com')->first();
+        if ($adminUser && Report::count() === 0) {
+            Report::create([
+                'created_by' => $adminUser->id,
+                'title' => 'Laporan Ringkas Layanan Kesehatan Mental Desember 2026',
+                'report_type' => 'monthly',
+                'period_start' => now()->startOfMonth()->toDateString(),
+                'period_end' => now()->toDateString(),
+                'total_consultations' => Consultation::where('status', 'completed')->count(),
+                'total_users' => User::where('role', 'user')->count(),
+                'total_psikologs' => Psikolog::where('verification_status', 'verified')->count(),
+                'statistics' => [
+                    'consultations_by_type' => Booking::join('schedules', 'bookings.schedule_id', '=', 'schedules.id')
+                        ->where('bookings.status', 'completed')
+                        ->selectRaw('schedules.consultation_type, COUNT(*) as count')
+                        ->groupBy('schedules.consultation_type')
+                        ->pluck('count', 'consultation_type')
+                        ->toArray(),
+                    'average_rating' => round(Feedback::avg('rating') ?? 0, 2),
+                ],
+                'summary' => 'Rekap awal integrasi layanan konseling, rekomendasi psikolog, dan komunitas Kutai Kathana.',
+                'status' => 'sent',
+                'sent_at' => now(),
+            ]);
+        }
+
+        Psikolog::all()->each(function (Psikolog $psikolog): void {
+            $ratings = Feedback::join('consultations', 'feedbacks.consultation_id', '=', 'consultations.id')
+                ->join('bookings', 'consultations.booking_id', '=', 'bookings.id')
+                ->join('schedules', 'bookings.schedule_id', '=', 'schedules.id')
+                ->where('schedules.psikolog_id', $psikolog->id)
+                ->pluck('feedbacks.rating');
+
+            if ($ratings->isNotEmpty()) {
+                $psikolog->update([
+                    'total_reviews' => $ratings->count(),
+                    'average_rating' => round((float) $ratings->avg(), 2),
+                ]);
+            }
+        });
 
         $this->command->info('Database Kutai Kathana seeded successfully!');
         $this->command->info('Login credentials (password = "password"):');
-        $this->command->info('  Admin      : admin@kutkatha.com');
-        $this->command->info('  Pemerintah : dinkes@kutkatha.com');
+        $this->command->info('  Admin      : admin@kutkatha.com, admin.tyas@kutkatha.com');
+        $this->command->info('  Pemerintah : dinkes@kutkatha.com, pemerintah@kutkatha.com');
         $this->command->info('  Psikolog   : anantha@kutkatha.com, hani@kutkatha.com, mumpuni@kutkatha.com, siti.rahma@kutkatha.com');
-        $this->command->info('  Masyarakat : dika@kutkatha.com (+ 29 akun masyarakat & mahasiswa Kelas 01 BD4SC-48-01)');
+        $this->command->info('  Masyarakat : dika@kutkatha.com, nadia@kutkatha.com, siti.warga@kutkatha.com (+ mahasiswa Kelas 01)');
     }
 
     private function createSchedules(Psikolog $psikolog): void

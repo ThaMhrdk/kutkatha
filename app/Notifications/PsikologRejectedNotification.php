@@ -3,11 +3,10 @@
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class PsikologRejectedNotification extends Notification implements ShouldQueue
+class PsikologRejectedNotification extends Notification
 {
     use Queueable;
 
@@ -26,7 +25,14 @@ class PsikologRejectedNotification extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
-        return ['mail', 'database'];
+        $channels = ['database'];
+        $mailer = (string) config('mail.default', 'log');
+        $host = (string) config('mail.mailers.smtp.host', '');
+        if ($mailer === 'smtp' && $host !== '' && !in_array($host, ['127.0.0.1', 'localhost', 'mailpit'], true)) {
+            $channels[] = 'mail';
+        }
+
+        return $channels;
     }
 
     /**

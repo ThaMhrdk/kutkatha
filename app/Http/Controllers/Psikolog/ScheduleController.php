@@ -16,6 +16,10 @@ class ScheduleController extends Controller
     {
         $psikolog = Auth::user()->psikolog;
 
+        if (!$psikolog) {
+            return redirect()->route('home')->with('error', 'Profil psikolog tidak ditemukan.');
+        }
+
         $query = Schedule::where('psikolog_id', $psikolog->id)
             ->with('bookings.user');
 
@@ -50,6 +54,14 @@ class ScheduleController extends Controller
         ]);
 
         $psikolog = Auth::user()->psikolog;
+
+        if (!$psikolog) {
+            return redirect()->route('home')->with('error', 'Profil psikolog tidak ditemukan.');
+        }
+
+        if (!$psikolog->isVerified()) {
+            return back()->with('error', 'Akun psikolog Anda belum diverifikasi oleh admin sehingga belum dapat menambahkan jadwal praktik.');
+        }
 
         // Check for strict overlapping schedules (adjacent 09:00-10:00 and 10:00-11:00 are allowed)
         if ($this->hasScheduleOverlap($psikolog->id, $request->date, $request->start_time, $request->end_time)) {

@@ -105,8 +105,9 @@
                         @foreach($topics as $topic)
                         <div class="p-3 border-bottom {{ $topic->is_closed ? 'bg-light' : '' }}">
                             <div class="d-flex">
-                                <img src="{{ $topic->user->photo_url }}" alt="" class="rounded-circle me-3"
-                                     style="width: 48px; height: 48px; object-fit: cover;">
+                                <img src="{{ $topic->is_anonymous ? asset('images/default-avatar.svg') : ($topic->user->photo_url ?? asset('images/default-avatar.svg')) }}" alt="" class="rounded-circle flex-shrink-0 me-3"
+                                     style="width: 48px; height: 48px; object-fit: cover;"
+                                     onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.svg') }}';">
                                 <div class="flex-grow-1">
                                 <div class="d-flex justify-content-between align-items-start gap-2">
                                     <div class="flex-grow-1 min-w-0">
@@ -204,8 +205,9 @@
                 <div class="card-body">
                     @foreach($topContributors as $contributor)
                     <div class="d-flex align-items-center mb-3">
-                        <img src="{{ $contributor->photo_url }}" alt="" class="rounded-circle me-2"
-                             style="width: 32px; height: 32px; object-fit: cover;">
+                        <img src="{{ $contributor->photo_url ?? asset('images/default-avatar.svg') }}" alt="" class="rounded-circle flex-shrink-0 me-2"
+                             style="width: 32px; height: 32px; object-fit: cover;"
+                             onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.svg') }}';">
                         <div>
                             <p class="mb-0 small fw-bold">{{ $contributor->name }}</p>
                             <small class="text-muted">{{ $contributor->posts_count }} posts</small>

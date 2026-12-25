@@ -37,7 +37,7 @@ return [
 
     'ml' => [
         'url' => env('ML_SERVICE_URL', 'http://127.0.0.1:5000'),
-        'enabled' => env('ML_SERVICE_ENABLED', true),
+        'enabled' => env('ML_SERVICE_ENABLED', false),
     ],
 
     'mobile_app' => [

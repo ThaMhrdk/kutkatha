@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Password as PasswordBroker;
 use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
@@ -26,7 +28,7 @@ class AuthController extends Controller
         ]);
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            if (Auth::user()->is_active === false) {
+            if (!Auth::user()->is_active) {
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
@@ -145,11 +147,15 @@ class AuthController extends Controller
     public function sendResetLink(Request $request)
     {
         $request->validate([
-            'email' => 'required|email|exists:users,email',
+            'email' => 'required|email',
         ]);
 
-        // Untuk saat ini, tampilkan pesan sukses
-        // Implementasi email reset password bisa ditambahkan nanti
-        return back()->with('success', 'Link reset password telah dikirim ke email Anda.');
+        try {
+            PasswordBroker::sendResetLink($request->only('email'));
+        } catch (\Throwable $e) {
+            Log::warning('Password reset link dispatch failed: ' . $e->getMessage());
+        }
+
+        return back()->with('success', 'Jika email terdaftar, instruksi reset password telah diproses.');
     }
 }

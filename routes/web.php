@@ -2,10 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\ForumController;
 use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
 use App\Http\Controllers\User\PsikologController as UserPsikologController;
@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\PsikologVerificationController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ForumManagementController;
+use App\Http\Controllers\Pemerintah\CampaignController;
 use App\Http\Controllers\Pemerintah\DashboardController as PemerintahDashboardController;
 
 /*
@@ -89,14 +90,6 @@ Route::middleware(['auth', 'active'])->prefix('private')->name('private.')->grou
 |--------------------------------------------------------------------------
 */
 
-
-// Notifications Routes (All Authenticated Users)
-Route::middleware(['auth', 'active'])->prefix('notifications')->name('notifications.')->group(function () {
-    Route::get('/', [NotificationController::class, 'index'])->name('index');
-    Route::post('/read-all', [NotificationController::class, 'markAllRead'])->name('read-all');
-    Route::post('/{id}/read', [NotificationController::class, 'markAsRead'])->name('read');
-});
-
 Route::middleware(['auth', 'active'])->prefix('settings')->name('settings.')->group(function () {
     Route::get('/', [SettingsController::class, 'index'])->name('index');
     Route::put('/profile', [SettingsController::class, 'updateProfile'])->name('profile');
@@ -105,6 +98,18 @@ Route::middleware(['auth', 'active'])->prefix('settings')->name('settings.')->gr
     Route::put('/password', [SettingsController::class, 'updatePassword'])->name('password');
     Route::put('/preferences', [SettingsController::class, 'updatePreferences'])->name('preferences');
     Route::post('/dark-mode', [SettingsController::class, 'toggleDarkMode'])->name('dark-mode');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Notifications Routes (All Authenticated Users)
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'active'])->prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::post('/read-all', [NotificationController::class, 'markAllRead'])->name('read-all');
+    Route::post('/{id}/read', [NotificationController::class, 'markAsRead'])->name('read');
 });
 
 /*
@@ -135,6 +140,7 @@ Route::middleware(['auth', 'active', 'role:user'])->prefix('user')->name('user.'
 
     // Psikolog browsing
     Route::get('/psikolog', [UserPsikologController::class, 'index'])->name('psikolog.index');
+    Route::get('/psikolog/recommendations', [UserPsikologController::class, 'recommendations'])->name('psikolog.recommendations');
     Route::get('/psikolog/{psikolog}', [UserPsikologController::class, 'show'])->name('psikolog.show');
     Route::get('/psikolog/{psikolog}/schedules', [UserPsikologController::class, 'schedules'])->name('psikolog.schedules');
 
@@ -219,15 +225,25 @@ Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admi
     Route::get('/report/{report}', [ReportController::class, 'show'])->name('report.show');
     Route::post('/report/{report}/send', [ReportController::class, 'send'])->name('report.send');
 
-    // Forum Management
+    // Forum Management & Audit Log
     Route::get('/forum', [ForumManagementController::class, 'index'])->name('forum.index');
     Route::get('/forum/posts', [ForumManagementController::class, 'posts'])->name('forum.posts');
+    Route::post('/forum/topic/{topic}/pin', [ForumManagementController::class, 'togglePin'])->name('forum.toggle-pin');
+    Route::post('/forum/topic/{topic}/close', [ForumManagementController::class, 'toggleClose'])->name('forum.toggle-close');
+    Route::post('/forum/topic/{topic}/toggle-pin', [ForumManagementController::class, 'togglePin']);
+    Route::post('/forum/topic/{topic}/toggle-close', [ForumManagementController::class, 'toggleClose']);
+    Route::post('/forum/topic/{topic}/reclassify', [ForumManagementController::class, 'reclassifyTopic'])->name('forum.reclassify');
     Route::delete('/forum/topic/{topic}', [ForumManagementController::class, 'deleteTopic'])->name('forum.delete-topic');
     Route::delete('/forum/post/{post}', [ForumManagementController::class, 'deletePost'])->name('forum.delete-post');
     Route::delete('/forum/comment/{comment}', [ForumManagementController::class, 'deleteComment'])->name('forum.delete-comment');
     Route::get('/forum/topic/create', [ForumManagementController::class, 'createTopic'])->name('forum.create-topic');
     Route::post('/forum/topic', [ForumManagementController::class, 'storeTopic'])->name('forum.store-topic');
 
+    // Article Moderation
+
+    // User Management
+
+    // IoT Environment Monitoring
 });
 
 /*
@@ -235,8 +251,6 @@ Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admi
 | Pemerintah Routes
 |--------------------------------------------------------------------------
 */
-
-use App\Http\Controllers\Pemerintah\CampaignController;
 
 Route::middleware(['auth', 'active', 'role:pemerintah'])->prefix('pemerintah')->name('pemerintah.')->group(function () {
     Route::get('/dashboard', [PemerintahDashboardController::class, 'index'])->name('dashboard');
@@ -248,5 +262,7 @@ Route::middleware(['auth', 'active', 'role:pemerintah'])->prefix('pemerintah')->
     Route::resource('campaigns', CampaignController::class);
     Route::post('/campaigns/{campaign}/publish', [CampaignController::class, 'publish'])->name('campaigns.publish');
     Route::post('/campaigns/{campaign}/end', [CampaignController::class, 'end'])->name('campaigns.end');
+
+    // Monitoring Lingkungan
 });
 
