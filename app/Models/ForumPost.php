@@ -47,8 +47,8 @@ class ForumPost extends Model
         return $this->is_anonymous ? 'Anonim' : $this->user->name;
     }
 
-    public function incrementViews()
+    public function incrementViews(): void
     {
-        $this->increment('views_count');
+        $this->topic?->increment('views_count');
     }
 }

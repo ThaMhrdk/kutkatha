@@ -234,7 +234,7 @@
     </div>
 </div>
 
-<!-- Reschedule Modal (FR-02 + Re-klasifikasi Naive Bayes) -->
+<!-- Reschedule Modal (FR-02) -->
 <div class="modal fade" id="rescheduleModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">

@@ -74,9 +74,19 @@ class Campaign extends Model
 
     public function getImageUrlAttribute(): string
     {
-        return $this->featured_image
-            ? asset('storage/' . $this->featured_image)
-            : asset('images/default-campaign.jpg');
+        if (empty($this->featured_image)) {
+            return asset('images/default-article.svg');
+        }
+
+        if (str_starts_with($this->featured_image, 'http://') || str_starts_with($this->featured_image, 'https://')) {
+            return $this->featured_image;
+        }
+
+        if (str_starts_with($this->featured_image, 'images/')) {
+            return asset($this->featured_image);
+        }
+
+        return asset('storage/' . ltrim($this->featured_image, '/'));
     }
 
     public function incrementViews(): void

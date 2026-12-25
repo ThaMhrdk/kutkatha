@@ -74,15 +74,15 @@
                     <div>
                         <span class="text-muted me-2">Bagikan:</span>
                         <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->url()) }}"
-                           target="_blank" class="btn btn-sm btn-outline-primary">
+                           target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
                             <i class="fab fa-facebook-f"></i>
                         </a>
                         <a href="https://twitter.com/intent/tweet?url={{ urlencode(request()->url()) }}&text={{ urlencode($article->title) }}"
-                           target="_blank" class="btn btn-sm btn-outline-info">
+                           target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-info">
                             <i class="fab fa-twitter"></i>
                         </a>
                         <a href="https://wa.me/?text={{ urlencode($article->title . ' ' . request()->url()) }}"
-                           target="_blank" class="btn btn-sm btn-outline-success">
+                           target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success">
                             <i class="fab fa-whatsapp"></i>
                         </a>
                     </div>

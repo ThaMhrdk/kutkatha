@@ -84,7 +84,7 @@
                         @foreach($topics as $topic)
                         <tr>
                             <td>
-                                <a href="{{ route('forum.topic', $topic) }}" target="_blank">
+                                <a href="{{ route('forum.topic', $topic) }}" target="_blank" rel="noopener noreferrer">
                                     {{ Str::limit($topic->title, 50) }}
                                 </a>
                             </td>
@@ -101,7 +101,7 @@
                             </td>
                             <td>{{ $topic->created_at->format('d M Y') }}</td>
                             <td>
-                                <a href="{{ route('forum.topic', $topic) }}" class="btn btn-sm btn-outline-primary" target="_blank" title="Lihat">
+                                <a href="{{ route('forum.topic', $topic) }}" class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener noreferrer" title="Lihat">
                                     <i class="fas fa-eye"></i>
                                 </a>
                                 <form action="{{ route('admin.forum.delete-topic', $topic) }}" method="POST" class="d-inline"

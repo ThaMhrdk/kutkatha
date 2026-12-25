@@ -33,7 +33,7 @@
                         @foreach($articles as $article)
                         <tr>
                             <td>
-                                <a href="{{ route('articles.show', $article) }}" target="_blank">
+                                <a href="{{ route('articles.show', $article) }}" target="_blank" rel="noopener noreferrer">
                                     {{ Str::limit($article->title, 50) }}
                                 </a>
                             </td>
