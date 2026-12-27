@@ -39,9 +39,9 @@
                             <td>{{ $booking->schedule->date->format('d M Y') }}</td>
                             <td>{{ $booking->schedule->formatted_time }}</td>
                             <td>
-                                @if($booking->schedule->type == 'online')
+                                @if($booking->schedule->consultation_type == 'online')
                                     <span class="badge bg-primary">Online</span>
-                                @elseif($booking->schedule->type == 'offline')
+                                @elseif($booking->schedule->consultation_type == 'offline')
                                     <span class="badge bg-success">Offline</span>
                                 @else
                                     <span class="badge bg-info">Chat</span>
@@ -60,17 +60,17 @@
                                     <a href="{{ route('user.booking.show', $booking) }}" class="btn btn-sm btn-outline-primary">
                                         <i class="fas fa-eye"></i>
                                     </a>
-                                    @if(!$booking->isPaid() && in_array($booking->status, ['pending', 'confirmed']))
-                                        <a href="{{ route('user.booking.payment', $booking) }}" class="btn btn-sm btn-outline-success">
+                                    @if(!$booking->isPaid() && in_array($booking->status, ['pending', 'confirmed', 'rescheduled']))
+                                        <a href="{{ route('user.booking.payment', $booking) }}" class="btn btn-sm btn-outline-success" title="Bayar">
                                             <i class="fas fa-credit-card"></i>
                                         </a>
                                     @endif
                                     @if($booking->status === 'confirmed' && $booking->isPaid() && $booking->consultation)
-                                        @if($booking->schedule->type == 'chat')
+                                        @if($booking->schedule->consultation_type == 'chat')
                                         <a href="{{ route('user.consultation.chat', $booking->consultation) }}" class="btn btn-sm btn-success" title="Buka Chat">
                                             <i class="fas fa-comments"></i>
                                         </a>
-                                        @elseif($booking->schedule->type == 'online')
+                                        @elseif($booking->schedule->consultation_type == 'online')
                                         <a href="{{ route('user.consultation.chat', $booking->consultation) }}" class="btn btn-sm btn-info" title="Lihat Link Meeting">
                                             <i class="fas fa-video"></i>
                                         </a>

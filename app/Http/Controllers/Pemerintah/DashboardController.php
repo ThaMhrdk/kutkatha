@@ -13,6 +13,7 @@ use App\Models\Feedback;
 use App\Models\Article;
 use App\Models\ForumTopic;
 use App\Models\ForumPost;
+use App\Models\SensorLog;
 
 class DashboardController extends Controller
 {
@@ -46,11 +47,11 @@ class DashboardController extends Controller
             ->get();
 
         // Statistics for charts
-        $monthlyConsultations = Consultation::selectRaw('MONTH(created_at) as month, COUNT(*) as count')
-            ->whereYear('created_at', now()->year)
+        $monthlyConsultations = Consultation::whereYear('created_at', now()->year)
             ->where('status', 'completed')
-            ->groupBy('month')
-            ->pluck('count', 'month')
+            ->get(['created_at'])
+            ->groupBy(fn ($c) => (int) $c->created_at->format('n'))
+            ->map->count()
             ->toArray();
 
         $consultationsByType = Booking::selectRaw('consultation_type, COUNT(*) as count')
@@ -59,6 +60,14 @@ class DashboardController extends Controller
             ->groupBy('consultation_type')
             ->pluck('count', 'consultation_type')
             ->toArray();
+
+        $topicDistribution = ForumTopic::selectRaw('category, COUNT(*) as count')
+            ->groupBy('category')
+            ->pluck('count', 'category')
+            ->toArray();
+
+        $latestSensorLog = SensorLog::orderByDesc('recorded_at')->first();
+        $sensorAlertCount = SensorLog::where('status', 'alert')->count();
 
         return view('pemerintah.dashboard', compact(
             'totalUsers',
@@ -71,7 +80,10 @@ class DashboardController extends Controller
             'chatConsultations',
             'latestReports',
             'monthlyConsultations',
-            'consultationsByType'
+            'consultationsByType',
+            'topicDistribution',
+            'latestSensorLog',
+            'sensorAlertCount'
         ));
     }
 

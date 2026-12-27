@@ -9,8 +9,11 @@ use App\Models\Psikolog;
 use App\Models\Consultation;
 use App\Models\Booking;
 use App\Models\Feedback;
+use App\Notifications\ReportSentNotification;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class ReportController extends Controller
 {
@@ -33,6 +36,34 @@ class ReportController extends Controller
             ->where('updated_at', '>=', now()->subDays(30))
             ->count();
 
+        // Monthly completed consultations chart (last 6 months)
+        $chartLabels = [];
+        $chartData = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $monthDate = now()->subMonths($i);
+            $chartLabels[] = $monthDate->translatedFormat('M Y');
+            $chartData[] = Consultation::where('status', 'completed')
+                ->whereYear('created_at', $monthDate->year)
+                ->whereMonth('created_at', $monthDate->month)
+                ->count();
+        }
+
+        // Top 5 verified psychologists by completed consultations
+        $topPsikologs = Psikolog::with('user')
+            ->where('verification_status', 'verified')
+            ->get()
+            ->map(function (Psikolog $psikolog): Psikolog {
+                $psikolog->consultations_count = Booking::join('schedules', 'bookings.schedule_id', '=', 'schedules.id')
+                    ->where('schedules.psikolog_id', $psikolog->id)
+                    ->where('bookings.status', 'completed')
+                    ->count();
+
+                return $psikolog;
+            })
+            ->sortByDesc('consultations_count')
+            ->take(5)
+            ->values();
+
         return view('admin.report.index', compact(
             'reports',
             'totalConsultations',
@@ -40,7 +71,10 @@ class ReportController extends Controller
             'totalUsers',
             'totalPsikologs',
             'averageRating',
-            'activeUsers'
+            'activeUsers',
+            'chartLabels',
+            'chartData',
+            'topPsikologs'
         ));
     }
 
@@ -55,30 +89,33 @@ class ReportController extends Controller
             'title' => 'required|string|max:255',
             'report_type' => 'required|in:monthly,quarterly,annual',
             'period_start' => 'required|date',
-            'period_end' => 'required|date|after:period_start',
+            'period_end' => 'required|date|after_or_equal:period_start',
             'summary' => 'nullable|string',
         ]);
 
-        $totalConsultations = Consultation::whereBetween('created_at', [$request->period_start, $request->period_end])
+        $startAt = Carbon::parse($request->period_start)->startOfDay();
+        $endAt = Carbon::parse($request->period_end)->endOfDay();
+
+        $totalConsultations = Consultation::whereBetween('created_at', [$startAt, $endAt])
             ->where('status', 'completed')
             ->count();
 
         $totalUsers = User::where('role', 'user')
-            ->whereBetween('created_at', [$request->period_start, $request->period_end])
+            ->whereBetween('created_at', [$startAt, $endAt])
             ->count();
 
-        $totalPsikologs = Psikolog::whereBetween('created_at', [$request->period_start, $request->period_end])
+        $totalPsikologs = Psikolog::whereBetween('created_at', [$startAt, $endAt])
             ->count();
 
         $statistics = [
             'consultations_by_type' => Booking::selectRaw('consultation_type, COUNT(*) as count')
                 ->join('schedules', 'bookings.schedule_id', '=', 'schedules.id')
-                ->whereBetween('bookings.created_at', [$request->period_start, $request->period_end])
+                ->whereBetween('bookings.created_at', [$startAt, $endAt])
                 ->groupBy('consultation_type')
                 ->pluck('count', 'consultation_type')
                 ->toArray(),
             'average_rating' => Consultation::with('feedback')
-                ->whereBetween('consultations.created_at', [$request->period_start, $request->period_end])
+                ->whereBetween('consultations.created_at', [$startAt, $endAt])
                 ->get()
                 ->pluck('feedback.rating')
                 ->filter()
@@ -114,7 +151,14 @@ class ReportController extends Controller
             'sent_at' => now(),
         ]);
 
-        // TODO: Send to pemerintah via email/notification
+        $governmentUsers = User::where('role', 'pemerintah')->get();
+        foreach ($governmentUsers as $user) {
+            try {
+                $user->notify(new ReportSentNotification($report));
+            } catch (\Throwable $e) {
+                Log::warning('Failed to notify pemerintah of sent report: ' . $e->getMessage());
+            }
+        }
 
         return back()->with('success', 'Laporan berhasil dikirim ke Pemerintah.');
     }

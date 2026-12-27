@@ -6,24 +6,39 @@ use App\Http\Controllers\Controller;
 use App\Models\Consultation;
 use App\Models\Booking;
 use App\Models\ChatMessage;
+use App\Notifications\ConsultationCompletedNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class ConsultationController extends Controller
 {
     use AuthorizesRequests;
 
-    public function index()
+    public function index(Request $request)
     {
         $psikolog = Auth::user()->psikolog;
 
-        $consultations = Consultation::with(['booking.user', 'booking.schedule'])
-            ->whereHas('booking.schedule', function($q) use ($psikolog) {
+        if (!$psikolog) {
+            return redirect()->route('home')->with('error', 'Profil psikolog tidak ditemukan.');
+        }
+
+        $query = Consultation::with(['booking.user', 'booking.schedule'])
+            ->whereHas('booking.schedule', function ($q) use ($psikolog) {
                 $q->where('psikolog_id', $psikolog->id);
-            })
-            ->orderBy('created_at', 'desc')
-            ->paginate(15);
+            });
+
+        if ($request->filled('status')) {
+            $status = $request->status === 'in_progress' ? 'ongoing' : $request->status;
+            if (in_array($status, ['ongoing', 'completed'], true)) {
+                $query->where('status', $status);
+            }
+        }
+
+        $consultations = $query->orderBy('created_at', 'desc')
+            ->paginate(15)
+            ->withQueryString();
 
         return view('psikolog.consultation.index', compact('consultations'));
     }
@@ -76,6 +91,10 @@ class ConsultationController extends Controller
     {
         $this->authorize('manage', $consultation);
 
+        if ($consultation->isCompleted()) {
+            return back()->with('error', 'Konsultasi telah selesai dan tidak dapat menerima pesan baru.');
+        }
+
         $request->validate([
             'message' => 'required|string|max:1000',
             'attachment' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
@@ -83,7 +102,7 @@ class ConsultationController extends Controller
 
         $attachmentPath = null;
         if ($request->hasFile('attachment')) {
-            $attachmentPath = $request->file('attachment')->store('chat-attachments', 'public');
+            $attachmentPath = $request->file('attachment')->store('chat-attachments', 'local');
         }
 
         ChatMessage::create([
@@ -100,12 +119,27 @@ class ConsultationController extends Controller
     {
         $this->authorize('manage', $consultation);
 
+        if ($consultation->isCompleted()) {
+            return redirect()->route('psikolog.consultation.show', $consultation)
+                ->with('info', 'Konsultasi ini sudah selesai.');
+        }
+
         $request->validate([
-            'summary' => 'required|string|min:20',
-            'diagnosis' => 'nullable|string',
-            'recommendation' => 'required|string|min:20',
-            'follow_up_notes' => 'nullable|string',
+            'summary' => 'required|string|min:20|max:3000',
+            'diagnosis' => 'nullable|string|max:1000',
+            'recommendation' => 'required|string|min:20|max:3000',
+            'follow_up_notes' => 'nullable|string|max:1000',
             'next_session_date' => 'nullable|date|after:today',
+        ], [
+            'summary.required' => 'Ringkasan konsultasi wajib diisi.',
+            'summary.min' => 'Ringkasan konsultasi minimal 20 karakter.',
+            'summary.max' => 'Ringkasan konsultasi maksimal 3.000 karakter.',
+            'diagnosis.max' => 'Diagnosis maksimal 1.000 karakter.',
+            'recommendation.required' => 'Rekomendasi wajib diisi.',
+            'recommendation.min' => 'Rekomendasi minimal 20 karakter.',
+            'recommendation.max' => 'Rekomendasi maksimal 3.000 karakter.',
+            'follow_up_notes.max' => 'Catatan tindak lanjut maksimal 1.000 karakter.',
+            'next_session_date.after' => 'Tanggal sesi berikutnya harus setelah hari ini.',
         ]);
 
         $consultation->update([
@@ -119,6 +153,16 @@ class ConsultationController extends Controller
         ]);
 
         $consultation->booking->update(['status' => 'completed']);
+
+        if ($consultation->booking->user) {
+            try {
+                $consultation->booking->user->notify(
+                    new ConsultationCompletedNotification($consultation->loadMissing('booking.schedule.psikolog.user'))
+                );
+            } catch (\Throwable $e) {
+                Log::warning('Failed to notify user of completed consultation: ' . $e->getMessage());
+            }
+        }
 
         return redirect()->route('psikolog.consultation.index')
             ->with('success', 'Konsultasi selesai. Hasil telah dikirim ke user.');

@@ -129,7 +129,7 @@
                         <td>
                             @if($report->status == 'sent')
                                 <span class="badge bg-success">Terkirim</span>
-                                <br><small class="text-muted">{{ $report->sent_at->format('d M Y H:i') }}</small>
+                                <br><small class="text-muted">{{ $report->sent_at?->format('d M Y H:i') ?? '-' }}</small>
                             @else
                                 <span class="badge bg-warning">Draft</span>
                             @endif
@@ -206,10 +206,10 @@
 new Chart(document.getElementById('consultationChart'), {
     type: 'bar',
     data: {
-        labels: {!! json_encode($chartLabels ?? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']) !!},
+        labels: {!! json_encode($chartLabels) !!},
         datasets: [{
             label: 'Konsultasi',
-            data: {!! json_encode($chartData ?? [12, 19, 15, 25, 22, 30]) !!},
+            data: {!! json_encode($chartData) !!},
             backgroundColor: '#4A90A4'
         }]
     },

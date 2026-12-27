@@ -55,10 +55,6 @@ class ForumComment extends Model
             return 'Anonim';
         }
 
-        $name = $this->user->name;
-        if ($this->is_psikolog_answer) {
-            $name .= ' (Psikolog)';
-        }
-        return $name;
+        return $this->user?->name ?? 'Pengguna';
     }
 }

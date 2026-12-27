@@ -24,3 +24,4 @@ Thumbs.db
 
 # Build files - JANGAN IGNORE untuk production
 # /public/build
+.env.production

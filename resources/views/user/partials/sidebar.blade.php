@@ -1,7 +1,4 @@
 <div class="nav-section">Menu Utama</div>
-<a href="{{ route('home') }}" class="nav-link">
-    <i class="fas fa-home"></i> Beranda
-</a>
 <a href="{{ route('user.dashboard') }}" class="nav-link {{ request()->routeIs('user.dashboard') ? 'active' : '' }}">
     <i class="fas fa-tachometer-alt"></i> Dashboard
 </a>
@@ -26,4 +23,9 @@
 <div class="nav-section mt-3">Akun</div>
 <a href="{{ route('settings.index') }}" class="nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}">
     <i class="fas fa-cog"></i> Pengaturan
+</a>
+
+<div class="nav-section mt-3">Situs Publik</div>
+<a href="{{ route('home') }}" class="nav-link">
+    <i class="fas fa-globe"></i> Lihat Halaman Publik
 </a>
