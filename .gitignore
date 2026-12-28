@@ -27,7 +27,6 @@ ml/__pycache__/
 *.backup
 *.zip
 *.sql
-!/create_admin.sql
 
 # OS & Editor/IDE
 .DS_Store

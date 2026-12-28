@@ -28,12 +28,14 @@ php artisan serve
 ```
 Menjalankan pengujian otomatis backend: `php artisan test`
 
-## Tautan Demo & Akun Pengujian
+## Tautan Demo, Lampiran, & Akun Pengujian
 - **Demo Produksi:** https://kutkatha.sikc.my.id
 - **Unduh Aplikasi Android:** https://kutkatha.sikc.my.id/download/mobile
 - **Repo Mobile Resmi:** https://github.com/ThaMhrdk/kutkatha_mobile
+- **Mockup Figma (Web & Mobile):** https://www.figma.com/design/0llE3T6NVtBNRMQEPQrwgh
+- **Arsip Diagram Draw.io & BPMN:** https://drive.google.com/drive/folders/1xN-dPWxCW3C8heD90lm2wpqhkf8y1tJW
 - **Akun Seeder Lokal** (kata sandi `password`): `dika@kutkatha.com` (`user`), `anantha@kutkatha.com` (`psikolog`), `admin@kutkatha.com` (`admin`), `dinkes@kutkatha.com` (`pemerintah`).
-- **Keamanan Kredensial:** File `.env`, `.env.production`, dan biner `.apk` tidak di-track oleh Git; gunakan `.env.example` atau `.env.production.example` sebagai templat.
+- **Keamanan Kredensial:** File `.env`, `.env.production`, `*.sql`, `*.zip`, dan biner `.apk` diabaikan oleh `.gitignore`; gunakan `.env.example` sebagai templat dan jalankan `php artisan migrate --seed` untuk inisialisasi akun.
 
 ## Dokumentasi & Alur Kolaborasi
 - **Dokumentasi Proyek:** [User Story](docs/user-story.md) · [Arsitektur & API](docs/architecture.md) · [Pengujian](docs/testing.md) · [Sprint Report](docs/sprint-report.md)

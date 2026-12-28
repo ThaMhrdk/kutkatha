@@ -20,10 +20,10 @@ Menggunakan basis data SQLite `:memory:` (`phpunit.xml`) agar terisolasi dan ama
   - `RBAC`: Pembatasan akses peran (`user` mengakses `/psikolog/booking` ditolak dengan HTTP `403`).
 
 ### B. Pengujian Black Box Antarmuka (Selenium IDE & Mobile Flutter)
-- **Selenium IDE Mozilla Firefox:** Mencakup **22 skenario pengujian Web** pada teknik *Equivalence Partitioning* dan *State Transition* untuk seluruh 11 *Use Case* (`FR-01` s.d. `FR-11`), RBAC, dan integrasi ML menggunakan perintah DOM setter `execute script`.
-- **Pengujian Mobile Flutter:** Menguji alur antarmuka *Light/Dark Mode*, login 2 peran (Masyarakat & Psikolog), sinkronisasi REST API, dan cache SQLite luring.
-- **Metrik:** Perhitungan `Pass Rate = (Jumlah Test Case PASS / Total Test Case) × 100%`, pencatatan *Actual Result*, serta tangkapan layar eksekusi.
+- **Selenium IDE Mozilla Firefox:** Mencakup **22 skenario pengujian Web** (`14 EP, 5 BVA, 7 DT, 5 ST` gabungan bersama mobile) untuk seluruh 11 *Use Case* (`FR-01` s.d. `FR-11`), RBAC, dan integrasi ML menggunakan perintah DOM setter `executeScript`.
+- **Pengujian Mobile Flutter:** Mencakup **9 skenario Mobile** (*Light/Dark Mode*, login 2 peran Masyarakat & Psikolog, antrean prioritas, sesi & hasil konsultasi, rekomendasi artikel, sinkronisasi REST API, dan cache SQLite luring).
+- **Hasil Aktual:** **`31/31` PASS (`100,00%`)**, rata-rata waktu respons Selenium **`1.158,9 ms`** (`<= 3.000 ms`), serta **`33/33` PHPUnit (`296 assertions`)** lulus di branch modul (`CI SIKC2 Kutkatha` hijau pada PHP `8.5`).
 
-### C. Evaluasi Model Klasifikasi & Kebergunaan Sistem (UAT)
-- **Evaluasi Model Naive Bayes (`3.5.3`):** Pengukuran *Confusion Matrix*, *Accuracy*, *Precision*, *Recall*, dan *F1-Score* dari pipa pelatihan nyata `ml/train_naive_bayes.py` pada dataset keluhan berbahasa Indonesia (`ml/dataset_keluhan_kutkatha.csv`).
-- **Evaluasi Pengguna (`3.5.4`):** Menggunakan instrumen **User Acceptance Test (UAT)** 14 butir skala Likert `1–5` dalam 5 aspek mutu (model evaluasi Kawaltani) untuk pengujian silang antar-kelompok (**Kelompok 6 ↔ Kelompok 7**).
+### C. Evaluasi Model Klasifikasi & Kebergunaan Sistem (UAT & SUS)
+- **Evaluasi Model Naive Bayes (`3.5.3`):** Dilatih via `ml/train_naive_bayes.py` pada korpus 480 sampel sintetis (`384` latih, `96` uji terstratifikasi, `4.085` fitur TF-IDF) dengan hasil **Accuracy `92,71%`**, **Macro F1-Score `92,63%`**, **5-Fold Cross-Validation `89,58% ± 2,95%`**, dan **Recall kelas krisis `Depresi/Mendesak` `100,00%` (`24/24`, `FN = 0`)**.
+- **Evaluasi Pengguna (`3.5.4`):** Dilaksanakan lintas kelompok bersama `N = 3` responden Kelompok 7 (`16–17 Desember 2026`) dengan hasil **UAT Modul `208/210` (`99,05%`, Sangat Baik)** dan **System Usability Scale (SUS) rata-rata `95,00` (`Acceptable`, `Grade A`)**.
