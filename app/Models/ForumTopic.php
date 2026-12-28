@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\NaiveBayesSentimentService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -15,6 +16,7 @@ class ForumTopic extends Model
         'slug',
         'category',
         'description',
+        'sentiment_label',
         'is_anonymous',
         'is_pinned',
         'is_closed',
@@ -49,6 +51,11 @@ class ForumTopic extends Model
 
     public function getAuthorNameAttribute()
     {
-        return $this->is_anonymous ? 'Anonim' : $this->user->name;
+        return $this->is_anonymous ? 'Anonim' : ($this->user?->name ?? 'Pengguna');
+    }
+
+    public function getSentimentBadgeAttribute(): string
+    {
+        return NaiveBayesSentimentService::renderBadge($this->sentiment_label);
     }
 }

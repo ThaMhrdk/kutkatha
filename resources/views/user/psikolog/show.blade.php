@@ -61,6 +61,21 @@
             </div>
             <div class="card-body">
                 <p>{{ $psikolog->bio ?? 'Belum ada deskripsi.' }}</p>
+                @if($psikolog->education || $psikolog->certifications)
+                    <hr>
+                    @if($psikolog->education)
+                        <p class="mb-2">
+                            <strong><i class="fas fa-graduation-cap me-2 text-primary"></i>Pendidikan:</strong>
+                            {{ $psikolog->education }}
+                        </p>
+                    @endif
+                    @if($psikolog->certifications)
+                        <p class="mb-0">
+                            <strong><i class="fas fa-certificate me-2 text-success"></i>Sertifikasi:</strong>
+                            {{ $psikolog->certifications }}
+                        </p>
+                    @endif
+                @endif
             </div>
         </div>
 
@@ -97,7 +112,11 @@
                                     </td>
                                     <td>{{ $schedule->location ?? '-' }}</td>
                                     <td>
-                                        @if(!$schedule->isBooked())
+                                        @php
+                                            $isScheduleBooked = $schedule->isBooked()
+                                                || $schedule->bookings->whereIn('status', ['pending', 'confirmed', 'rescheduled'])->isNotEmpty();
+                                        @endphp
+                                        @if(!$isScheduleBooked)
                                             <a href="{{ route('user.booking.create', $schedule) }}" class="btn btn-sm btn-primary">
                                                 <i class="fas fa-calendar-plus me-1"></i>Booking
                                             </a>

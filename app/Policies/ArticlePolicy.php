@@ -48,7 +48,6 @@ class ArticlePolicy
      */
     public function delete(User $user, Article $article): bool
     {
-        // Pastikan perbandingan dengan tipe data yang sama
-        return (int) $user->id === (int) $article->author_id;
+        return $user->isAdmin() || (int) $user->id === (int) $article->author_id;
     }
 }

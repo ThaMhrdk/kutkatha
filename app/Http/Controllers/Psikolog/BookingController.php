@@ -4,14 +4,23 @@ namespace App\Http\Controllers\Psikolog;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Notifications\BookingConfirmedNotification;
+use App\Notifications\BookingRejectedNotification;
+use App\Services\NaiveBayesSentimentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class BookingController extends Controller
 {
     public function index(Request $request)
     {
         $psikolog = Auth::user()->psikolog;
+
+        if (!$psikolog) {
+            return redirect()->route('home')->with('error', 'Profil psikolog tidak ditemukan.');
+        }
 
         $query = Booking::with(['user', 'schedule', 'payment'])
             ->whereHas('schedule', function($q) use ($psikolog) {
@@ -22,14 +31,26 @@ class BookingController extends Controller
             $query->where('status', $request->status);
         }
 
-        $bookings = $query->orderBy('created_at', 'desc')->paginate(15);
+        if ($request->filled('sentiment')) {
+            $query->where('sentiment_label', $request->sentiment);
+        }
 
-        return view('psikolog.booking.index', compact('bookings'));
+        $bookings = $query->orderByRaw(NaiveBayesSentimentService::sentimentOrderSql('sentiment_label'))
+            ->orderByRaw('COALESCE(priority_score, 0) DESC')
+            ->orderBy('created_at', 'desc')
+            ->paginate(15);
+
+        $sentimentClasses = NaiveBayesSentimentService::classes();
+
+        return view('psikolog.booking.index', compact('bookings', 'sentimentClasses'));
     }
 
     public function show(Booking $booking)
     {
         $psikolog = Auth::user()->psikolog;
+        if (!$psikolog) {
+            return redirect()->route('home')->with('error', 'Profil psikolog tidak ditemukan.');
+        }
         // Use == instead of !== for type-safe comparison (int vs string from DB)
         if ((int)$booking->schedule->psikolog_id != (int)$psikolog->id) {
             abort(403, 'Unauthorized');
@@ -43,12 +64,15 @@ class BookingController extends Controller
     public function confirm(Booking $booking)
     {
         $psikolog = Auth::user()->psikolog;
+        if (!$psikolog) {
+            return redirect()->route('home')->with('error', 'Profil psikolog tidak ditemukan.');
+        }
         // Use == instead of !== for type-safe comparison (int vs string from DB)
         if ((int)$booking->schedule->psikolog_id != (int)$psikolog->id) {
             abort(403, 'Unauthorized');
         }
 
-        if ($booking->status !== 'pending') {
+        if (!in_array($booking->status, ['pending', 'rescheduled'])) {
             return back()->with('error', 'Booking tidak dapat dikonfirmasi.');
         }
 
@@ -69,6 +93,14 @@ class BookingController extends Controller
                 'started_at' => now(),
             ]
         );
+
+        if ($booking->user) {
+            try {
+                $booking->user->notify(new BookingConfirmedNotification($booking->loadMissing('schedule.psikolog.user')));
+            } catch (\Throwable $e) {
+                Log::warning('Failed to notify user of confirmed booking: ' . $e->getMessage());
+            }
+        }
 
         // Redirect based on consultation type
         $scheduleType = $booking->schedule->type;
@@ -91,27 +123,50 @@ class BookingController extends Controller
     public function reject(Request $request, Booking $booking)
     {
         $psikolog = Auth::user()->psikolog;
+        if (!$psikolog) {
+            return redirect()->route('home')->with('error', 'Profil psikolog tidak ditemukan.');
+        }
         // Use == instead of !== for type-safe comparison (int vs string from DB)
         if ((int)$booking->schedule->psikolog_id != (int)$psikolog->id) {
             abort(403, 'Unauthorized');
         }
 
-        if ($booking->status !== 'pending') {
+        if (!in_array($booking->status, ['pending', 'rescheduled'])) {
             return back()->with('error', 'Booking tidak dapat ditolak.');
         }
 
         $request->validate([
-            'cancel_reason' => 'required|string|min:10',
+            'cancel_reason' => 'required|string|min:10|max:500',
+        ], [
+            'cancel_reason.required' => 'Alasan penolakan wajib diisi.',
+            'cancel_reason.min' => 'Alasan penolakan minimal 10 karakter.',
+            'cancel_reason.max' => 'Alasan penolakan maksimal 500 karakter.',
         ]);
 
-        $booking->update([
-            'status' => 'cancelled',
-            'cancelled_at' => now(),
-            'cancel_reason' => $request->cancel_reason,
-        ]);
+        DB::transaction(function () use ($booking, $request): void {
+            $booking->update([
+                'status' => 'cancelled',
+                'cancelled_at' => now(),
+                'cancel_reason' => $request->cancel_reason,
+            ]);
 
-        // Make schedule available again
-        $booking->schedule->update(['is_available' => true]);
+            if ($booking->payment) {
+                $booking->payment->update([
+                    'status' => $booking->payment->status === 'paid' ? 'refunded' : 'failed',
+                ]);
+            }
+
+            // Make schedule available again
+            $booking->schedule->update(['is_available' => true]);
+        });
+
+        if ($booking->user) {
+            try {
+                $booking->user->notify(new BookingRejectedNotification($booking, $request->cancel_reason));
+            } catch (\Throwable $e) {
+                Log::warning('Failed to notify user of rejected booking: ' . $e->getMessage());
+            }
+        }
 
         return back()->with('success', 'Booking berhasil ditolak.');
     }

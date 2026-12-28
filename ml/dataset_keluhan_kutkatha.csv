@@ -1,0 +1,481 @@
+id,text,sentiment_label,source
+1,Ingin menanyakan rekomendasi program pelatihan keterampilan komunikasi interpersonal bagi staf layanan publik.,Umum/Stabil,forum_topic
+2,Saya sangat khawatir gagal dalam wawancara kerja minggu depan sampai perut terasa mual seharian.,Kecemasan,forum_topic
+3,Kondisi mental sangat baik dan saya berencana berbagi pengalaman hidup sehat melalui tulisan blog edukatif.,Umum/Stabil,forum_topic
+4,Kondisi depresi kambuh berat hingga saya hanya berbaring di tempat tidur selama tiga hari penuh.,Depresi/Mendesak,forum_topic
+5,Kehabisan napas pendek dan rasa tertindih di dada kerap muncul saat cemas menghadapi kerumunan orang.,Kecemasan,booking_complaint
+6,"Sejak musibah keluarga itu, saya menutup diri total dan sering berpikiran tidak layak hidup.",Depresi/Mendesak,forum_topic
+7,Saya kewalahan menyeimbangkan proyek magang perusahaan dengan mata kuliah wajib semester lima.,Stres Berat,forum_topic
+8,Suasana hati sangat baik belakangan ini dan saya tertarik mendalami teknik regulasi emosi untuk pengembangan diri.,Umum/Stabil,booking_complaint
+9,Kondisi suasana hati stabil; sesi ini ditujukan untuk menyusun rencana keseimbangan kerja dan keluarga.,Umum/Stabil,forum_topic
+10,Kelelahan berkepanjangan ini memicu perasaan mudah tersinggung meski sebenarnya saya ingin tetap tenang.,Stres Berat,booking_complaint
+11,"Setiap kali mendengar dering telepon mendadak, dada langsung berdegup kencang karena takut ada kabar buruk.",Kecemasan,booking_complaint
+12,Saya sulit tidur nyenyak karena terus mengkhawatirkan kondisi kendaraan saat parkir di tempat umum.,Kecemasan,forum_topic
+13,Saya ingin belajar cara menyaring informasi berita secara bijak agar pikiran tetap tenang di era digital.,Umum/Stabil,booking_complaint
+14,Kehilangan kepercayaan diri sepenuhnya membuat saya merasa menjadi orang paling gagal di dunia.,Depresi/Mendesak,booking_complaint
+15,Lembur akhir bulan untuk tutup buku membuat punggung pegal serta emosi menjadi sangat sensitif.,Stres Berat,booking_complaint
+16,Bagaimana cara mengenalkan konsep pengelolaan emosi dasar kepada siswa sekolah dasar lewat permainan edukatif?,Umum/Stabil,booking_complaint
+17,Setiap malam hanya ditemani rasa kosong dan keinginan untuk pergi jauh tanpa kembali.,Depresi/Mendesak,forum_topic
+18,Saya sering berbaring menatap langit-langit kamar sampai pagi dengan perasaan terpuruk total.,Depresi/Mendesak,booking_complaint
+19,Khawatir berlebihan soal kecukupan tabungan masa tua padahal penghasilan saat ini sebenarnya stabil.,Kecemasan,forum_topic
+20,Saya terjebak dalam siklus kerja lembur demi melunasi kebutuhan keluarga hingga lupa merawat diri.,Stres Berat,booking_complaint
+21,Saya kelelahan mengurus bisnis keluarga yang omzetnya menurun drastis akibat kenaikan biaya operasional.,Stres Berat,forum_topic
+22,Saya ingin mempelajari prinsip psikologi positif agar lebih bersyukur dan berdaya dalam keseharian.,Umum/Stabil,booking_complaint
+23,Saya sering berpikir bahwa mengakhiri hidup mungkin bisa menghentikan rasa sakit emosional ini.,Depresi/Mendesak,booking_complaint
+24,"Saya cemas berlebih jika harus menelepon orang yang tidak dikenal, lebih memilih menunggu balasan teks.",Kecemasan,booking_complaint
+25,Tangisan tiba-tiba pecah di tempat kerja dan saya benar-benar tidak sanggup menahan keputusasaan.,Depresi/Mendesak,booking_complaint
+26,Terlalu banyak proyek bersamaan membuat fokus buyar dan emosi gampang terpancing.,Stres Berat,booking_complaint
+27,Saya kesulitan bangkit dari kasur bahkan untuk sekadar mengambil minum di dapur.,Depresi/Mendesak,booking_complaint
+28,Saya terus memantau detak jantung di jam tangan karena takut mengalami gangguan mendadak saat tidur.,Kecemasan,booking_complaint
+29,Serangan panik sempat muncul saat saya terjebak di lift kantor dengan napas terengah dan keringat dingin.,Kecemasan,booking_complaint
+30,Saya benci melihat diri sendiri di cermin dan merasa dunia akan lebih baik tanpa kehadiran saya.,Depresi/Mendesak,booking_complaint
+31,Saya mengalami kelelahan emosional lantaran harus selalu tampak kuat di hadapan bawahan.,Stres Berat,booking_complaint
+32,Beban deadline proyek kantor yang menumpuk selama dua bulan membuat saya mengalami burnout parah.,Stres Berat,booking_complaint
+33,Konflik antardepartemen membuat saya terjebak di tengah dan harus lembur membereskan laporan kedua pihak.,Stres Berat,booking_complaint
+34,Tuntutan menguasai banyak aplikasi baru dalam waktu seminggu membuat kerja terasa jauh lebih berat.,Stres Berat,booking_complaint
+35,Emosi sering tidak terkendali dan gampang membentak anggota keluarga karena terlalu capek bekerja.,Stres Berat,booking_complaint
+36,Saya membutuhkan konsultasi mendesak hari ini karena kondisi mental berada di fase krisis berat.,Depresi/Mendesak,forum_topic
+37,Rasa tidak berdaya semakin mendominasi pikiran setelah gagal dalam seleksi masuk kerja berulang kali.,Depresi/Mendesak,forum_topic
+38,Saya ingin berdiskusi tentang pengelolaan keuangan pribadi sebagai pekerja pemula agar bebas khawatir.,Umum/Stabil,forum_topic
+39,Evaluasi triwulan kondisi psikologis terasa sangat positif dan ingin menetapkan sasaran pertumbuhan baru.,Umum/Stabil,forum_topic
+40,Saya takut tertular penyakit serius sehingga menghindari bersalaman atau menggunakan toilet umum.,Kecemasan,booking_complaint
+41,"Saya kewalahan membagi waktu antara pekerjaan lepas, kuliah, dan mengurus adik di rumah.",Stres Berat,booking_complaint
+42,"Sejak dipromosikan menjadi koordinator lapangan, stres kerja meningkat tajam karena banyak masalah mendadak.",Stres Berat,booking_complaint
+43,Pikiran terus menerus membayangkan ketiadaan diri sebagai satu-satunya cara mencari damai.,Depresi/Mendesak,forum_topic
+44,Berkonsultasi mengenai evaluasi kepuasan hidup dan langkah menjaga kesejahteraan subjektif di usia dewasa awal.,Umum/Stabil,booking_complaint
+45,Menanggung utang usaha orang tua sembari kuliah membuat saya sering pusing memikirkan pemasukan harian.,Stres Berat,forum_topic
+46,Ketegangan saat berbicara di forum kelas membuat wajah memerah dan keringat mengucur deras.,Kecemasan,forum_topic
+47,Apakah tes minat bakat dapat membantu menentukan spesialisasi jurusan kuliah atau pelatihan kerja?,Umum/Stabil,forum_topic
+48,Atasan sering mengubah arahan proyek di menit terakhir menjelang deadline sehingga tim harus lembur ulang.,Stres Berat,forum_topic
+49,Saya ingin merancang rutinitas akhir pekan berkualitas bersama anak-anak tanpa terganggu layar gawai.,Umum/Stabil,booking_complaint
+50,Saya menderita fobia ruang tertutup serta ketakutan berlebih bila harus menjalani pemeriksaan medis.,Kecemasan,booking_complaint
+51,Ingin belajar menerapkan prinsip work-life integration yang selaras dengan nilai hidup pribadi dan keluarga.,Umum/Stabil,forum_topic
+52,Saya sering overthinking hingga pukul tiga pagi memikirkan kemungkinan buruk yang belum tentu terjadi.,Kecemasan,booking_complaint
+53,Saya takut sendirian di kamar karena pikiran gelap untuk bunuh diri suka datang tanpa permisi.,Depresi/Mendesak,booking_complaint
+54,Saya sering sakit kepala tegang pada hari kerja dan baru agak reda saat tidur panjang di akhir pekan.,Stres Berat,forum_topic
+55,Pikiran ingin menghilang selamanya muncul hampir tiap sore saat pulang dari kantor.,Depresi/Mendesak,forum_topic
+56,Setiap malam saya menangis sendirian di kamar sampai subuh karena rasa sedih yang terus menumpuk.,Depresi/Mendesak,forum_topic
+57,Menghadapi audit internal dua kali berturut-turut menguras fokus serta energi saya bulan ini.,Stres Berat,booking_complaint
+58,Tuntutan akademik semester 5 dengan banyak proyek kelompok yang tidak kooperatif sangat melelahkan.,Stres Berat,booking_complaint
+59,Kekhawatiran tidak diterima lingkungan baru membuat saya sulit bersikap alami ketika berkenalan.,Kecemasan,booking_complaint
+60,Ingin berdiskusi mengenai cara sehat menyalurkan energi kompetitif dalam ajang perlombaan karya tulis ilmiah.,Umum/Stabil,booking_complaint
+61,Fobia jarum suntik menimbulkan serangan panik berat sampai hampir pingsan saat program donor darah.,Kecemasan,booking_complaint
+62,Tekanan mental muncul karena harus bernegosiasi dengan atasan yang perfeksionis setiap minggu.,Stres Berat,booking_complaint
+63,Saya merasa menjadi beban bagi orang tua di Tenggarong dan ingin menghilang saja dari lingkungan sekitar.,Depresi/Mendesak,booking_complaint
+64,Tiga hari lembur berturut-turut demi presentasi klien membuat fokus kerja berantakan dan badan pegal.,Stres Berat,booking_complaint
+65,Saya tertarik memahami teori kecerdasan majemuk guna mendukung tumbuh kembang optimal anak usia dini.,Umum/Stabil,booking_complaint
+66,Hati terasa hancur dan saya menyalahkan diri sepenuhnya atas kebangkrutan usaha kecil keluarga.,Depresi/Mendesak,forum_topic
+67,Rasa cemas menjelang pemeriksaan gigi membuat saya dua kali membatalkan janji temu klinik.,Kecemasan,booking_complaint
+68,Kondisi mental sangat kritis karena hampir setiap jam pikiran bunuh diri berkelebat di kepala.,Depresi/Mendesak,booking_complaint
+69,Pekerjaan menumpuk di meja sementara staf lain mengundurkan diri sehingga seluruh beban jatuh ke saya.,Stres Berat,booking_complaint
+70,Rasa gugup dan grogi yang ekstrem selalu membuat suara bergetar ketika menyampaikan pendapat di rapat.,Kecemasan,forum_topic
+71,Tekanan batin di tempat kerja memuncak ketika kontrak karyawan tidak kunjung diperjelas manajemen.,Stres Berat,booking_complaint
+72,Saya sangat lelah secara fisik dan mental setelah mengurus renovasi rumah sambil bekerja penuh waktu.,Stres Berat,booking_complaint
+73,Perut kembung dan asam lambung naik kerap muncul berbarengan dengan episode kecemasan saat pagi hari.,Kecemasan,booking_complaint
+74,Kelelahan akibat kurang jeda antarproyek membuat produktivitas merosot dan rasa kesal terus muncul.,Stres Berat,forum_topic
+75,Tingginya beban administrasi membuat saya kehilangan waktu untuk sekadar makan siang dengan tenang.,Stres Berat,booking_complaint
+76,Perasaan kosong dan hampa di dada membuat saya sulit konsentrasi bahkan untuk mandi atau makan.,Depresi/Mendesak,forum_topic
+77,Harapan masa depan terasa gelap total sejak saya kehilangan pekerjaan dan dijauhi teman dekat.,Depresi/Mendesak,booking_complaint
+78,Tidur malam selalu terputus setiap dua jam karena mimpi buruk dan rasa cemas memikirkan pekerjaan esok.,Kecemasan,booking_complaint
+79,Gelisah tanpa sebab yang jelas membuat saya mondar-mandir di kamar saat malam hari tiba.,Kecemasan,booking_complaint
+80,Tuntutan menjaga angka produksi di atas 100 persen tanpa alat kerja memadai sangat menekan pekerja.,Stres Berat,booking_complaint
+81,Pikiran gelisah memikirkan apakah keputusan pindah jurusan tahun lalu sudah benar atau salah besar.,Kecemasan,forum_topic
+82,Hati terasa hampa setiap selesai berbincang dengan orang lain seolah ada tembok tebal.,Depresi/Mendesak,booking_complaint
+83,Saya menghindari pesta pernikahan maupun acara kumpul keluarga karena tidak tahan ditanya kapan menikah.,Kecemasan,booking_complaint
+84,Harga diri saya hancur berkeping-keping setelah mengalami perundungan bertahun-tahun sejak sekolah.,Depresi/Mendesak,forum_topic
+85,Tangisan yang tidak berhenti selama dua jam membuat mata bengkak dan pikiran semakin buntu.,Depresi/Mendesak,forum_topic
+86,Menjadi sandwich generation yang menanggung biaya dua generasi sekaligus membuat mental sering kewalahan.,Stres Berat,booking_complaint
+87,Bagaimana cara menghentikan suara batin yang terus mengatakan bahwa saya sampah dan harus menyerah?,Depresi/Mendesak,booking_complaint
+88,Ingin berkonsultasi mengenai strategi menjaga kesehatan mental preventif di lingkungan keluarga muda.,Umum/Stabil,forum_topic
+89,Konseling pengembangan diri untuk menjaga keseimbangan antara ambisi prestasi dengan ketenangan pikiran harian.,Umum/Stabil,booking_complaint
+90,Tidak satu pun kegiatan kampus mampu menarik perhatian saya karena batin telanjur padam.,Depresi/Mendesak,booking_complaint
+91,Pekerjaan administrasi yang menumpuk setelah libur panjang membuat pikiran penuh dan mudah tersulut emosi.,Stres Berat,booking_complaint
+92,Ingin meminta saran bacaan pengembangan diri bertema kebiasaan atomik dan pembentukan karakter unggul.,Umum/Stabil,forum_topic
+93,Kecemasan sosial membuat saya memilih bekerja jarak jauh agar tidak sering bertatap muka di ruang rapat.,Kecemasan,booking_complaint
+94,Sesi refleksi positif setelah berhasil menuntaskan target proyek semester ini dengan kolaborasi tim yang baik.,Umum/Stabil,booking_complaint
+95,Ketakutan irasional naik pesawat dan berada di ruang sempit semakin mengganggu aktivitas perjalanan dinas.,Kecemasan,booking_complaint
+96,Saya kewalahan menghadapi tuntutan organisasi kampus yang berbenturan dengan jadwal ujian tengah semester.,Stres Berat,forum_topic
+97,Saya takut mengalami serangan asma di tempat jauh sehingga terlalu cemas berolahraga di luar ruangan.,Kecemasan,booking_complaint
+98,Saya merasa tidak pantas mendapatkan kebahagiaan dan terus menghukum diri secara emosional.,Depresi/Mendesak,booking_complaint
+99,Kepala terasa berat sekali setiap pulang kerja menempuh kemacetan dari Samarinda menuju Tenggarong.,Stres Berat,forum_topic
+100,Kapasitas kerja terasa melampaui batas wajar hingga muncul sakit kepala tegang tiap menjelang sore.,Stres Berat,booking_complaint
+101,Saya sedang menyusun rencana pindah divisi kerja dan ingin berkonsultasi tentang kesiapan mental adaptasi.,Umum/Stabil,booking_complaint
+102,Saya ingin mendapatkan panduan asesmen kekuatan karakter untuk mendukung peran sebagai tenaga pendidik.,Umum/Stabil,booking_complaint
+103,Tidak ada satu pun alasan tersisa yang membuat saya bertahan kalau bukan demi adik kecil di rumah.,Depresi/Mendesak,forum_topic
+104,Menyiapkan acara besar daerah selama dua minggu non-stop menguras fisik dan kesabaran panitia.,Stres Berat,forum_topic
+105,Sudah berbulan-bulan saya memaksakan senyum di kantor padahal batin penuh kehampaan dan luka.,Depresi/Mendesak,booking_complaint
+106,Bagaimana menata ruang belajar dan sudut kerja di rumah agar mendukung konsentrasi penuh dan kenyamanan?,Umum/Stabil,booking_complaint
+107,Sistem kerja WFO mendadak penuh tugas mendesak tanpa kompensasi cuti menyulut burnout karyawan.,Stres Berat,booking_complaint
+108,"Setiap kali mengalami pusing saat berdiri, pikiran panik langsung membayangkan skenario penyakit berat.",Kecemasan,booking_complaint
+109,Burnout berat membuat saya sering menunda-nunda tugas penting meski sadar waktu kian mepet.,Stres Berat,booking_complaint
+110,Batin terasa kosong melompong meski prestasi akademik terlihat baik di mata dosen.,Depresi/Mendesak,booking_complaint
+111,Bagaimana membimbing remaja membangun kepercayaan diri sehat tanpa bergantung pada validasi angka pengikut?,Umum/Stabil,forum_topic
+112,Ingin menanyakan strategi adaptasi positif ketika memasuki lingkungan kerja baru dengan budaya kolaborasi terbuka.,Umum/Stabil,booking_complaint
+113,Ingin mencari tips komunikasi asertif agar hubungan dengan pasangan menuju jenjang pernikahan makin harmonis.,Umum/Stabil,booking_complaint
+114,Kekhawatiran berulang soal hasil laboratorium kesehatan membuat aktivitas bekerja hari ini terganggu.,Kecemasan,booking_complaint
+115,Sesi pemantapan motivasi untuk menyelesaikan kursus sertifikasi keahlian teknologi informasi tahun ini.,Umum/Stabil,forum_topic
+116,Merasa sangat terbebani oleh utang kartu kredit yang bunganya terus bertambah setiap bulan.,Stres Berat,booking_complaint
+117,Keadaan batin sangat kacau dan pikiran mengakhiri hidup hadir setiap kali hujan turun di malam hari.,Depresi/Mendesak,forum_topic
+118,Bagaimana cara menghentikan pikiran berulang dan kekhawatiran berlebihan setiap selesai melakukan tugas?,Kecemasan,forum_topic
+119,Saya terus-menerus khawatir dianggap tidak kompeten oleh atasan baru di unit pelayanan.,Kecemasan,booking_complaint
+120,Saya tidak lagi peduli pada kebersihan diri maupun masa depan karena merasa segalanya sudah terlambat.,Depresi/Mendesak,booking_complaint
+121,Mental saya dalam keadaan segar dan siap menjajaki peluang sukarelawan literasi kesehatan mental remaja.,Umum/Stabil,forum_topic
+122,"Sebelum ujian praktik atau presentasi dosen, tangan gemetar hebat dan isi kepala terasa kosong mendadak.",Kecemasan,forum_topic
+123,Saya ingin berkonsultasi mengenai pengembangan program literasi membaca bagi anak-anak di lingkungan sekitar.,Umum/Stabil,forum_topic
+124,Rasa takut melakukan kesalahan di jalan raya membuat saya berhenti menyetir mobil sejak bulan lalu.,Kecemasan,booking_complaint
+125,Sulit memisahkan jam kerja dan waktu keluarga karena pesan pekerjaan selalu masuk hingga larut malam.,Stres Berat,forum_topic
+126,Saya sering melamun di balkon sambil memikirkan apa rasanya jika semuanya berakhir malam ini.,Depresi/Mendesak,booking_complaint
+127,Saya kewalahan memenuhi ekspektasi tinggi pimpinan yang kerap meminta hasil instan dalam hitungan jam.,Stres Berat,booking_complaint
+128,"Saat menerima pesan singkat bertuliskan bisa bicara sebentar dari atasan, tangan saya langsung gemetar.",Kecemasan,booking_complaint
+129,"Keadaan emosi baik sekali, hanya ingin berdiskusi tentang penyusunan roadmap pencapaian kompetensi tahun depan.",Umum/Stabil,booking_complaint
+130,Saya tidak menemukan arti hidup dan merasa asing bahkan di rumah sendiri di Tenggarong.,Depresi/Mendesak,booking_complaint
+131,Terlalu sering menahan amarah di tempat kerja menimbulkan ketegangan fisik serta kelelahan kronis.,Stres Berat,booking_complaint
+132,Saya cemas tidak bisa beradaptasi dengan teman-teman baru saat mulai pindah kerja ke kota lain.,Kecemasan,booking_complaint
+133,Kecemasan menghadapi perubahan mendadak dalam jadwal harian membuat saya cepat kehilangan fokus.,Kecemasan,booking_complaint
+134,Saya terlalu cemas mengambil keputusan besar sehingga menunda-nunda pemilihan topik tugas akhir.,Kecemasan,forum_topic
+135,Saya gelisah menunggu hasil pengumuman seleksi selama sebulan penuh sampai tidak berselera beraktivitas.,Kecemasan,forum_topic
+136,Ingin berbagi pencapaian menjaga pola tidur tujuh jam per hari selama dua bulan tanpa hambatan berarti.,Umum/Stabil,booking_complaint
+137,Semuanya terasa hambar dan tidak bermakna lagi bagi saya sejak pertengahan tahun ini.,Depresi/Mendesak,booking_complaint
+138,Bagaimana cara menjaga kehangatan persahabatan jangka panjang meski masing-masing sibuk bekerja di kota berbeda?,Umum/Stabil,booking_complaint
+139,Dosen pembimbing meminta revisi total dalam dua hari sementara tiga mata kuliah lain juga mengadakan ujian.,Stres Berat,booking_complaint
+140,Hubungan dengan teman-teman komunitas berjalan harmonis dan saya ingin meningkatkan kontribusi sosial.,Umum/Stabil,forum_topic
+141,Mengelola tiga proyek bersamaan tanpa asisten membuat kualitas kerja menurun dan mental kelelahan.,Stres Berat,booking_complaint
+142,Kondisi emosional terjaga baik dan saya ingin berdiskusi mengenai penyiapan portofolio karya desain grafis.,Umum/Stabil,booking_complaint
+143,Saya sering kehabisan kata dan keringat dingin bila diminta memperkenalkan diri di forum resmi.,Kecemasan,booking_complaint
+144,Kehilangan gairah hidup membuat nilai kuliah merosot dan saya mengabaikan panggilan sahabat.,Depresi/Mendesak,booking_complaint
+145,Beban menjaga performa kerja di perusahaan rintisan dengan target cepat membuat pikiran selalu tegang.,Stres Berat,booking_complaint
+146,Bagaimana menyeimbangkan hobi fotografi alam dengan tugas rutin pekerjaan kantor di akhir pekan?,Umum/Stabil,booking_complaint
+147,Saya merasa kehabisan stamina mental setelah memikul tanggung jawab ketua panitia selama empat bulan.,Stres Berat,forum_topic
+148,Saya sering overthinking apakah teman-teman membicarakan keburukan saya saat saya tidak hadir.,Kecemasan,booking_complaint
+149,Saya berencana melanjutkan program magang di ibu kota provinsi dan ingin membahas kesiapan penyesuaian budaya.,Umum/Stabil,booking_complaint
+150,Kondisi suasana hati saya terjun bebas ke titik terendah sejak mengalami kehilangan anggota keluarga.,Depresi/Mendesak,forum_topic
+151,Konflik berkepanjangan dengan rekan satu divisi menciptakan suasana kantor yang sangat melelahkan batin.,Stres Berat,booking_complaint
+152,Kelelahan mental karena terus menjadi tempat curhat dan penanggung jawab masalah seluruh anggota keluarga besar.,Stres Berat,forum_topic
+153,Setiap malam pikiran penuh kekhawatiran acak yang membuat waktu tidur bergeser ke pukul empat pagi.,Kecemasan,forum_topic
+154,Saya cemas meninggalkan anak di sekolah hari pertama hingga terus mengintip dari balik pagar.,Kecemasan,booking_complaint
+155,Kekhawatiran berlebih menyebabkan saya mengecek kunci pintu dan kompor sampai lima kali sebelum tidur.,Kecemasan,forum_topic
+156,Bagaimana menumbuhkan kemandirian belajar pada mahasiswa baru yang baru pertama kali tinggal di asrama?,Umum/Stabil,booking_complaint
+157,Target harian gudang terlalu tinggi sehingga seluruh pekerja merasa tertekan dan kelelahan fisik.,Stres Berat,forum_topic
+158,Kesalahan teknis tim malam selalu dibebankan pada shift pagi sehingga suasana kerja sangat menegangkan.,Stres Berat,booking_complaint
+159,Beban menjaga anak balita seorang diri saat pasangan bertugas di luar pulau sangat menguras energi.,Stres Berat,booking_complaint
+160,Rasa takut berbicara di depan kamera membuat saya berkali-kali gagal merekam video tugas kuliah.,Kecemasan,booking_complaint
+161,Setiap pulang malam rasanya hanya ingin tidur karena tenaga terkuras habis oleh beban kerja lapangan.,Stres Berat,booking_complaint
+162,Pekerjaan di sektor logistik menuntut ketelitian tinggi di bawah tekanan jam kirim yang sangat sempit.,Stres Berat,forum_topic
+163,Bagaimana mengatasi kebiasaan menunda pekerjaan ringan melalui teknik pemecahan tugas harian yang terukur?,Umum/Stabil,forum_topic
+164,Selama dua bulan terakhir saya tidak bersemangat beraktivitas dan selalu menyalahkan diri sendiri.,Depresi/Mendesak,forum_topic
+165,Tidak ada teman bicara di Loa Janan dan kesedihan mendalam ini membuat saya terus terpuruk.,Depresi/Mendesak,booking_complaint
+166,"Setiap bangun pagi dada langsung sesak bukan karena cemas, tetapi karena putus asa harus menjalani hari.",Depresi/Mendesak,booking_complaint
+167,Kelelahan mental karena menangani kasus pelik klien berturut-turut tanpa supervisi rekan sejawat.,Stres Berat,forum_topic
+168,"Setiap malam rasanya hampa sekali, seperti jiwa sudah lepas dari raga selama berminggu-minggu.",Depresi/Mendesak,booking_complaint
+169,Saya mengalami fatigue berat usai menempuh perjalanan dinas panjang dan langsung masuk shift pagi.,Stres Berat,forum_topic
+170,Bagaimana teknik membangun batasan sehat dengan teman akrab agar saling menghargai privasi masing-masing?,Umum/Stabil,booking_complaint
+171,Saya merasa lelah berperan sebagai penengah pertengkaran orang tua sekaligus memikirkan ujian akhir.,Stres Berat,booking_complaint
+172,Saya tertarik mempelajari teknik manajemen waktu Pomodoro untuk meningkatkan efektivitas belajar mandiri.,Umum/Stabil,forum_topic
+173,Keadaan emosi terkendali dengan baik dan saya hanya membutuhkan perspektif objektif soal rencana kerja.,Umum/Stabil,booking_complaint
+174,Saya sering meragukan alasan saya hidup di dunia ketika semua usaha selalu berakhir kegagalan.,Depresi/Mendesak,booking_complaint
+175,Mood sangat rendah dari pagi sampai malam disertai rasa malu serta keputusasaan yang pekat.,Depresi/Mendesak,booking_complaint
+176,Ketakutan akan penolakan membuat saya ragu mengirimkan lamaran magang ke perusahaan impian.,Kecemasan,booking_complaint
+177,Batin terasa remuk saat menyadari tidak ada kemajuan berarti meski sudah mencoba tegar.,Depresi/Mendesak,booking_complaint
+178,Rasa tertekan makin parah saat komputer proyek rusak sehari sebelum pengumpulan berkas.,Stres Berat,booking_complaint
+179,Pekerjaan lapangan di tengah cuaca ekstrem sambil mengejar laporan harian sangat meletihkan raga.,Stres Berat,booking_complaint
+180,Ingin belajar metode refleksi diri mingguan untuk memantau keseimbangan aktivitas fisik dan pikiran.,Umum/Stabil,booking_complaint
+181,Rasa cemas membuat saya ragu keluar rumah sendirian ke minimarket pada jam sibuk sore hari.,Kecemasan,booking_complaint
+182,"Bagaimana cara mendampingi orang tua memasuki masa pensiun agar tetap aktif, bahagia, dan produktif?",Umum/Stabil,booking_complaint
+183,Jantung saya sering berdebar kencang disertai tangan berkeringat dingin saat harus berbicara di depan umum.,Kecemasan,booking_complaint
+184,Ketegangan akibat renovasi gedung kantor yang bising menyulitkan fokus dan memicu emosi meledak.,Stres Berat,forum_topic
+185,Pikiran terus berputar pada penyesalan mendalam hingga muncul keinginan melompat dari jembatan.,Depresi/Mendesak,booking_complaint
+186,Saya takut ditinggal sendirian di rumah pada malam hari karena muncul bayangan menakutkan di pikiran.,Kecemasan,booking_complaint
+187,Bagaimana cara efektif berdiskusi secara terbuka dengan keluarga mengenai pembagian tugas rumah?,Umum/Stabil,booking_complaint
+188,Khawatir berlebihan terhadap keamanan transaksi digital meski sudah mengecek ulang nomor tujuan berkali-kali.,Kecemasan,booking_complaint
+189,Saya mengalami kejenuhan studi berat karena kuliah terus berlanjut tanpa libur semester yang cukup.,Stres Berat,booking_complaint
+190,Konseling rutin bulan ini bertujuan mengevaluasi progres pencapaian target pribadi yang sudah disusun bulan lalu.,Umum/Stabil,booking_complaint
+191,Saya ingin berdiskusi mengenai penulisan esai refleksi diri sebagai syarat seleksi pertukaran pemuda daerah.,Umum/Stabil,booking_complaint
+192,Saya merasa kehabisan bensin secara mental menghadapi rutinitas kerja 12 jam sehari di proyek konstruksi.,Stres Berat,forum_topic
+193,Ingin mencari saran mengenai metode pencatatan target mingguan yang ringkas dan mudah dipantau kemajuannya.,Umum/Stabil,booking_complaint
+194,Keterpurukan yang mendalam membuat saya merasa tidak lagi menjadi manusia seutuhnya.,Depresi/Mendesak,forum_topic
+195,Saya pernah mencoba menyakiti diri kemarin malam dan kini membutuhkan pertolongan psikolog segera.,Depresi/Mendesak,booking_complaint
+196,"Kondisi emosional saya cukup stabil, hanya ingin berkonsultasi guna memetakan potensi minat dan bakat kerja.",Umum/Stabil,forum_topic
+197,Pekerjaan menumpuk terbengkalai semua akibat depresi yang menguras sisa tenaga jiwa saya.,Depresi/Mendesak,booking_complaint
+198,Rasa panik mendadak datang di keramaian pasar Tenggarong sampai napas terasa sesak dan kepala pusing.,Kecemasan,forum_topic
+199,Saya sering khawatir tidak mampu menjawab pertanyaan penguji saat sidang proposal bulan depan.,Kecemasan,booking_complaint
+200,Pikiran saya selalu membayangkan skenario terburuk ketika pasangan terlambat membalas pesan selama sejam.,Kecemasan,booking_complaint
+201,Rasa cemas tinggi sering timbul menjelang pergantian tahun dan perubahan lingkungan kerja baru.,Kecemasan,forum_topic
+202,Saya ingin mempelajari tips menyusun agenda liburan singkat keluarga agar semua anggota merasa segar kembali.,Umum/Stabil,forum_topic
+203,"Bagaimana cara menyusun jadwal harian yang seimbang antara waktu belajar kuliah, organisasi, dan istirahat?",Umum/Stabil,booking_complaint
+204,Saya kewalahan menyusun bahan ajar sekaligus mengikuti pelatihan sertifikasi nasional bulan ini.,Stres Berat,booking_complaint
+205,Konsultasi pengembangan diri untuk memperluas jejaring profesional dengan cara yang tulus dan menyenangkan.,Umum/Stabil,booking_complaint
+206,Saya berencana membangun komunitas baca di Tenggarong Seberang dan ingin berdiskusi tentang penggerakan warga.,Umum/Stabil,booking_complaint
+207,Kebutuhan darurat saya saat ini adalah pendampingan klinis karena dorongan menyakiti diri semakin kuat.,Depresi/Mendesak,booking_complaint
+208,Kecemasan terhadap kegagalan membuat saya kesulitan memulai menulis proposal skripsi meski bahannya lengkap.,Kecemasan,forum_topic
+209,Kondisi makin gawat karena semalam saya hampir bertindak nekat mengakhiri hidup di kamar mandi.,Depresi/Mendesak,forum_topic
+210,Beban pekerjaan rumah tangga yang menumpuk saat asisten pulang kampung membuat saya sangat tertekan.,Stres Berat,booking_complaint
+211,Kehilangan semangat total sejak dipecat mendadak dan tidak sanggup menatap keluarga di rumah.,Depresi/Mendesak,booking_complaint
+212,Saya merasa was-was tinggi setiap melihat kerumunan massa karena takut terjadi keributan.,Kecemasan,booking_complaint
+213,Keluarga di Samboja tidak tahu bahwa belakangan ini saya terus terpikir untuk bunuh diri.,Depresi/Mendesak,booking_complaint
+214,Kecemasan menjelang persalinan anak pertama membuat saya gelisah sepanjang malam dan sulit makan.,Kecemasan,forum_topic
+215,Lingkungan kerja penuh persaingan tidak sehat membuat saya harus ekstra waspada sepanjang hari hingga capek.,Stres Berat,forum_topic
+216,Bagaimana menerapkan komunikasi penuh welas asih kepada anggota keluarga lintas generasi di rumah?,Umum/Stabil,forum_topic
+217,Bagaimana membiasakan pola makan teratur dan hidrasi cukup untuk mendukung energi positif sepanjang hari?,Umum/Stabil,forum_topic
+218,Ingin berkonsultasi cara mendampingi adik remaja memilih jurusan sekolah menengah kejuruan sesuai minatnya.,Umum/Stabil,booking_complaint
+219,Ingin mencari wawasan psikologi mengenai cara menumbuhkan kebiasaan disiplin positif pada siswa sekolah.,Umum/Stabil,booking_complaint
+220,Mengapa rasanya sesakit ini hanya untuk bernapas dan menjalani satu hari lagi tanpa harapan?,Depresi/Mendesak,booking_complaint
+221,Saya terlalu khawatir mengecewakan ekspektasi dosen sehingga memeriksa format laporan hingga larut malam.,Kecemasan,booking_complaint
+222,Hidup terasa seperti rutinitas tanpa jiwa dan saya ingin menyerah saja dari tanggung jawab ini.,Depresi/Mendesak,booking_complaint
+223,Sesi ini ditujukan untuk konsultasi perencanaan masa depan pendidikan tinggi dan pemetaan opsi beasiswa.,Umum/Stabil,booking_complaint
+224,Persiapan akreditasi program studi menyita seluruh waktu tidur dan akhir pekan selama satu bulan.,Stres Berat,booking_complaint
+225,Bagaimana membantu anak menumbuhkan rasa empati serta kepedulian sosial terhadap teman sebayanya?,Umum/Stabil,forum_topic
+226,Gelisah yang datang setiap malam membuat saya bergantung pada suara hujan buatan agar bisa terlelap.,Kecemasan,booking_complaint
+227,"Saat malam tiba, tangis sesenggukan datang disertai dorongan kuat menyakiti diri sendiri.",Depresi/Mendesak,booking_complaint
+228,Saya merasakan duka yang dalam dan berkepanjangan hingga berbulan-bulan sulit tersenyum.,Depresi/Mendesak,forum_topic
+229,Kurangnya pembagian tugas yang adil di kelompok kerja mengakibatkan beban saya berlipat ganda.,Stres Berat,forum_topic
+230,Bagaimana mengidentifikasi nilai inti pribadi agar pilihan karier selaras dengan kepuasan batin?,Umum/Stabil,booking_complaint
+231,Tingginya intensitas pekerjaan darurat di rumah sakit membuat tenaga kesehatan seperti saya rentan burnout.,Stres Berat,forum_topic
+232,Saya merasa sudah di batas akhir ketahanan diri dan hampir menyerah menghadapi kehidupan.,Depresi/Mendesak,forum_topic
+233,Lembur setiap hari sampai tengah malam di lokasi tambang Muara Badak membuat fisik dan mental kelelahan.,Stres Berat,booking_complaint
+234,"Sebagai ibu bekerja sekaligus mahasiswa pascasarjana, saya kewalahan menjaga kewarasan menghadapi jadwal.",Stres Berat,booking_complaint
+235,Rutinitas padat tanpa waktu istirahat yang layak menguras kesabaran saya di lingkungan kerja.,Stres Berat,forum_topic
+236,Jam kerja bergilir malam hari merusak ritme fisik dan membuat stres kerja makin sulit ditangani.,Stres Berat,booking_complaint
+237,Kondisi sulit tidur disertai pikiran gelisah makin menjadi setelah minum kopi atau begadang belajar.,Kecemasan,booking_complaint
+238,Berkonsultasi untuk persiapan mental sebelum memulai tugas pengabdian masyarakat di kecamatan pedalaman.,Umum/Stabil,forum_topic
+239,Sesi ini untuk evaluasi rutin perkembangan kebiasaan tidur teratur yang telah membaik selama sebulan terakhir.,Umum/Stabil,booking_complaint
+240,Ketakutan menghadapi gelap malam memaksa saya menyalakan semua lampu kamar namun tetap sulit lelap.,Kecemasan,booking_complaint
+241,Saya merasa sangat tertekan mengurus orang tua sakit sembari tetap bekerja penuh waktu dari pagi ke sore.,Stres Berat,booking_complaint
+242,Banyaknya rapat evaluasi yang tidak kunjung menghasilkan keputusan justru menambah beban pekerjaan teknis.,Stres Berat,booking_complaint
+243,Saya ingin berkonsultasi cara menenangkan sistem saraf saat gejala panik dan berdebar kambuh mendadak.,Kecemasan,booking_complaint
+244,Perasaan tidak berguna terus menggerogoti mental saya setiap kali melihat teman sebaya berhasil.,Depresi/Mendesak,booking_complaint
+245,Sudah tiga pekan saya tidak mendapat libur akhir pekan karena harus mengejar audit tahunan perusahaan.,Stres Berat,forum_topic
+246,Pagi hari bukan lagi awal yang baik melainkan siksaan karena harus berpura-pura baik-baik saja.,Depresi/Mendesak,booking_complaint
+247,"Setiap akan menjalani ujian lisan, perut langsung mulas dan suara terasa tercekat oleh rasa panik.",Kecemasan,forum_topic
+248,Ketegangan fisik di bahu dan leher hampir tidak pernah hilang akibat stres berkepanjangan di kantor.,Stres Berat,booking_complaint
+249,Tidak ada lagi kebahagiaan yang bisa saya rasakan meskipun sudah mencoba berkumpul dengan keluarga.,Depresi/Mendesak,forum_topic
+250,Setiap mendekati malam Minggu saya malah gelisah memikirkan hari Senin yang akan segera datang.,Kecemasan,booking_complaint
+251,Rasa bersalah yang berlebihan atas kesalahan masa lalu menghantui saya sampai ingin menyerah.,Depresi/Mendesak,forum_topic
+252,Saya selalu takut tidak sempurna sehingga pekerjaan yang seharusnya selesai sejam menjadi lima jam.,Kecemasan,forum_topic
+253,Sesi konsultasi pengembangan potensi untuk memantapkan langkah menjadi pembicara publik di tingkat kabupaten.,Umum/Stabil,forum_topic
+254,Saya sedang mencari cara menjaga semangat belajar bahasa asing secara konsisten setiap malam setengah jam.,Umum/Stabil,booking_complaint
+255,Saya ingin mendalami cara menjaga konsistensi kebiasaan positif berolahraga tiga kali sepekan.,Umum/Stabil,booking_complaint
+256,Berkonsultasi untuk persiapan mental menjadi mentor bagi mahasiswa baru pada kegiatan pengenalan kampus.,Umum/Stabil,forum_topic
+257,Konsultasi reguler untuk merayakan pencapaian kecil bulanan serta merancang target positif bulan selanjutnya.,Umum/Stabil,booking_complaint
+258,Ingin berdiskusi tentang penguatan ketangguhan mental atau resiliensi untuk menghadapi dinamika dunia profesional.,Umum/Stabil,forum_topic
+259,Bagaimana pendekatan pengasuhan positif bagi anak usia enam tahun yang mulai memasuki sekolah dasar?,Umum/Stabil,forum_topic
+260,Hampir setiap hari saya mengurung diri di kos dan merasa tidak berguna bagi siapa pun.,Depresi/Mendesak,booking_complaint
+261,Gangguan pencernaan dan pegal punggung terus muncul tiap kali tumpukan dokumen kerja belum terselesaikan.,Stres Berat,forum_topic
+262,Saya takut sekali terjadi gempa atau kebakaran saat berada di gedung perkantoran bertingkat tinggi.,Kecemasan,forum_topic
+263,Keinginan untuk lenyap diam-diam muncul lagi ketika tekanan batin datang bertubi-tubi malam tadi.,Depresi/Mendesak,booking_complaint
+264,Rasa takut menjadi pusat perhatian orang banyak membuat saya lebih suka berdiri di sudut ruangan.,Kecemasan,forum_topic
+265,Apakah kondisi mati rasa yang disertai keinginan menyakiti diri masih bisa disembuhkan dengan terapi?,Depresi/Mendesak,booking_complaint
+266,Mengatasi gangguan mesin produksi di bawah kejaran target harian benar-benar menguras saraf.,Stres Berat,booking_complaint
+267,"Gejala panik meliputi pusing melayang, kesemutan di jari, dan ketakutan mendadak akan pingsan di tempat umum.",Kecemasan,booking_complaint
+268,Tuntutan laporan pertanggungjawaban keuangan dalam tempo tiga hari membuat semua anggota divisi tertekan.,Stres Berat,forum_topic
+269,Khawatir tidak bisa menguasai bahasa Inggris dengan fasih menghambat keberanian saya mendaftar beasiswa.,Kecemasan,forum_topic
+270,Saya kesulitan membedakan antara intuisi kewaspadaan dan kecemasan berlebih yang tidak berdasar.,Kecemasan,booking_complaint
+271,Rasa tegang di pundak dan rahang mengatup keras kerap muncul ketika memikirkan tenggat laporan keuangan.,Stres Berat,booking_complaint
+272,Belakangan ini muncul dorongan membenturkan kepala ketika amarah dan sedih bercampur.,Depresi/Mendesak,booking_complaint
+273,Overthinking malam hari mengenai masalah kecil membuat jam tidur berkurang dari tujuh menjadi tiga jam.,Kecemasan,forum_topic
+274,Saya cemas tidak bisa membahagiakan orang tua bila penghasilan awal bekerja masih tergolong kecil.,Kecemasan,booking_complaint
+275,Saya khawatir berlebihan bila lupa mematikan keran air atau alat listrik ketika pergi keluar kota.,Kecemasan,booking_complaint
+276,Saya ingin menata ulang skala prioritas hidup antara peningkatan pendapatan dan waktu berkualitas bersama keluarga.,Umum/Stabil,booking_complaint
+277,Apakah wajar mengalami depresi berat yang membuat tubuh serasa lumpuh dan kehilangan harapan?,Depresi/Mendesak,booking_complaint
+278,Sudah sebulan ini saya mengalami insomnia parah karena pikiran tidak berhenti mencemaskan masa depan.,Kecemasan,booking_complaint
+279,Saya takut tidak bisa mengendalikan impuls membahayakan diri saat keluarga pergi ke luar kota.,Depresi/Mendesak,forum_topic
+280,Hampir tiap hari air mata mengalir tanpa pemicu yang jelas disertai rasa hampa luar biasa.,Depresi/Mendesak,booking_complaint
+281,Pikiran selalu bercabang membayangkan hal buruk menimpa orang tua ketika mereka bepergian jauh.,Kecemasan,forum_topic
+282,Saya ingin mengevaluasi efektivitas kebiasaan baru menggurangi penggunaan media sosial selama 30 hari.,Umum/Stabil,booking_complaint
+283,Saya mengalami kecemasan sosial berat hingga menghindari makan bersama rekan kerja di kantin.,Kecemasan,forum_topic
+284,Semua pesan WhatsApp dari teman dibiarkan menumpuk sebab saya tidak sanggup berkomunikasi.,Depresi/Mendesak,booking_complaint
+285,Saya sedang merintis usaha kuliner lokal di Kutai Kartanegara dan ingin menjaga mental kewirausahaan.,Umum/Stabil,booking_complaint
+286,Tekanan target penjualan dari atasan yang tidak masuk akal memicu emosi meledak saat pulang ke rumah.,Stres Berat,booking_complaint
+287,Sering kali saya berharap tidak usah bangun lagi esok pagi agar batin ini benar-benar tenang.,Depresi/Mendesak,forum_topic
+288,"Tugas kuliah semester akhir, laporan praktikum, dan tuntutan skripsi datang bersamaan hingga kepala serasa pecah.",Stres Berat,forum_topic
+289,Saya kesulitan menjaga kesabaran saat berhadapan dengan pelanggan marah setelah shift panjang sepuluh jam.,Stres Berat,booking_complaint
+290,"Setiap mendengar sirine ambulans lewat di jalan raya, rasa takut dan deg-degan langsung melanda.",Kecemasan,booking_complaint
+291,Gejala grogi parah membuat saya lupa materi hafalan begitu berdiri di depan audiens seminar.,Kecemasan,booking_complaint
+292,Nafsu makan hilang drastis dan berat badan turun karena pikiran penuh keputusasaan setiap hari.,Depresi/Mendesak,booking_complaint
+293,Sering merasa was-was berlebihan terhadap kondisi kesehatan sendiri padahal hasil pemeriksaan dokter normal.,Kecemasan,booking_complaint
+294,Tekanan untuk selalu tampil prima di depan peserta pelatihan menyisakan kelelahan psikologis mendalam.,Stres Berat,booking_complaint
+295,Saya merasa sangat hampa dan putus asa menjalani hari-hari akhir ini tanpa tahu harus mengadu ke siapa.,Depresi/Mendesak,booking_complaint
+296,Saya sangat grogi bertemu orang baru sehingga sering mencari alasan membatalkan pertemuan komunitas.,Kecemasan,booking_complaint
+297,Serangan cemas sering dipicu oleh sensasi pusing ringan yang langsung membuat saya berpikir kondisi fatal.,Kecemasan,booking_complaint
+298,Saya tidak mampu merasakan empati atau kegembiraan lagi akibat mati rasa yang berkepanjangan.,Depresi/Mendesak,booking_complaint
+299,Tanggung jawab merawat ayah pasca-operasi di tengah tenggat laporan bulanan membuat saya sangat lelah.,Stres Berat,forum_topic
+300,Bagaimana membangun kebiasaan membaca harian sebagai sarana relaksasi pikiran sebelum tidur malam?,Umum/Stabil,booking_complaint
+301,Saya ingin memperkaya pemahaman mengenai keseimbangan peran antara profesional kerja dan pengurus organisasi.,Umum/Stabil,booking_complaint
+302,Overthinking soal masa lalu dan ketakutan akan masa depan membuat hidup sekarang tidak bisa dinikmati.,Kecemasan,booking_complaint
+303,Saya mengalami kejenuhan ekstrem terhadap rutinitas kerja yang repetitif dan penuh tekanan waktu.,Stres Berat,forum_topic
+304,Saya sering memukul kepala sendiri ketika rasa benci terhadap diri memuncak.,Depresi/Mendesak,booking_complaint
+305,Perasaan tidak tenang dan deg-degan sering datang tiba-tiba saat sedang mengendarai motor sendirian.,Kecemasan,booking_complaint
+306,Saya butuh penanganan profesional segera karena gejala depresi mayor mulai mengganggu keselamatan diri.,Depresi/Mendesak,booking_complaint
+307,Kecemasan akan keamanan keluarga saat terjadi banjir musiman membuat saya terus terjaga memeriksa kabar.,Kecemasan,booking_complaint
+308,Gangguan tidur karena pikiran berpacu liar tiap malam membuat konsentrasi kerja pagi menurun drastis.,Kecemasan,forum_topic
+309,Sudah tiga minggu saya kehilangan minat terhadap semua hobi dan merasa hidup saya tidak lagi berarti.,Depresi/Mendesak,booking_complaint
+310,Saya ingin berkonsultasi terkait kesiapan menjadi orang tua baru menyambut kelahiran anak pertama bulan depan.,Umum/Stabil,booking_complaint
+311,Rasanya seperti tenggelam perlahan tanpa ada tangan yang mampu menjangkau saya ke permukaan.,Depresi/Mendesak,forum_topic
+312,Rasa frustrasi meningkat karena kesalahan rekan kerja terus menghambat penyelesaian target pribadi saya.,Stres Berat,booking_complaint
+313,Ingin mempelajari perbedaan gaya kepemimpinan transformasional dan kolaboratif dalam organisasi mahasiswa.,Umum/Stabil,forum_topic
+314,Kondisi psikologis stabil; saya tertarik memahami peran olahraga kelompok dalam menjaga kesehatan mental sosial.,Umum/Stabil,booking_complaint
+315,Saya ingin belajar memahami dinamika kerja sama antaranggota tim dengan latar belakang kepribadian beragam.,Umum/Stabil,booking_complaint
+316,Ingin berkonsultasi tentang gaya belajar visual dan auditori untuk mengoptimalkan persiapan ujian masuk kerja.,Umum/Stabil,booking_complaint
+317,Keadaan mental baik-baik saja dan saya ingin menjadwalkan pemeriksaan rutin kesiapan menghadapi transisi karier.,Umum/Stabil,booking_complaint
+318,Saya merasa terputus dari kenyataan dan sering merenungkan cara mengakhiri rasa sakit batin.,Depresi/Mendesak,booking_complaint
+319,"Rasanya seperti mati rasa menghadapi segala hal, bangun tidur saja terasa amat berat bagi saya.",Depresi/Mendesak,forum_topic
+320,Saya khawatir berlebihan tentang kuman dan kebersihan sehingga mencuci tangan berkali-kali dalam sejam.,Kecemasan,booking_complaint
+321,Tekanan ekonomi rumah tangga dan cicilan bulanan membuat bahu terasa pegal serta pikiran penuh ketegangan.,Stres Berat,forum_topic
+322,Rasa was-was berkepanjangan muncul setelah mengalami kecelakaan lalu lintas ringan dua bulan lalu.,Kecemasan,booking_complaint
+323,Ingin berkonsultasi mengenai teknik pemulihan burnout dan pengaturan beban agar tidak meledak di rumah.,Stres Berat,forum_topic
+324,"Keseharian di Tenggarong terasa menyenangkan, saya hanya butuh ruang refleksi tahunan bersama psikolog.",Umum/Stabil,booking_complaint
+325,Kondisi tubuh sering drop dan gampang flu sejak mengalami tekanan pekerjaan selama tiga bulan terakhir.,Stres Berat,booking_complaint
+326,Konflik rumah tangga karena pembagian tugas pengasuhan anak yang timpang menimbulkan ketegangan tiap sore.,Stres Berat,forum_topic
+327,Saya menyimpan benda tajam di kamar karena merasa sendirian dan tidak punya harapan lagi.,Depresi/Mendesak,forum_topic
+328,Saya mengalami panik ringan setiap berada di tempat parkir bawah tanah yang sempit dan pengap.,Kecemasan,forum_topic
+329,Ingin berdiskusi ringan mengenai manfaat berkebun di halaman rumah bagi kesehatan jiwa dan kebahagiaan.,Umum/Stabil,forum_topic
+330,Keadaan keluarga harmonis dan kami ingin mengikuti sesi pengayaan komunikasi pasangan secara berkala.,Umum/Stabil,booking_complaint
+331,Bagaimana memfasilitasi diskusi kelompok remaja sekolah agar mereka nyaman menyampaikan ide kreatif?,Umum/Stabil,forum_topic
+332,Keinginan menyerah sangat kuat sejak hubungan lima tahun kandas secara sepihak minggu lalu.,Depresi/Mendesak,booking_complaint
+333,Rasanya tidak sanggup melanjutkan hidup bila beban batin seberat ini terus berulang tiap bulan.,Depresi/Mendesak,forum_topic
+334,Tidur sepanjang hari justru membuat saya makin hampa karena tidak ingin berhadapan dengan kenyataan.,Depresi/Mendesak,booking_complaint
+335,"Emosi terasa datar dan beku, bahkan berita baik tidak mampu memicu sedikit pun rasa senang.",Depresi/Mendesak,booking_complaint
+336,Rasa cemas membuat saya sulit tidur nyenyak meski tubuh sudah terasa lelah sekali di malam hari.,Kecemasan,booking_complaint
+337,Overthinking mengenai ucapan orang lain kemarin sore mengganggu konsentrasi membaca sepanjang hari ini.,Kecemasan,forum_topic
+338,Keterpurukan usai ditinggal sahabat pergi selamanya membuat saya kehilangan pegangan hidup.,Depresi/Mendesak,booking_complaint
+339,Hubungan kerja berjalan baik dan saya ingin mengasah keterampilan kepemimpinan empatik bagi tim baru saya.,Umum/Stabil,booking_complaint
+340,Suasana kerja cukup kondusif sehingga saya fokus pada perencanaan sertifikasi kompetensi tahun ini.,Umum/Stabil,forum_topic
+341,Beban revisi aplikasi yang terus berubah menjelang sidang proyek memicu stres akademik berat.,Stres Berat,booking_complaint
+342,Pikiran cemas sering menyita waktu berjam-jam sebelum saya akhirnya tertidur karena kelelahan.,Kecemasan,booking_complaint
+343,Saya merasa stres berat melihat daftar antrean berkas pemohon yang harus diselesaikan sebelum Jumat.,Stres Berat,booking_complaint
+344,Rasa was-was tinggi muncul ketika harus menjaga anak kecil bermain di halaman karena takut bahaya.,Kecemasan,forum_topic
+345,Saya mengalami kelelahan kerja berat sampai kehilangan motivasi menyelesaikan proyek yang hampir rampung.,Stres Berat,forum_topic
+346,Kekhawatiran mendalam mengenai prospek karier pasca-lulus membuat saya gelisah setiap melihat lowongan.,Kecemasan,forum_topic
+347,Konsultasi rutin triwulanan guna memastikan kesehatan psikologis tetap prima dalam menjalani semester baru.,Umum/Stabil,booking_complaint
+348,Bagaimana cara memulihkan tenaga mental setelah mengalami burnout akibat jadwal shift kerja yang padat?,Stres Berat,booking_complaint
+349,Bagaimana membentuk kebiasaan evaluasi diri akhir bulan yang membangun tanpa perlu mengkritik diri secara keras?,Umum/Stabil,booking_complaint
+350,Saya sedang menjalankan program detoks digital setiap Minggu pagi dan merasakan pikiran jauh lebih jernih.,Umum/Stabil,booking_complaint
+351,Sering muncul pikiran kelam untuk meminum obat melebihi dosis agar bisa tidur panjang tanpa beban.,Depresi/Mendesak,booking_complaint
+352,Pekerjaan customer service dengan puluhan komplain keras setiap hari membuat saya mengalami kejenuhan berat.,Stres Berat,booking_complaint
+353,Sensasi tenggorokan tercekik ringan kerap datang ketika rasa panik menyerang di tengah perjalanan.,Kecemasan,forum_topic
+354,Saya perlu cara sehat melepaskan ketegangan beban kerja agar tidak berdampak buruk pada hubungan keluarga.,Stres Berat,booking_complaint
+355,Saya terus merasa khawatir melakukan kesalahan kecil di kantor sehingga mengecek berkas puluhan kali.,Kecemasan,booking_complaint
+356,Serangan panik kecil masih kadang muncul di ruang bioskop yang gelap dan penuh penonton.,Kecemasan,forum_topic
+357,Diskusi singkat mengenai cara menjaga motivasi jangka panjang saat mengerjakan proyek penelitian mandiri.,Umum/Stabil,forum_topic
+358,Saya berencana melanjutkan studi S2 tahun depan dan membutuhkan masukan mengenai kesiapan mental beradaptasi.,Umum/Stabil,booking_complaint
+359,Serangan panik membuat saya keluar terburu-buru dari ruang kelas karena merasa seperti kehabisan udara.,Kecemasan,forum_topic
+360,Setiap kenangan indah justru memperparah rasa kosong yang kini menguasai hari-hari saya.,Depresi/Mendesak,booking_complaint
+361,Kesepian yang menusuk di perantauan membuat saya sering berpikiran buruk tentang keselamatan diri.,Depresi/Mendesak,booking_complaint
+362,Jadwal rapat beruntun dari pukul delapan pagi sampai magrib menyisakan sakit leher dan kejenuhan berat.,Stres Berat,forum_topic
+363,Setiap awal pekan saya merasa tertekan memikirkan daftar panjang pekerjaan yang menanti diselesaikan.,Stres Berat,booking_complaint
+364,Saya kewalahan menyusun jadwal tim lapangan sambil mengejar target verifikasi dokumen pekan ini.,Stres Berat,forum_topic
+365,Bagaimana mengajak anggota keluarga aktif bersama dalam kegiatan sosial kemasyarakatan di akhir pekan?,Umum/Stabil,booking_complaint
+366,Saya tidak tahu bagaimana bertahan sampai minggu depan bila rasa hampa ini terus memburuk.,Depresi/Mendesak,booking_complaint
+367,Saya merasa terjebak dalam lubang gelap yang dalam dan tidak menemukan jalan keluar sama sekali.,Depresi/Mendesak,booking_complaint
+368,Saya mulai mengalami ketegangan saraf dan sering sakit kepala sebelah akibat kurang beristirahat bulan ini.,Stres Berat,booking_complaint
+369,Setiap malam kepala memutar skenario percakapan masa depan sehingga sulit masuk fase tidur nyenyak.,Kecemasan,forum_topic
+370,Saya tertarik mengetahui kaitan antara aktivitas seni musik santai dengan pemeliharaan suasana hati stabil.,Umum/Stabil,booking_complaint
+371,Fobia ketinggian membuat kaki lemas dan pusing hebat saat menyeberangi jembatan panjang.,Kecemasan,booking_complaint
+372,Rasa takut berbuat salah di depan pelanggan baru menghambat kelancaran saya saat masa orientasi kerja.,Kecemasan,booking_complaint
+373,Ingin berkonsultasi mengenai perencanaan transisi yang mulus dari dunia perkuliahan menuju dunia profesional.,Umum/Stabil,forum_topic
+374,Saya merasa diperas tenaganya oleh lingkungan kerja yang menuntut selalu siap dihubungi 24 jam.,Stres Berat,booking_complaint
+375,Saya tertarik mengikuti kelas mindfulness dan ingin bertanya rekomendasi latihan pernapasan untuk kebugaran.,Umum/Stabil,booking_complaint
+376,Menghadapi kemunduran jadwal klien yang menghancurkan rencana tim sangat menekan psikologis.,Stres Berat,forum_topic
+377,Keadaan batin terasa tenang serta siap berdiskusi mengenai target keterampilan baru di kuartal mendatang.,Umum/Stabil,forum_topic
+378,Keadaan batin damai dan saya ingin mendiskusikan langkah meningkatkan empati dalam layanan pelanggan.,Umum/Stabil,booking_complaint
+379,Saya ingin mengasah kemampuan berbicara di depan publik secara profesional untuk acara seminar daerah.,Umum/Stabil,booking_complaint
+380,Sulit sekali memejamkan mata di malam hari karena otak seolah terus memutar ulang percakapan memalukan.,Kecemasan,booking_complaint
+381,"Kelelahan jiwa ini bukan sekadar capek biasa, melainkan kehampaan total yang menakutkan.",Depresi/Mendesak,booking_complaint
+382,Saya ingin mengetahui langkah praktis menjaga fokus saat bekerja dari rumah agar tetap produktif dan santai.,Umum/Stabil,booking_complaint
+383,Saya terus khawatir hubungan dengan sahabat merenggang hanya karena dia belum membalas pesan sejak kemarin.,Kecemasan,forum_topic
+384,Tubuh terasa lemas tak bertenaga bukan karena sakit fisik melainkan depresi yang kian dalam.,Depresi/Mendesak,booking_complaint
+385,Ketegangan dan rasa takut gagal menghadapi ujian sertifikasi profesi semakin memuncak minggu ini.,Kecemasan,booking_complaint
+386,Ketakutan akan tertinggal kereta atau kapal feri membuat saya selalu datang tiga jam lebih awal dengan gelisah.,Kecemasan,booking_complaint
+387,Saya merasa tenang dan ingin berdiskusi tentang rencana pensiun dini untuk menekuni hobi agrowisata.,Umum/Stabil,booking_complaint
+388,"Setiap kali notifikasi grup kantor berbunyi di hari Minggu, tubuh langsung tegang karena beban tugas.",Stres Berat,booking_complaint
+389,Saya terus merasa gugup saat berinteraksi dengan sosok berwenang seperti kepala dinas atau direktur.,Kecemasan,booking_complaint
+390,Saya mengabaikan tugas akhir dan menutup akun media sosial karena merasa masa depan hancur.,Depresi/Mendesak,forum_topic
+391,Ketegangan terus-menerus di rumah akibat perbedaan pendapat soal keuangan membuat kepala penat sekali.,Stres Berat,booking_complaint
+392,Saya sering merasa leher kaku dan dada sesak ringan akibat stres menumpuk dari pekerjaan kantor.,Stres Berat,booking_complaint
+393,Hari-hari berlalu dalam keheningan yang menyakitkan serta rasa bersalah yang tak berujung.,Depresi/Mendesak,forum_topic
+394,Mengajar lima kelas berturut-turut setiap hari sambil menyusun laporan kinerja sangat membebani fisik.,Stres Berat,booking_complaint
+395,Insomnia akibat pikiran cemas sudah berlangsung tiga minggu sehingga mata tampak lelah di siang hari.,Kecemasan,booking_complaint
+396,Beban merawat dua anak yang sedang sakit bergantian sambil lembur pekerjaan kantor amat melelahkan.,Stres Berat,booking_complaint
+397,Bagaimana mengelola ekspektasi pribadi secara realistis agar proses belajar terasa tetap menyenangkan?,Umum/Stabil,booking_complaint
+398,Bagaimana menstimulasi kreativitas tim kerja melalui pendekatan diskusi santai dan aman secara psikologis?,Umum/Stabil,forum_topic
+399,Bolehkah saya mendapat slot darurat sore ini karena perasaan putus asa sudah sulit dikendalikan?,Depresi/Mendesak,booking_complaint
+400,Bagaimana menumbuhkan ketekunan dan pola pikir bertumbuh saat mempelajari bidang keahlian yang benar-benar baru?,Umum/Stabil,forum_topic
+401,Bagaimana tips mengatur ritme pagi agar lebih bertenaga dan bersemangat memulai aktivitas kuliah?,Umum/Stabil,booking_complaint
+402,Saya butuh strategi manajemen stres kerja karena sakit maag dan tegang otot mulai sering kambuh.,Stres Berat,booking_complaint
+403,Konsultasi pengembangan kepribadian untuk memahami gaya komunikasi introvert dalam dunia kerja kolaboratif.,Umum/Stabil,forum_topic
+404,Sudah lama sekali saya tidak merasakan hangatnya tawa karena hati dipenuhi keputusasaan.,Depresi/Mendesak,forum_topic
+405,Pikiran cemas berulang ini melelahkan otak dan saya ingin belajar teknik grounding serta pernapasan.,Kecemasan,forum_topic
+406,Saya sering berdiam diri menatap tembok berjam-jam karena energi mental rasanya habis tak bersisa.,Depresi/Mendesak,forum_topic
+407,"Sejak perceraian orang tua, semangat hidup saya padam dan rasanya ingin mengakhiri penderitaan ini.",Depresi/Mendesak,forum_topic
+408,Saya ingin berdiskusi mengenai rencana pengembangan karier jangka panjang serta penataan tujuan hidup tahun ini.,Umum/Stabil,booking_complaint
+409,Saya menyerah berjuang sendirian menghadapi episode depresif berat dan mohon jadwal tercepat.,Depresi/Mendesak,forum_topic
+410,Saya merasa tubuh selalu dalam mode siaga bahaya tanpa mampu benar-benar santai meski di rumah.,Kecemasan,booking_complaint
+411,Kejenuhan pekerjaan membuat saya mudah meledak ketika ditanya hal teknis yang berulang-ulang.,Stres Berat,forum_topic
+412,Rasa gelisah terus menyelimuti pikiran sejak mendengar rumor pengurangan pegawai di kantor cabang.,Kecemasan,booking_complaint
+413,"Setiap kali pesawat berguncang atau kapal menyeberangi Sungai Mahakam saat ombak besar, saya panik.",Kecemasan,booking_complaint
+414,Setiap minggu ada tambahan tanggung jawab baru tanpa kenaikan gaji maupun tambahan anggota tim.,Stres Berat,booking_complaint
+415,Sulit memusatkan perhatian dalam rapat karena cemas memikirkan giliran bicara yang semakin dekat.,Kecemasan,booking_complaint
+416,Sulit sekali tersenyum tulus dan rasa putus asa membuat saya berhenti mengikuti perkuliahan minggu ini.,Depresi/Mendesak,booking_complaint
+417,Saya kesulitan menurunkan tensi emosi sesudah seharian menghadapi kemacetan dan omelan pelanggan.,Stres Berat,booking_complaint
+418,Kesedihan yang tak kunjung reda ini membuat saya menarik diri dari seluruh kegiatan komunitas.,Depresi/Mendesak,booking_complaint
+419,Saya mudah terkejut oleh suara keras dan jantung langsung berdebar lama setelah kejadian itu.,Kecemasan,booking_complaint
+420,Tekanan keluarga besar mengenai rencana pernikahan di tengah kondisi ekonomi pas-pasan membuat saya stres.,Stres Berat,booking_complaint
+421,Saya ingin meningkatkan kepercayaan diri secara bertahap untuk persiapan menjadi moderator seminar kampus.,Umum/Stabil,booking_complaint
+422,Semua rencana masa depan terasa sia-sia dan saya merasa diri ini tidak pantas dicintai.,Depresi/Mendesak,booking_complaint
+423,Konsultasi ringan mengenai pemilihan metode istirahat kreatif yang dapat dilakukan selama jeda jam kerja.,Umum/Stabil,forum_topic
+424,Tuntutan keluarga agar segera lulus dan langsung mapan menimbulkan beban mental yang menyesakkan.,Stres Berat,booking_complaint
+425,Saya sering terbangun mendadak pukul dua dini hari dengan jantung berdetak kencang serta napas pendek.,Kecemasan,booking_complaint
+426,Kurangnya dukungan dari rekan setim membuat saya mengerjakan hampir 80 persen tugas proyek sendirian.,Stres Berat,forum_topic
+427,Banyak tugas mendadak dari klien membuat rencana istirahat akhir pekan lagi-lagi gagal total.,Stres Berat,booking_complaint
+428,"Saya kehilangan minat makan, belajar, maupun bertemu pasangan akibat keterpurukan emosional.",Depresi/Mendesak,booking_complaint
+429,Beban studi dan kerja paruh waktu membuat rata-rata waktu istirahat saya hanya empat jam per malam.,Stres Berat,forum_topic
+430,Saya ingin mengoptimalkan kualitas istirahat malam dengan rutinitas relaksasi ringan sepuluh menit sebelum tidur.,Umum/Stabil,booking_complaint
+431,Saya ingin meningkatkan keluwesan beradaptasi saat berinteraksi dengan mitra kerja dari berbagai latar daerah.,Umum/Stabil,forum_topic
+432,Saya merasa tubuh terus dipaksa berlari kencang mengejar deadline tanpa diberi ruang memulihkan energi.,Stres Berat,booking_complaint
+433,Bagaimana cara membiasakan pola hidup sehat dengan olahraga pagi dan nutrisi seimbang untuk kebugaran mental?,Umum/Stabil,booking_complaint
+434,Tidak ada minat makan sedikit pun selama empat hari dan pikiran terus ingin menyerah.,Depresi/Mendesak,forum_topic
+435,Saya menghindari cahaya matahari dan menutup gorden sepanjang minggu karena terpuruk.,Depresi/Mendesak,booking_complaint
+436,Saya ingin mengetahui latihan fokus sederhana agar saat membaca buku ilmiah tidak mudah teralihkan pesan ponsel.,Umum/Stabil,booking_complaint
+437,Menghadapi keluhan warga setiap hari di meja layanan publik membuat kelelahan emosional memuncak.,Stres Berat,booking_complaint
+438,Saya ingin belajar cara mencatat jurnal rasa syukur setiap malam guna mempertahankan optimisme hidup sehat.,Umum/Stabil,booking_complaint
+439,Saya mengalami fobia laba-laba dan kecemasan tinggi saat melihat ruangan berkabut gelap.,Kecemasan,booking_complaint
+440,Dorongan menyayat lengan muncul lagi malam ini dan saya sadar harus segera berkonsultasi.,Depresi/Mendesak,booking_complaint
+441,Saya ingin berdiskusi tentang cara mengarahkan hobi menulis menjadi sarana ekspresi diri yang sehat.,Umum/Stabil,booking_complaint
+442,Saya dan pasangan ingin mengikuti konseling pranikah guna menyamakan visi misi rumah tangga ke depan.,Umum/Stabil,booking_complaint
+443,Pikiran untuk menyakiti diri sendiri sering muncul ketika masalah keluarga terasa terlalu berat dipikul.,Depresi/Mendesak,booking_complaint
+444,Saya merasa cukup bahagia dan ingin belajar keterampilan mendengarkan aktif bagi teman yang membutuhkan.,Umum/Stabil,booking_complaint
+445,Beban proyek infrastruktur daerah menjelang akhir tahun memaksa tim kami bekerja tanpa jeda istirahat.,Stres Berat,booking_complaint
+446,Dada berdebar cepat tanpa aktivitas berat sering saya alami menjelang waktu konsultasi dokter.,Kecemasan,booking_complaint
+447,Saya butuh konseling manajemen beban kerja agar burnout ini tidak berkembang menjadi gangguan lebih berat.,Stres Berat,booking_complaint
+448,Hidup rasanya sangat suram tanpa celah cahaya dan saya perlu bicara dengan konselor klinis segera.,Depresi/Mendesak,booking_complaint
+449,Kelelahan akibat terus mengurus urusan hukum keluarga yang berlarut-larut selama satu tahun ini.,Stres Berat,booking_complaint
+450,Bagaimana merancang kegiatan akhir pekan bebas layar bagi seluruh anggota keluarga agar ikatan makin erat?,Umum/Stabil,booking_complaint
+451,"Mohon panduan terapi perilaku kognitif untuk mengurangi cemas, panik, dan insomnia yang kerap kambuh.",Kecemasan,forum_topic
+452,Saya mudah cemas membaca informasi medis di internet dan langsung menduga mengalami gejala berat.,Kecemasan,forum_topic
+453,Saya ingin memulai kebiasaan journaling pagi hari dan meditasi kesadaran penuh untuk menjaga ketenangan batin.,Umum/Stabil,booking_complaint
+454,Saya merasa keberadaan saya hanya menyusahkan orang-orang terdekat yang menyayangi saya.,Depresi/Mendesak,forum_topic
+455,Sensasi sesak dan gelisah muncul kembali setiap kali melihat berita kecelakaan atau bencana alam.,Kecemasan,forum_topic
+456,Kadang terlintas keinginan untuk mati saja karena lelah berjuang melawan kesedihan berkepanjangan.,Depresi/Mendesak,booking_complaint
+457,Kecemasan tinggi membuat saya terus menanyakan kepastian jadwal kepada panitia hingga terlihat cerewet.,Kecemasan,forum_topic
+458,Saya takut sekali mendapat penilaian negatif dari orang lain hingga memilih diam dalam diskusi kelompok.,Kecemasan,booking_complaint
+459,Tolong bantu saya keluar dari fase gelap dan dorongan mengakhiri hidup yang makin mendesak ini.,Depresi/Mendesak,forum_topic
+460,Saya sangat takut terhadap dorongan melukai diri sendiri yang semakin sering muncul akhir pekan ini.,Depresi/Mendesak,booking_complaint
+461,Keinginan untuk menyendiri makin parah hingga saya absen kerja lima hari berturut-turut.,Depresi/Mendesak,forum_topic
+462,"Lingkungan sekitar tampak ramah, namun batin saya merasa terisolasi, sepi, dan kehilangan harapan.",Depresi/Mendesak,booking_complaint
+463,Saya kelelahan emosional tingkat berat dan merasa hidup tidak punya tujuan yang layak diperjuangkan.,Depresi/Mendesak,booking_complaint
+464,Setiap kritik keras pimpinan di depan rapat membuat beban psikologis menumpuk berkepanjangan.,Stres Berat,booking_complaint
+465,Saya terlalu cemas merusak suasana sehingga selalu mengalah meski merasa diperlakukan kurang adil.,Kecemasan,forum_topic
+466,Rasa sedih berkepanjangan ini sudah berlangsung empat bulan tanpa ada perbaikan yang berarti.,Depresi/Mendesak,forum_topic
+467,"Apakah gejala jantung berdebar, mual pagi hari, dan pikiran panik termasuk gangguan kecemasan umum?",Kecemasan,booking_complaint
+468,Saya ingin mengeksplorasi peluang kontribusi di bidang edukasi masyarakat pesisir Kutai Kartanegara.,Umum/Stabil,booking_complaint
+469,Bagaimana membina kerja sama yang saling mendukung antara guru dan orang tua dalam mendampingi siswa?,Umum/Stabil,forum_topic
+470,Kekhawatiran bahwa proyek ini bakal dikritik keras membuat saya takut menekan tombol kirim laporan.,Kecemasan,booking_complaint
+471,Jiwa terasa rapuh dan mati rasa seolah seluruh warna kehidupan telah memudar menjadi abu-abu.,Depresi/Mendesak,booking_complaint
+472,Ingin mengetahui buku bacaan psikologi populer yang bagus untuk melatih kecerdasan emosional remaja.,Umum/Stabil,forum_topic
+473,Saat ini saya mengalami krisis emosional mendesak dan memerlukan konseling segera dengan psikolog.,Depresi/Mendesak,forum_topic
+474,Saya berhenti menemui dosen pembimbing dan berdiam di kontrakan dalam suasana hati sangat kelam.,Depresi/Mendesak,booking_complaint
+475,Kelelahan kronis akibat beban kerja ganda membuat saya mudah marah untuk hal-hal sepele.,Stres Berat,forum_topic
+476,Burnout akademik membuat saya jenuh melihat layar laptop padahal masih banyak laporan harus dikumpulkan.,Stres Berat,forum_topic
+477,Saya ingin belajar cara memberi umpan balik konstruktif kepada rekan kerja tanpa menyakiti perasaan mereka.,Umum/Stabil,booking_complaint
+478,Saya merasa gagal total sebagai anak dan mahasiswa sehingga muncul dorongan melukai pergelangan tangan.,Depresi/Mendesak,booking_complaint
+479,Keputusasaan membuat saya menuliskan surat perpisahan tadi malam sebelum akhirnya tersadar butuh bantuan.,Depresi/Mendesak,booking_complaint
+480,Overthinking mengenai komentar singkat dosen pembimbing di draf bab satu membuat saya tidak tenang.,Kecemasan,booking_complaint

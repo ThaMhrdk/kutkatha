@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Ilustrasi ketenangan dan teknik pernapasan mengatasi kecemasan">
+  <rect width="1200" height="675" fill="#F4F8FA"/>
+  <!-- Concentric calm breathing ripples -->
+  <circle cx="600" cy="315" r="245" fill="#EDF5F7"/>
+  <circle cx="600" cy="315" r="185" fill="#DDF0EE"/>
+  <circle cx="600" cy="315" r="128" fill="#EAF5F2" stroke="#6BB5A2" stroke-width="3" stroke-dasharray="10 10"/>
+  <!-- Minimalist rolling hills & calm sun -->
+  <path d="M0 505 Q320 420 640 475 T1200 450 L1200 675 L0 675 Z" fill="#4A90A4" opacity="0.16"/>
+  <path d="M0 555 Q380 485 740 535 T1200 515 L1200 675 L0 675 Z" fill="#6BB5A2" opacity="0.24"/>
+  <!-- Center serene botanical + warm aura -->
+  <circle cx="600" cy="255" r="56" fill="#F5A962" opacity="0.9"/>
+  <path d="M600 455 C600 350 600 285 600 215" stroke="#2C3E50" stroke-width="5" stroke-linecap="round"/>
+  <path d="M600 400 C540 375 495 335 480 285 C532 292 575 332 600 382 Z" fill="#6BB5A2"/>
+  <path d="M600 365 C662 340 708 302 722 252 C670 258 625 298 600 348 Z" fill="#4A90A4"/>
+  <path d="M600 325 C555 295 525 258 518 218 C558 228 585 262 600 308 Z" fill="#3A7C8E"/>
+  <path d="M600 295 C642 268 672 234 678 196 C638 206 614 238 600 280 Z" fill="#6BB5A2"/>
+  <!-- Minimalist resting card / journal in bottom right -->
+  <rect x="760" y="455" width="240" height="150" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="4"/>
+  <rect x="790" y="485" width="120" height="14" rx="7" fill="#4A90A4" opacity="0.7"/>
+  <rect x="790" y="516" width="175" height="10" rx="5" fill="#CBD5E1"/>
+  <rect x="790" y="538" width="150" height="10" rx="5" fill="#CBD5E1"/>
+  <rect x="790" y="560" width="110" height="10" rx="5" fill="#F5A962"/>
+  <!-- Clean left accents -->
+  <circle cx="245" cy="215" r="24" fill="#F5A962" opacity="0.28"/>
+  <circle cx="945" cy="185" r="32" fill="#4A90A4" opacity="0.18"/>
+  <circle cx="285" cy="430" r="14" fill="#6BB5A2" opacity="0.35"/>
+</svg>

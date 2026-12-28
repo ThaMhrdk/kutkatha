@@ -3,7 +3,7 @@
 @section('title', 'Daftar')
 
 @php
-    $role = request()->segment(2) ?? 'user';
+    $role = $role ?? request()->route('role', 'user');
     $isUser = $role === 'user';
 @endphp
 
@@ -24,7 +24,7 @@
                         <p class="text-muted">Lengkapi data di bawah untuk membuat akun</p>
                     </div>
 
-                    <form method="POST" action="{{ url('/register') }}" enctype="multipart/form-data">
+                    <form method="POST" action="{{ route('register.store') }}" enctype="multipart/form-data">
                         @csrf
                         <input type="hidden" name="role" value="{{ $role }}">
 

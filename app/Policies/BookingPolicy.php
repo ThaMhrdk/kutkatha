@@ -72,10 +72,10 @@ class BookingPolicy
      */
     public function confirm(User $user, Booking $booking): bool
     {
-        // Only psikolog of the schedule can confirm
+        // Only psikolog of the schedule can confirm pending or rescheduled bookings
         return $user->psikolog
             && (int)$booking->schedule->psikolog_id === (int)$user->psikolog->id
-            && $booking->status === 'pending';
+            && in_array($booking->status, ['pending', 'rescheduled']);
     }
 
     /**

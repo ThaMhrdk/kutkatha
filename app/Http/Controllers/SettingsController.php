@@ -49,13 +49,19 @@ class SettingsController extends Controller
     public function updatePhoto(Request $request)
     {
         $request->validate([
-            'photo' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'photo' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
         ]);
 
         $user = Auth::user();
 
-        // Delete old photo if exists
-        if ($user->photo && Storage::disk('public')->exists($user->photo)) {
+        // Delete old photo if exists on public disk
+        if (
+            $user->photo
+            && !str_starts_with($user->photo, 'http://')
+            && !str_starts_with($user->photo, 'https://')
+            && !str_starts_with(ltrim($user->photo, '/'), 'images/')
+            && Storage::disk('public')->exists($user->photo)
+        ) {
             Storage::disk('public')->delete($user->photo);
         }
 
@@ -74,7 +80,13 @@ class SettingsController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->photo && Storage::disk('public')->exists($user->photo)) {
+        if (
+            $user->photo
+            && !str_starts_with($user->photo, 'http://')
+            && !str_starts_with($user->photo, 'https://')
+            && !str_starts_with(ltrim($user->photo, '/'), 'images/')
+            && Storage::disk('public')->exists($user->photo)
+        ) {
             Storage::disk('public')->delete($user->photo);
         }
 

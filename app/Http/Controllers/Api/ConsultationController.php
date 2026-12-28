@@ -18,7 +18,7 @@ class ConsultationController extends ApiController
      */
     public function index(Request $request): JsonResponse
     {
-        $query = Consultation::with(['booking.schedule.psikolog.user', 'feedback'])
+        $query = Consultation::with(['booking.schedule.psikolog.user:id,name,role,photo', 'feedback'])
             ->whereHas('booking', function ($q) {
                 $q->where('user_id', Auth::id());
             });
@@ -29,7 +29,7 @@ class ConsultationController extends ApiController
         }
 
         $consultations = $query->orderBy('created_at', 'desc')
-            ->paginate($request->get('per_page', 10));
+            ->paginate($this->resolvePerPage($request, 10));
 
         return $this->paginated($consultations, 'Daftar konsultasi berhasil diambil.');
     }
@@ -51,10 +51,10 @@ class ConsultationController extends ApiController
         }
 
         $consultation->load([
-            'booking.user',
-            'booking.schedule.psikolog.user',
+            'booking.user:id,name,role,photo',
+            'booking.schedule.psikolog.user:id,name,role,photo',
             'feedback',
-            'chatMessages.sender'
+            'chatMessages.sender:id,name,role,photo',
         ]);
 
         return $this->success($consultation, 'Detail konsultasi berhasil diambil.');
@@ -71,7 +71,7 @@ class ConsultationController extends ApiController
             return $this->error('Profil psikolog tidak ditemukan.', 404);
         }
 
-        $query = Consultation::with(['booking.user', 'booking.schedule'])
+        $query = Consultation::with(['booking.user:id,name,role,photo', 'booking.schedule'])
             ->whereHas('booking.schedule', function ($q) use ($psikolog) {
                 $q->where('psikolog_id', $psikolog->id);
             });
@@ -82,7 +82,7 @@ class ConsultationController extends ApiController
         }
 
         $consultations = $query->orderBy('created_at', 'desc')
-            ->paginate($request->get('per_page', 10));
+            ->paginate($this->resolvePerPage($request, 10));
 
         return $this->paginated($consultations, 'Daftar konsultasi berhasil diambil.');
     }
@@ -94,6 +94,10 @@ class ConsultationController extends ApiController
     {
         $psikolog = Auth::user()->psikolog;
 
+        if (!$psikolog) {
+            return $this->error('Profil psikolog tidak ditemukan.', 404);
+        }
+
         if ((int) $booking->schedule->psikolog_id !== (int) $psikolog->id) {
             return $this->error('Unauthorized.', 403);
         }
@@ -102,18 +106,22 @@ class ConsultationController extends ApiController
             return $this->error('Booking belum dikonfirmasi.', 400);
         }
 
+        if (!$booking->isPaid()) {
+            return $this->error('Pembayaran belum dilakukan.', 400);
+        }
+
         if ($booking->consultation) {
             return $this->error('Konsultasi sudah dimulai.', 400);
         }
 
         $consultation = Consultation::create([
             'booking_id' => $booking->id,
-            'status' => 'in_progress',
+            'status' => 'ongoing',
             'started_at' => now(),
         ]);
 
         return $this->success(
-            $consultation->load('booking.user'),
+            $consultation->load('booking.user:id,name,role,photo'),
             'Konsultasi berhasil dimulai.',
             201
         );
@@ -127,6 +135,10 @@ class ConsultationController extends ApiController
         try {
             $psikolog = Auth::user()->psikolog;
 
+            if (!$psikolog) {
+                return $this->error('Profil psikolog tidak ditemukan.', 404);
+            }
+
             if ((int) $consultation->booking->schedule->psikolog_id !== (int) $psikolog->id) {
                 return $this->error('Unauthorized.', 403);
             }
@@ -136,10 +148,10 @@ class ConsultationController extends ApiController
             }
 
             $request->validate([
-                'summary' => 'required|string|min:50',
-                'diagnosis' => 'nullable|string',
-                'recommendation' => 'required|string|min:20',
-                'follow_up_notes' => 'nullable|string',
+                'summary' => 'required|string|min:20|max:3000',
+                'diagnosis' => 'nullable|string|max:1000',
+                'recommendation' => 'required|string|min:20|max:3000',
+                'follow_up_notes' => 'nullable|string|max:1000',
                 'next_session_date' => 'nullable|date|after:today',
             ]);
 
@@ -166,7 +178,7 @@ class ConsultationController extends ApiController
             }
 
             return $this->success(
-                $consultation->fresh()->load('booking.user'),
+                $consultation->fresh()->load('booking.user:id,name,role,photo'),
                 'Konsultasi berhasil diselesaikan.'
             );
 
@@ -183,16 +195,20 @@ class ConsultationController extends ApiController
         try {
             $psikolog = Auth::user()->psikolog;
 
+            if (!$psikolog) {
+                return $this->error('Profil psikolog tidak ditemukan.', 404);
+            }
+
             if ((int) $consultation->booking->schedule->psikolog_id !== (int) $psikolog->id) {
                 return $this->error('Unauthorized.', 403);
             }
 
             $request->validate([
-                'summary' => 'sometimes|string',
-                'diagnosis' => 'nullable|string',
-                'recommendation' => 'sometimes|string',
-                'follow_up_notes' => 'nullable|string',
-                'next_session_date' => 'nullable|date',
+                'summary' => 'sometimes|string|min:20|max:3000',
+                'diagnosis' => 'nullable|string|max:1000',
+                'recommendation' => 'sometimes|string|min:20|max:3000',
+                'follow_up_notes' => 'nullable|string|max:1000',
+                'next_session_date' => 'nullable|date|after:today',
             ]);
 
             $consultation->update($request->only([

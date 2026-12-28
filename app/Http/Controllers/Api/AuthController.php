@@ -7,12 +7,26 @@ use App\Models\Psikolog;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Password as PasswordBroker;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends ApiController
 {
+    /**
+     * Get authenticated user profile.
+     */
+    public function me(Request $request): JsonResponse
+    {
+        return $this->success($request->user()->load('psikolog'));
+    }
+
     /**
      * Login user and create token.
      */
@@ -73,25 +87,29 @@ class AuthController extends ApiController
                 ]);
             }
 
-            $user = User::create([
-                'name' => $request->name,
-                'email' => $request->email,
-                'password' => Hash::make($request->password),
-                'phone' => $request->phone,
-                'role' => $request->role,
-            ]);
-
-            // Create psikolog profile if role is psikolog
-            if ($request->role === 'psikolog') {
-                Psikolog::create([
-                    'user_id' => $user->id,
-                    'str_number' => $request->str_number,
-                    'specialization' => $request->specialization,
-                    'experience_years' => $request->experience_years,
-                    'consultation_fee' => $request->consultation_fee,
-                    'verification_status' => 'pending',
+            $user = DB::transaction(function () use ($request): User {
+                $user = User::create([
+                    'name' => $request->name,
+                    'email' => $request->email,
+                    'password' => Hash::make($request->password),
+                    'phone' => $request->phone,
+                    'role' => $request->role,
                 ]);
-            }
+
+                // Create psikolog profile if role is psikolog
+                if ($request->role === 'psikolog') {
+                    Psikolog::create([
+                        'user_id' => $user->id,
+                        'str_number' => $request->str_number,
+                        'specialization' => $request->specialization,
+                        'experience_years' => $request->experience_years,
+                        'consultation_fee' => $request->consultation_fee,
+                        'verification_status' => 'pending',
+                    ]);
+                }
+
+                return $user;
+            });
 
             $token = $user->createToken('api_token')->plainTextToken;
 
@@ -111,7 +129,10 @@ class AuthController extends ApiController
      */
     public function logout(Request $request): JsonResponse
     {
-        $request->user()->currentAccessToken()->delete();
+        $token = $request->user()?->currentAccessToken();
+        if ($token instanceof PersonalAccessToken) {
+            $token->delete();
+        }
 
         return $this->success(null, 'Logout berhasil.');
     }
@@ -126,21 +147,56 @@ class AuthController extends ApiController
 
             $request->validate([
                 'name' => 'sometimes|string|max:255',
+                'email' => ['sometimes', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
                 'phone' => 'nullable|string|max:20',
                 'address' => 'nullable|string',
-                'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+                'photo' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:5120',
             ]);
 
             if ($request->hasFile('photo')) {
-                $photoPath = $request->file('photo')->store('profiles', 'public');
+                if (
+                    $user->photo
+                    && !str_starts_with($user->photo, 'http://')
+                    && !str_starts_with($user->photo, 'https://')
+                    && !str_starts_with(ltrim($user->photo, '/'), 'images/')
+                    && Storage::disk('public')->exists($user->photo)
+                ) {
+                    Storage::disk('public')->delete($user->photo);
+                }
+                $photoPath = $request->file('photo')->store('profile-photos', 'public');
                 $user->photo = $photoPath;
             }
 
-            $user->fill($request->only(['name', 'phone', 'address']));
+            $user->fill($request->only(['name', 'email', 'phone', 'address']));
             $user->save();
 
-            return $this->success($user, 'Profil berhasil diperbarui.');
+            return $this->success($user->fresh()->load('psikolog'), 'Profil berhasil diperbarui.');
 
+        } catch (ValidationException $e) {
+            return $this->error('Validasi gagal.', 422, $e->errors());
+        }
+    }
+
+    /**
+     * Change authenticated user password.
+     */
+    public function changePassword(Request $request): JsonResponse
+    {
+        try {
+            $request->validate([
+                'current_password' => 'required|string',
+                'password' => ['required', 'confirmed', Password::min(8)],
+            ]);
+
+            $user = $request->user();
+            if (!Hash::check($request->current_password, $user->password)) {
+                return $this->error('Password saat ini tidak sesuai.', 422);
+            }
+
+            $user->password = Hash::make($request->password);
+            $user->save();
+
+            return $this->success(null, 'Password berhasil diubah.');
         } catch (ValidationException $e) {
             return $this->error('Validasi gagal.', 422, $e->errors());
         }
@@ -153,16 +209,19 @@ class AuthController extends ApiController
     {
         try {
             $request->validate([
-                'email' => 'required|email|exists:users,email',
+                'email' => 'required|email',
             ]);
 
-            // TODO: Implement actual password reset email
-            // For now, just return success message
+            try {
+                PasswordBroker::sendResetLink($request->only('email'));
+            } catch (\Throwable $e) {
+                Log::warning('API password reset link dispatch failed: ' . $e->getMessage());
+            }
 
-            return $this->success(null, 'Link reset password telah dikirim ke email Anda.');
+            return $this->success(null, 'Jika email terdaftar, instruksi reset password telah diproses.');
 
         } catch (ValidationException $e) {
-            return $this->error('Email tidak ditemukan.', 404);
+            return $this->error('Format email tidak valid.', 422, $e->errors());
         }
     }
 }

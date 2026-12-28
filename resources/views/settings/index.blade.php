@@ -4,15 +4,7 @@
 @section('page-title', 'Pengaturan Akun')
 
 @section('sidebar')
-    @if(auth()->user()->role === 'user')
-        @include('user.partials.sidebar')
-    @elseif(auth()->user()->role === 'psikolog')
-        @include('psikolog.partials.sidebar')
-    @elseif(auth()->user()->role === 'admin')
-        @include('admin.partials.sidebar')
-    @elseif(auth()->user()->role === 'pemerintah')
-        @include('pemerintah.partials.sidebar')
-    @endif
+    @include('partials.role-sidebar')
 @endsection
 
 @section('content')
@@ -27,8 +19,9 @@
                 <div class="position-relative d-inline-block mb-3">
                     <img src="{{ $user->photo_url }}"
                          alt="{{ $user->name }}"
-                         class="rounded-circle"
-                         style="width: 150px; height: 150px; object-fit: cover; border: 4px solid var(--primary-color);"
+                         class="rounded-circle d-block"
+                         style="width: 150px; height: 150px; min-width: 150px; min-height: 150px; object-fit: cover; border: 4px solid var(--primary-color);"
+                         onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.svg') }}';"
                          id="profilePhotoPreview">
                     <label for="photoInput"
                            class="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center"
@@ -269,7 +262,9 @@ let originalPhotoSrc = '';
 function previewPhoto(input) {
     if (input.files && input.files[0]) {
         const reader = new FileReader();
-        originalPhotoSrc = document.getElementById('profilePhotoPreview').src;
+        if (!originalPhotoSrc) {
+            originalPhotoSrc = document.getElementById('profilePhotoPreview').src;
+        }
 
         reader.onload = function(e) {
             document.getElementById('profilePhotoPreview').src = e.target.result;
