@@ -25,11 +25,11 @@
             <div class="card mb-4">
                 <div class="card-body">
                     <form action="{{ route('forum.index') }}" method="GET" class="row g-2 align-items-center">
-                        <div class="col-md-6">
+                        <div class="{{ !empty($canSeeTriage) ? 'col-md-6' : 'col-md-6' }}">
                             <input type="text" name="search" class="form-control" placeholder="Cari topik..."
                                    value="{{ request('search') }}">
                         </div>
-                        <div class="col-md-4">
+                        <div class="{{ !empty($canSeeTriage) ? 'col-md-6' : 'col-md-4' }}">
                             <select name="category" class="form-select">
                                 <option value="">Semua Kategori</option>
                                 @foreach($categories as $category)
@@ -39,11 +39,35 @@
                                 @endforeach
                             </select>
                         </div>
+                        @if(!empty($canSeeTriage))
+                        <div class="col-md-5">
+                            <select name="sentiment" class="form-select">
+                                <option value="">Semua Prioritas</option>
+                                @foreach($sentimentClasses as $sentiment)
+                                <option value="{{ $sentiment }}" {{ request('sentiment') == $sentiment ? 'selected' : '' }}>
+                                    {{ $sentiment }}
+                                </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <select name="sort" class="form-select">
+                                <option value="">Terbaru</option>
+                                <option value="urgent" {{ request('sort') == 'urgent' ? 'selected' : '' }}>Prioritas Tertinggi</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-outline-primary w-100" title="Cari &amp; Saring">
+                                <i class="fas fa-search me-1"></i>Cari
+                            </button>
+                        </div>
+                        @else
                         <div class="col-md-2">
                             <button type="submit" class="btn btn-outline-primary w-100" title="Cari Topik">
                                 <i class="fas fa-search me-1"></i>Cari
                             </button>
                         </div>
+                        @endif
                     </form>
                 </div>
             </div>
@@ -57,6 +81,9 @@
                         <div class="d-flex justify-content-between align-items-center gap-2">
                             <div>
                                 <span class="badge bg-primary me-1">Pinned</span>
+                                @if(!empty($canSeeTriage))
+                                    {!! $topic->sentiment_badge !!}
+                                @endif
                                 <a href="{{ route('forum.topic', $topic) }}" class="text-decoration-none text-dark fw-semibold ms-1 stretched-link article-card-title">
                                     {{ $topic->title }}
                                 </a>
@@ -78,8 +105,9 @@
                         @foreach($topics as $topic)
                         <div class="p-3 border-bottom {{ $topic->is_closed ? 'bg-light' : '' }}">
                             <div class="d-flex">
-                                <img src="{{ $topic->user->photo_url }}" alt="" class="rounded-circle me-3"
-                                     style="width: 48px; height: 48px; object-fit: cover;">
+                                <img src="{{ $topic->is_anonymous ? asset('images/default-avatar.svg') : ($topic->user->photo_url ?? asset('images/default-avatar.svg')) }}" alt="" class="rounded-circle flex-shrink-0 me-3"
+                                     style="width: 48px; height: 48px; object-fit: cover;"
+                                     onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.svg') }}';">
                                 <div class="flex-grow-1">
                                 <div class="d-flex justify-content-between align-items-start gap-2">
                                     <div class="flex-grow-1 min-w-0">
@@ -101,6 +129,9 @@
                                         </div>
                                         <div class="d-flex flex-wrap gap-1 justify-content-end">
                                             <span class="badge bg-secondary">{{ $topic->category }}</span>
+                                            @if(!empty($canSeeTriage))
+                                                {!! $topic->sentiment_badge !!}
+                                            @endif
                                         </div>
                                     </div>
                                     <p class="text-muted small mb-2 mt-2">{{ Str::limit($topic->description, 150) }}</p>
@@ -174,8 +205,9 @@
                 <div class="card-body">
                     @foreach($topContributors as $contributor)
                     <div class="d-flex align-items-center mb-3">
-                        <img src="{{ $contributor->photo_url }}" alt="" class="rounded-circle me-2"
-                             style="width: 32px; height: 32px; object-fit: cover;">
+                        <img src="{{ $contributor->photo_url ?? asset('images/default-avatar.svg') }}" alt="" class="rounded-circle flex-shrink-0 me-2"
+                             style="width: 32px; height: 32px; object-fit: cover;"
+                             onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.svg') }}';">
                         <div>
                             <p class="mb-0 small fw-bold">{{ $contributor->name }}</p>
                             <small class="text-muted">{{ $contributor->posts_count }} posts</small>

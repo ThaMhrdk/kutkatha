@@ -5,11 +5,26 @@
 <a href="{{ route('admin.psikolog.index') }}" class="nav-link {{ request()->routeIs('admin.psikolog.*') ? 'active' : '' }}">
     <i class="fas fa-user-check"></i> Verifikasi Psikolog
 </a>
+@if(\Illuminate\Support\Facades\Route::has('admin.users.index'))
+<a href="{{ route('admin.users.index') }}" class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+    <i class="fas fa-users-cog"></i> Kelola Pengguna
+</a>
+@endif
 
 <div class="nav-section mt-3">Manajemen</div>
+@if(\Illuminate\Support\Facades\Route::has('admin.article.index'))
+<a href="{{ route('admin.article.index') }}" class="nav-link {{ request()->routeIs('admin.article.*') ? 'active' : '' }}">
+    <i class="fas fa-newspaper"></i> Kelola Artikel
+</a>
+@endif
 <a href="{{ route('admin.forum.index') }}" class="nav-link {{ request()->routeIs('admin.forum.*') ? 'active' : '' }}">
     <i class="fas fa-comments"></i> Kelola Forum
 </a>
+@if(\Illuminate\Support\Facades\Route::has('admin.monitoring.index'))
+<a href="{{ route('admin.monitoring.index') }}" class="nav-link {{ request()->routeIs('admin.monitoring.*') ? 'active' : '' }}">
+    <i class="fas fa-thermometer-half"></i> Monitoring IoT
+</a>
+@endif
 <a href="{{ route('admin.report.index') }}" class="nav-link {{ request()->routeIs('admin.report.*') ? 'active' : '' }}">
     <i class="fas fa-chart-bar"></i> Laporan
 </a>

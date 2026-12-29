@@ -27,6 +27,16 @@ class Feedback extends Model
         'is_anonymous' => 'boolean',
     ];
 
+    protected static function booted(): void
+    {
+        $syncPsikologRating = function (self $feedback): void {
+            $feedback->consultation?->booking?->schedule?->psikolog?->recalculateRatingStats();
+        };
+
+        static::saved($syncPsikologRating);
+        static::deleted($syncPsikologRating);
+    }
+
     // Relationships
     public function consultation()
     {

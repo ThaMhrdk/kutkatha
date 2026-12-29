@@ -130,7 +130,7 @@
             </div>
             <div class="col-md-6 text-md-end">
                 @if($report->sent_at)
-                <p class="mb-0"><i class="fas fa-paper-plane me-2"></i>Dikirim: {{ $report->sent_at->format('d M Y H:i') }}</p>
+                <p class="mb-0"><i class="fas fa-paper-plane me-2"></i>Dikirim: {{ $report->sent_at?->format('d M Y H:i') ?? '-' }}</p>
                 @endif
             </div>
         </div>

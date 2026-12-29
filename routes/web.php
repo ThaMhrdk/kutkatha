@@ -5,6 +5,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\ForumController;
 use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
 use App\Http\Controllers\User\PsikologController as UserPsikologController;
@@ -19,6 +20,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\PsikologVerificationController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ForumManagementController;
+use App\Http\Controllers\Pemerintah\CampaignController;
 use App\Http\Controllers\Pemerintah\DashboardController as PemerintahDashboardController;
 
 /*
@@ -29,6 +31,7 @@ use App\Http\Controllers\Pemerintah\DashboardController as PemerintahDashboardCo
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::redirect('/home', '/');
+Route::get('/download/mobile', [HomeController::class, 'downloadMobileApp'])->name('mobile.download');
 Route::get('/about', [HomeController::class, 'about'])->name('about');
 Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
 Route::post('/contact', [HomeController::class, 'sendContact'])->name('contact.send');
@@ -40,6 +43,11 @@ Route::get('/articles/{article:slug}', [ArticleController::class, 'show'])->name
 // Public Campaigns
 Route::get('/campaigns', [HomeController::class, 'campaigns'])->name('campaigns.public');
 Route::get('/campaigns/{campaign:slug}', [HomeController::class, 'campaignShow'])->name('campaigns.public.show');
+
+// Fallback route for public storage assets when public/storage symlink is absent
+Route::get('/storage/{path}', \App\Http\Controllers\StorageAssetController::class)
+    ->where('path', '.*')
+    ->name('storage.fallback');
 
 /*
 |--------------------------------------------------------------------------
@@ -59,7 +67,22 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
-Route::get('/dashboard', [AuthController::class, 'redirectToDashboard'])->middleware('auth')->name('dashboard');
+Route::get('/dashboard', [AuthController::class, 'redirectToDashboard'])->middleware(['auth', 'active'])->name('dashboard');
+
+/*
+|--------------------------------------------------------------------------
+| Private Document Routes (Authenticated & Authorized)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'active'])->prefix('private')->name('private.')->group(function () {
+    Route::get('/psikolog/{psikolog}/document/{type}', [\App\Http\Controllers\PrivateDocumentController::class, 'psikologDocument'])
+        ->where('type', 'str|certificate')
+        ->name('psikolog.document');
+    Route::get('/payments/{payment}/proof', [\App\Http\Controllers\PrivateDocumentController::class, 'paymentProof'])
+        ->name('payment.proof');
+    Route::get('/chat-messages/{chatMessage}/attachment', [\App\Http\Controllers\PrivateDocumentController::class, 'chatAttachment'])
+        ->name('chat.attachment');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -67,7 +90,7 @@ Route::get('/dashboard', [AuthController::class, 'redirectToDashboard'])->middle
 |--------------------------------------------------------------------------
 */
 
-Route::middleware('auth')->prefix('settings')->name('settings.')->group(function () {
+Route::middleware(['auth', 'active'])->prefix('settings')->name('settings.')->group(function () {
     Route::get('/', [SettingsController::class, 'index'])->name('index');
     Route::put('/profile', [SettingsController::class, 'updateProfile'])->name('profile');
     Route::put('/photo', [SettingsController::class, 'updatePhoto'])->name('photo');
@@ -79,11 +102,23 @@ Route::middleware('auth')->prefix('settings')->name('settings.')->group(function
 
 /*
 |--------------------------------------------------------------------------
+| Notifications Routes (All Authenticated Users)
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'active'])->prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::post('/read-all', [NotificationController::class, 'markAllRead'])->name('read-all');
+    Route::post('/{id}/read', [NotificationController::class, 'markAsRead'])->name('read');
+});
+
+/*
+|--------------------------------------------------------------------------
 | Forum Routes (Requires Authentication)
 |--------------------------------------------------------------------------
 */
 
-Route::middleware('auth')->prefix('forum')->name('forum.')->group(function () {
+Route::middleware(['auth', 'active'])->prefix('forum')->name('forum.')->group(function () {
     Route::get('/', [ForumController::class, 'index'])->name('index');
     Route::get('/create', [ForumController::class, 'create'])->name('create');
     Route::post('/store', [ForumController::class, 'store'])->name('store');
@@ -100,7 +135,7 @@ Route::middleware('auth')->prefix('forum')->name('forum.')->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:user'])->prefix('user')->name('user.')->group(function () {
+Route::middleware(['auth', 'active', 'role:user'])->prefix('user')->name('user.')->group(function () {
     Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
 
     // Psikolog browsing
@@ -117,6 +152,7 @@ Route::middleware(['auth', 'role:user'])->prefix('user')->name('user.')->group(f
     Route::get('/booking/{booking}/payment', [UserBookingController::class, 'payment'])->name('booking.payment');
     Route::post('/booking/{booking}/payment', [UserBookingController::class, 'processPayment'])->name('booking.process-payment');
     Route::post('/booking/{booking}/cancel', [UserBookingController::class, 'cancel'])->name('booking.cancel');
+    Route::post('/booking/{booking}/reschedule', [UserBookingController::class, 'reschedule'])->name('booking.reschedule');
 
     // Consultation
     Route::get('/consultation', [UserConsultationController::class, 'index'])->name('consultation.index');
@@ -133,7 +169,7 @@ Route::middleware(['auth', 'role:user'])->prefix('user')->name('user.')->group(f
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:psikolog'])->prefix('psikolog')->name('psikolog.')->group(function () {
+Route::middleware(['auth', 'active', 'role:psikolog'])->prefix('psikolog')->name('psikolog.')->group(function () {
     Route::get('/dashboard', [PsikologDashboardController::class, 'index'])->name('dashboard');
 
     // Schedule
@@ -173,7 +209,7 @@ Route::middleware(['auth', 'role:psikolog'])->prefix('psikolog')->name('psikolog
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     // Psikolog Verification
@@ -189,14 +225,25 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/report/{report}', [ReportController::class, 'show'])->name('report.show');
     Route::post('/report/{report}/send', [ReportController::class, 'send'])->name('report.send');
 
-    // Forum Management
+    // Forum Management & Audit Log
     Route::get('/forum', [ForumManagementController::class, 'index'])->name('forum.index');
     Route::get('/forum/posts', [ForumManagementController::class, 'posts'])->name('forum.posts');
+    Route::post('/forum/topic/{topic}/pin', [ForumManagementController::class, 'togglePin'])->name('forum.toggle-pin');
+    Route::post('/forum/topic/{topic}/close', [ForumManagementController::class, 'toggleClose'])->name('forum.toggle-close');
+    Route::post('/forum/topic/{topic}/toggle-pin', [ForumManagementController::class, 'togglePin']);
+    Route::post('/forum/topic/{topic}/toggle-close', [ForumManagementController::class, 'toggleClose']);
+    Route::post('/forum/topic/{topic}/reclassify', [ForumManagementController::class, 'reclassifyTopic'])->name('forum.reclassify');
     Route::delete('/forum/topic/{topic}', [ForumManagementController::class, 'deleteTopic'])->name('forum.delete-topic');
     Route::delete('/forum/post/{post}', [ForumManagementController::class, 'deletePost'])->name('forum.delete-post');
     Route::delete('/forum/comment/{comment}', [ForumManagementController::class, 'deleteComment'])->name('forum.delete-comment');
     Route::get('/forum/topic/create', [ForumManagementController::class, 'createTopic'])->name('forum.create-topic');
     Route::post('/forum/topic', [ForumManagementController::class, 'storeTopic'])->name('forum.store-topic');
+
+    // Article Moderation
+
+    // User Management
+
+    // IoT Environment Monitoring
 });
 
 /*
@@ -205,9 +252,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 |--------------------------------------------------------------------------
 */
 
-use App\Http\Controllers\Pemerintah\CampaignController;
-
-Route::middleware(['auth', 'role:pemerintah'])->prefix('pemerintah')->name('pemerintah.')->group(function () {
+Route::middleware(['auth', 'active', 'role:pemerintah'])->prefix('pemerintah')->name('pemerintah.')->group(function () {
     Route::get('/dashboard', [PemerintahDashboardController::class, 'index'])->name('dashboard');
     Route::get('/reports', [PemerintahDashboardController::class, 'reports'])->name('reports');
     Route::get('/report/{report}', [PemerintahDashboardController::class, 'showReport'])->name('report.show');
@@ -217,5 +262,7 @@ Route::middleware(['auth', 'role:pemerintah'])->prefix('pemerintah')->name('peme
     Route::resource('campaigns', CampaignController::class);
     Route::post('/campaigns/{campaign}/publish', [CampaignController::class, 'publish'])->name('campaigns.publish');
     Route::post('/campaigns/{campaign}/end', [CampaignController::class, 'end'])->name('campaigns.end');
+
+    // Monitoring Lingkungan
 });
 

@@ -61,14 +61,16 @@ class ModulAkunPencarianKnnTest extends TestCase
                         'consultation_fee',
                         'verification_status',
                         'average_rating',
-                        'user' => ['id', 'name', 'email'],
+                        'user' => ['id', 'name', 'role', 'photo', 'photo_url'],
                     ],
                 ],
                 'meta' => ['current_page', 'last_page', 'per_page', 'total'],
                 'links' => ['first', 'last', 'prev', 'next'],
             ])
             ->assertJsonPath('success', true)
-            ->assertJsonPath('meta.total', 5);
+            ->assertJsonPath('meta.total', 5)
+            ->assertJsonMissingPath('data.0.user.email')
+            ->assertJsonMissingPath('data.0.user.phone');
 
         // Endpoint baru KNN /api/psikologs/recommended
         $knnResponse = $this->getJson('/api/psikologs/recommended?specialization=Psikologi+Klinis&consultation_type=online&k=3');
@@ -79,9 +81,10 @@ class ModulAkunPencarianKnnTest extends TestCase
             ->assertJsonPath('data.recommendations.0.rank', 1)
             ->assertJsonPath('data.recommendations.0.distance', 0)
             ->assertJsonPath('data.recommendations.0.similarity_score', 100)
-            ->assertJsonPath('data.recommendations.0.psikolog.user.email', 'anantha@kutkatha.com')
+            ->assertJsonPath('data.recommendations.0.psikolog.user.name', 'Muhammad Anantha Mahardika, M.Psi')
             ->assertJsonPath('data.recommendations.1.distance', 0.35)
-            ->assertJsonPath('data.recommendations.1.psikolog.user.email', 'sari.klinis@kutkatha.com');
+            ->assertJsonPath('data.recommendations.1.psikolog.user.name', 'Dr. Sari Wijaya, M.Psi')
+            ->assertJsonMissingPath('data.recommendations.0.psikolog.user.email');
     }
 
     public function test_unverified_psychologist_returns_404_on_web_and_api_endpoints(): void

@@ -4,10 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class Psikolog extends Model
 {
     use HasFactory;
+
+    protected ?float $resolvedAverageRating = null;
 
     protected $fillable = [
         'user_id',
@@ -57,27 +60,58 @@ class Psikolog extends Model
         return $this->verification_status === 'pending';
     }
 
+    public function recalculateRatingStats(): void
+    {
+        if (!$this->exists) {
+            return;
+        }
+
+        $stats = DB::table('feedbacks')
+            ->join('consultations', 'consultations.id', '=', 'feedbacks.consultation_id')
+            ->join('bookings', 'bookings.id', '=', 'consultations.booking_id')
+            ->join('schedules', 'schedules.id', '=', 'bookings.schedule_id')
+            ->where('schedules.psikolog_id', $this->id)
+            ->selectRaw('COUNT(feedbacks.id) as total_reviews, AVG(feedbacks.rating) as average_rating')
+            ->first();
+
+        $totalReviews = (int) ($stats->total_reviews ?? 0);
+        $avgRating = $totalReviews > 0 ? round((float) $stats->average_rating, 1) : 0.0;
+
+        $this->resolvedAverageRating = $avgRating;
+        $this->forceFill([
+            'average_rating' => $avgRating,
+            'total_reviews' => $totalReviews,
+        ])->saveQuietly();
+    }
+
     public function getAverageRatingAttribute($value = null)
     {
-        $bookings = $this->schedules()
-            ->with('bookings.consultation.feedback')
-            ->get()
-            ->pluck('bookings')
-            ->flatten();
+        if ($this->resolvedAverageRating !== null) {
+            return $this->resolvedAverageRating;
+        }
 
-        $ratings = $bookings->map(function($booking) {
-            return $booking->consultation?->feedback?->rating;
-        })->filter();
+        if ($value !== null && (float) $value > 0 && (int) ($this->attributes['total_reviews'] ?? 0) > 0) {
+            return $this->resolvedAverageRating = round((float) $value, 1);
+        }
 
-        if ($ratings->count() > 0) {
-            return round($ratings->avg(), 1);
+        if ($this->exists) {
+            $avg = DB::table('feedbacks')
+                ->join('consultations', 'consultations.id', '=', 'feedbacks.consultation_id')
+                ->join('bookings', 'bookings.id', '=', 'consultations.booking_id')
+                ->join('schedules', 'schedules.id', '=', 'bookings.schedule_id')
+                ->where('schedules.psikolog_id', $this->id)
+                ->avg('feedbacks.rating');
+
+            if ($avg !== null) {
+                return $this->resolvedAverageRating = round((float) $avg, 1);
+            }
         }
 
         if ($value !== null && (float) $value > 0) {
-            return round((float) $value, 1);
+            return $this->resolvedAverageRating = round((float) $value, 1);
         }
 
-        return 0;
+        return $this->resolvedAverageRating = 0;
     }
 
     public function getTotalConsultationsAttribute()

@@ -50,7 +50,25 @@
     .text-white h6,
     .hero-section h1,
     .hero-section h2,
-    .hero-section h3 {
+    .hero-section h3,
+    .footer h1,
+    .footer h2,
+    .footer h3,
+    .footer h4,
+    .footer h5,
+    .footer h6,
+    .bg-primary-custom h1,
+    .bg-primary-custom h2,
+    .bg-primary-custom h3,
+    .bg-primary-custom h4,
+    .bg-primary-custom h5,
+    .bg-primary-custom h6,
+    .app-download-band h1,
+    .app-download-band h2,
+    .app-download-band h3,
+    .app-download-band h4,
+    .app-download-band h5,
+    .app-download-band h6 {
         color: #FFFFFF !important;
     }
 
@@ -338,6 +356,69 @@
         color: var(--primary-color) !important;
     }
 
+    .app-download-band {
+        background-color: #2F6677;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-mobile-download {
+        background-color: var(--secondary-color);
+        border: 1px solid var(--secondary-color);
+        color: #0F2933 !important;
+        font-weight: 600;
+        border-radius: 10px;
+        transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-mobile-download:hover,
+    .btn-mobile-download:focus,
+    .btn-mobile-download:active {
+        background-color: #5CA693 !important;
+        border-color: #5CA693 !important;
+        color: #091D24 !important;
+        transform: translateY(-1px);
+    }
+
+    .mobile-preview-card {
+        background-color: rgba(255, 255, 255, 0.10);
+        border: 1px solid rgba(255, 255, 255, 0.20);
+        border-radius: 16px;
+        backdrop-filter: blur(6px);
+    }
+
+    .mobile-feature-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background-color: rgba(255, 255, 255, 0.14);
+        color: #FFFFFF;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .mobile-step-badge {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background-color: var(--primary-soft);
+        color: var(--primary-hover);
+        font-weight: 700;
+        font-size: 0.82rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .footer a.footer-link:hover {
+        opacity: 1 !important;
+        color: #FFFFFF !important;
+        text-decoration: underline !important;
+    }
+
     [data-theme="dark"] {
         --bs-body-color: #E2E8F0;
         --bs-heading-color: #F8FAFC;
@@ -607,5 +688,10 @@
     [data-theme="dark"] code {
         color: #93D5E6;
         background-color: #253348;
+    }
+
+    [data-theme="dark"] .mobile-step-badge {
+        background-color: #253348;
+        color: #7AC4D6;
     }
 </style>

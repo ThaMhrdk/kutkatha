@@ -157,22 +157,42 @@
     </div>
 
     <div class="col-lg-4">
-        <div class="card mb-4 border-primary border-opacity-25" style="border-top: 3px solid var(--primary-color);" id="dashboard-knn-card">
+        @if(isset($recommendation) && $recommendation['articles']->count() > 0)
+        <div class="card mb-4 border-primary border-opacity-25" style="border-top: 3px solid var(--primary-color);" id="dashboard-recommended-articles">
             <div class="card-header bg-white py-3">
-                <h5 class="mb-1 fw-bold">
-                    <i class="fas fa-sliders-h text-primary-custom me-2"></i>Rekomendasi Psikolog (KNN)
-                </h5>
-                <small class="text-muted d-block lh-sm">Temukan psikolog paling sesuai dengan preferensi spesialisasi &amp; metode konsultasi Anda.</small>
+                <h4 class="mb-1 fw-bold" style="font-size: 1.18rem; letter-spacing: -0.01em;">
+                    Rekomendasi Artikel Untuk Anda
+                </h4>
+                <small class="text-muted d-block lh-sm">{{ $recommendation['reason'] }}</small>
             </div>
             <div class="card-body">
-                <p class="small text-muted mb-3">
-                    Sistem menghitung kedekatan profil psikolog menggunakan metode <strong>K-Nearest Neighbors (KNN)</strong> agar pemilihan jadwal lebih tepat.
-                </p>
-                <a href="{{ route('user.psikolog.index') }}" class="btn btn-primary btn-sm w-100">
-                    <i class="fas fa-user-check me-2"></i>Cari &amp; Rekomendasikan Psikolog
+                @foreach($recommendation['articles'] as $recArticle)
+                <div class="d-flex align-items-start position-relative article-row-clickable rounded-3 p-2 mb-2 border-bottom">
+                    @if($recArticle->featured_image)
+                    <img src="{{ $recArticle->image_url }}" alt="{{ $recArticle->title }}" class="rounded me-3 flex-shrink-0"
+                         style="width: 60px; height: 60px; object-fit: cover;">
+                    @else
+                    <div class="rounded article-placeholder me-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                         style="width: 60px; height: 60px;">
+                        <i class="fas fa-newspaper text-primary-custom opacity-75"></i>
+                    </div>
+                    @endif
+                    <div class="flex-grow-1 min-w-0">
+                        <span class="badge bg-secondary mb-1">{{ $recArticle->category }}</span>
+                        <h6 class="mb-1 fw-semibold">
+                            <a href="{{ route('articles.show', $recArticle->slug) }}" class="text-decoration-none text-dark stretched-link article-card-title">
+                                {{ Str::limit($recArticle->title, 48) }}
+                            </a>
+                        </h6>
+                    </div>
+                </div>
+                @endforeach
+                <a href="{{ route('articles.index') }}" class="btn btn-primary btn-sm w-100 mt-2">
+                    Jelajahi Rekomendasi Artikel
                 </a>
             </div>
         </div>
+        @endif
 
         <div class="card">
             <div class="card-header bg-white">

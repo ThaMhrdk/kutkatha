@@ -88,9 +88,9 @@
                         <span class="fw-semibold">{{ $schedule->consultation_type_name }}</span>
                     </div>
                     @if($schedule->location)
-                    <div class="d-flex justify-content-between mb-2">
+                    <div class="d-flex justify-content-between gap-3 mb-2">
                         <span class="text-muted">Lokasi</span>
-                        <span class="fw-semibold">{{ $schedule->location }}</span>
+                        <span class="fw-semibold text-end">{{ $schedule->location }}</span>
                     </div>
                     @endif
                 </div>

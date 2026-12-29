@@ -17,6 +17,43 @@
             <h2 class="mb-4">Artikel Kesehatan Mental</h2>
             @endguest
 
+            @if(isset($recommendation) && $recommendation['articles']->count() > 0)
+            <div class="card border-primary border-opacity-25 shadow-sm mb-4" style="border-top: 3px solid var(--primary-color);" id="recommended-articles-section">
+                <div class="card-header bg-primary-light py-3">
+                    <h4 class="mb-1 fw-bold" style="font-size: 1.22rem;">
+                        Rekomendasi Artikel Untuk Anda
+                    </h4>
+                    <small class="text-muted fw-medium d-block">{{ $recommendation['reason'] }}</small>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        @foreach($recommendation['articles'] as $recArticle)
+                        <div class="col-md-4">
+                            <div class="card h-100 border position-relative article-card-clickable">
+                                <div class="card-body d-flex flex-column">
+                                    <div class="mb-2">
+                                        <span class="badge bg-secondary">{{ $recArticle->category }}</span>
+                                    </div>
+                                    <h6 class="card-title article-card-title fw-semibold">
+                                        <a href="{{ route('articles.show', $recArticle) }}" class="text-decoration-none text-dark stretched-link article-card-title">
+                                            {{ Str::limit($recArticle->title, 55) }}
+                                        </a>
+                                    </h6>
+                                    <p class="card-text text-muted small flex-grow-1 mb-2">
+                                        {{ Str::limit($recArticle->excerpt, 80) }}
+                                    </p>
+                                    <small class="text-muted">
+                                        <i class="fas fa-eye me-1"></i>{{ $recArticle->views_count }} views
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+            @endif
+
             <h4 class="mb-3">Semua Artikel Kesehatan Mental</h4>
 
             <div class="card mb-4">

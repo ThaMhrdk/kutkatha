@@ -33,7 +33,7 @@ class RecommendationService
      *
      * @var array<int, string>
      */
-    private const ACTIVE_BOOKING_STATUSES = ['pending', 'confirmed', 'rescheduled'];
+    private const ACTIVE_BOOKING_STATUSES = ['pending', 'confirmed', 'rescheduled', 'completed'];
 
     private int $k;
     private float $specializationWeight;

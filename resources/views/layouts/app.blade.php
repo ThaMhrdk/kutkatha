@@ -20,6 +20,24 @@
 
     @include('partials.theme-tokens')
 
+    <script>
+        (function () {
+            const defaultAvatar = @json(asset('images/default-avatar.svg'));
+            const defaultArticle = @json(asset('images/default-article.svg'));
+            document.addEventListener('error', function (e) {
+                const el = e.target;
+                if (!el || el.tagName !== 'IMG' || el.dataset.fbApplied) return;
+                el.dataset.fbApplied = '1';
+                const src = el.getAttribute('src') || '';
+                if (el.classList.contains('rounded-circle') || src.includes('profile-photos') || src.includes('profiles')) {
+                    el.src = defaultAvatar;
+                } else if (src.includes('/storage/') || src.includes('/images/articles/')) {
+                    el.src = defaultArticle;
+                }
+            }, true);
+        })();
+    </script>
+
     <style>
         html,
         body {
@@ -157,7 +175,7 @@
                                 @elseif(Auth::user()->isAdmin())
                                     <li><a class="dropdown-item" href="{{ route('admin.dashboard') }}"><i class="fas fa-tachometer-alt me-2"></i>Dashboard Admin</a></li>
                                     <li><a class="dropdown-item" href="{{ route('admin.psikolog.index') }}"><i class="fas fa-user-check me-2"></i>Verifikasi Psikolog</a></li>
-                                    <li><a class="dropdown-item" href="{{ route('admin.forum.index') }}"><i class="fas fa-comments me-2"></i>Kelola Forum</a></li>
+                                    <li><a class="dropdown-item" href="{{ (\Illuminate\Support\Facades\Route::has('admin.article.index') ? route('admin.article.index') : '#') }}"><i class="fas fa-newspaper me-2"></i>Kelola Artikel</a></li>
                                 @elseif(Auth::user()->isPemerintah())
                                     <li><a class="dropdown-item" href="{{ route('pemerintah.dashboard') }}"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
                                     <li><a class="dropdown-item" href="{{ route('pemerintah.reports') }}"><i class="fas fa-chart-bar me-2"></i>Laporan</a></li>
@@ -219,44 +237,45 @@
         <div class="container">
             <div class="row">
                 <div class="col-lg-4 mb-4">
-                    <h5 class="mb-3"><i class="fas fa-brain me-2"></i>Kutkatha</h5>
+                    <h5 class="mb-3 text-white fw-bold"><i class="fas fa-brain me-2"></i>Kutkatha</h5>
                     <p class="text-light opacity-75">
                         Platform digital layanan psikologis untuk masyarakat Kutai Kartanegara.
                         Meningkatkan kesadaran kesehatan mental dan mempermudah akses bantuan psikolog profesional.
                     </p>
                 </div>
                 <div class="col-lg-2 mb-4">
-                    <h6 class="mb-3">Layanan</h6>
+                    <h6 class="mb-3 text-white fw-semibold">Layanan</h6>
                     <ul class="list-unstyled">
                         @php
                             $serviceHref = auth()->check()
                                 ? (auth()->user()->isUser() ? route('user.psikolog.index') : route('dashboard'))
                                 : route('login');
                         @endphp
-                        <li><a href="{{ $serviceHref }}" class="text-light opacity-75 text-decoration-none">Konsultasi Online</a></li>
-                        <li><a href="{{ $serviceHref }}" class="text-light opacity-75 text-decoration-none">Konsultasi Offline</a></li>
-                        <li><a href="{{ $serviceHref }}" class="text-light opacity-75 text-decoration-none">Chat Konseling</a></li>
+                        <li><a href="{{ $serviceHref }}" class="text-light opacity-75 text-decoration-none footer-link">Konsultasi Online</a></li>
+                        <li><a href="{{ $serviceHref }}" class="text-light opacity-75 text-decoration-none footer-link">Konsultasi Offline</a></li>
+                        <li><a href="{{ $serviceHref }}" class="text-light opacity-75 text-decoration-none footer-link">Chat Konseling</a></li>
                     </ul>
                 </div>
                 <div class="col-lg-2 mb-4">
-                    <h6 class="mb-3">Tautan</h6>
+                    <h6 class="mb-3 text-white fw-semibold">Tautan</h6>
                     <ul class="list-unstyled">
-                        <li><a href="{{ route('articles.index') }}" class="text-light opacity-75 text-decoration-none">Artikel</a></li>
-                        <li><a href="{{ route('about') }}" class="text-light opacity-75 text-decoration-none">Tentang Kami</a></li>
-                        <li><a href="{{ route('contact') }}" class="text-light opacity-75 text-decoration-none">Kontak</a></li>
+                        <li><a href="{{ route('articles.index') }}" class="text-light opacity-75 text-decoration-none footer-link">Artikel</a></li>
+                        <li><a href="{{ route('about') }}" class="text-light opacity-75 text-decoration-none footer-link">Tentang Kami</a></li>
+                        <li><a href="{{ route('contact') }}" class="text-light opacity-75 text-decoration-none footer-link">Kontak</a></li>
+                        <li><a href="{{ route('mobile.download') }}" class="text-light opacity-75 text-decoration-none footer-link"><i class="fab fa-android me-1"></i>Aplikasi Android</a></li>
                     </ul>
                 </div>
                 <div class="col-lg-4 mb-4">
-                    <h6 class="mb-3">Kontak</h6>
+                    <h6 class="mb-3 text-white fw-semibold">Kontak</h6>
                     <ul class="list-unstyled text-light opacity-75">
                         <li><i class="fas fa-map-marker-alt me-2"></i>Tenggarong, Kutai Kartanegara</li>
                         <li><i class="fas fa-phone me-2"></i>(0541) 123-4567</li>
                         <li><i class="fas fa-envelope me-2"></i>info@kutkatha.id</li>
                     </ul>
-                    <div class="mt-3">
-                        <a href="#" class="text-light me-3"><i class="fab fa-facebook fa-lg"></i></a>
-                        <a href="#" class="text-light me-3"><i class="fab fa-instagram fa-lg"></i></a>
-                        <a href="#" class="text-light me-3"><i class="fab fa-twitter fa-lg"></i></a>
+                    <div class="mt-3 d-flex align-items-center gap-3">
+                        <a href="mailto:info@kutkatha.id" class="text-light opacity-75 footer-link" title="Email Resmi Kutkatha" aria-label="Email Resmi Kutkatha"><i class="fas fa-envelope fa-lg"></i></a>
+                        <a href="{{ route('contact') }}" class="text-light opacity-75 footer-link" title="Halaman Kontak Kutkatha" aria-label="Halaman Kontak Kutkatha"><i class="fas fa-headset fa-lg"></i></a>
+                        <a href="{{ route('mobile.download') }}" class="text-light opacity-75 footer-link" title="Unduh Aplikasi Android Kutkatha" aria-label="Unduh Aplikasi Android Kutkatha"><i class="fab fa-android fa-lg"></i></a>
                     </div>
                 </div>
             </div>

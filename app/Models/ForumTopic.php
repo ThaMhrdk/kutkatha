@@ -15,6 +15,7 @@ class ForumTopic extends Model
         'slug',
         'category',
         'description',
+        'sentiment_label',
         'is_anonymous',
         'is_pinned',
         'is_closed',
@@ -49,6 +50,11 @@ class ForumTopic extends Model
 
     public function getAuthorNameAttribute()
     {
-        return $this->is_anonymous ? 'Anonim' : $this->user->name;
+        return $this->is_anonymous ? 'Anonim' : ($this->user?->name ?? 'Pengguna');
+    }
+
+    public function getSentimentBadgeAttribute(): string
+    {
+        return '';
     }
 }

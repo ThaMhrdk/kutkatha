@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Password as PasswordBroker;
 use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
@@ -26,19 +28,17 @@ class AuthController extends Controller
         ]);
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate();
-
-            $user = Auth::user();
-
-            if (!$user->is_active) {
+            if (!Auth::user()->is_active) {
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
 
                 return back()->withErrors([
-                    'email' => 'Akun Anda tidak aktif. Silakan hubungi admin.',
+                    'email' => 'Akun Anda sedang dinonaktifkan oleh administrator.',
                 ])->onlyInput('email');
             }
+
+            $request->session()->regenerate();
 
             return $this->redirectToDashboard();
         }
@@ -80,7 +80,7 @@ class AuthController extends Controller
             'role' => 'required|in:user,psikolog',
         ];
 
-        if ($request->input('role') === 'psikolog') {
+        if ($request->role === 'psikolog') {
             $rules = array_merge($rules, [
                 'str_number' => 'required|string|unique:psikologs',
                 'specialization' => 'required|string',
@@ -90,36 +90,35 @@ class AuthController extends Controller
             ]);
         }
 
-        $validated = $request->validate($rules);
+        $request->validate($rules);
 
-        $user = DB::transaction(function () use ($request, $validated): User {
-            $user = User::create([
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'password' => Hash::make($validated['password']),
-                'phone' => $validated['phone'] ?? null,
-                'role' => $validated['role'],
+        $certificatePath = null;
+        if ($request->role === 'psikolog' && $request->hasFile('certificate_file')) {
+            $certificatePath = $request->file('certificate_file')->store('certificates', 'local');
+        }
+
+        $user = DB::transaction(function () use ($request, $certificatePath) {
+            $createdUser = User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'phone' => $request->phone,
+                'role' => $request->role,
             ]);
 
-            // Jika register sebagai psikolog, buat record psikolog secara atomik
-            if ($validated['role'] === 'psikolog') {
-                $certificatePath = null;
-                if ($request->hasFile('certificate_file')) {
-                    $certificatePath = $request->file('certificate_file')->store('certificates', 'public');
-                }
-
+            if ($request->role === 'psikolog') {
                 Psikolog::create([
-                    'user_id' => $user->id,
-                    'str_number' => $validated['str_number'],
-                    'specialization' => $validated['specialization'],
-                    'experience_years' => $validated['experience_years'],
-                    'consultation_fee' => $validated['consultation_fee'],
+                    'user_id' => $createdUser->id,
+                    'str_number' => $request->str_number,
+                    'specialization' => $request->specialization,
+                    'experience_years' => $request->experience_years,
+                    'consultation_fee' => $request->consultation_fee,
                     'certificate_document' => $certificatePath,
                     'verification_status' => 'pending',
                 ]);
             }
 
-            return $user;
+            return $createdUser;
         });
 
         Auth::login($user);
@@ -148,11 +147,15 @@ class AuthController extends Controller
     public function sendResetLink(Request $request)
     {
         $request->validate([
-            'email' => 'required|email|exists:users,email',
+            'email' => 'required|email',
         ]);
 
-        // Untuk saat ini, tampilkan pesan sukses
-        // Implementasi email reset password bisa ditambahkan nanti
-        return back()->with('success', 'Link reset password telah dikirim ke email Anda.');
+        try {
+            PasswordBroker::sendResetLink($request->only('email'));
+        } catch (\Throwable $e) {
+            Log::warning('Password reset link dispatch failed: ' . $e->getMessage());
+        }
+
+        return back()->with('success', 'Jika email terdaftar, instruksi reset password telah diproses.');
     }
 }

@@ -32,7 +32,7 @@ class PsikologController extends Controller
                     ->where('is_available', true)
                     ->whereDate('date', '>=', now()->toDateString())
                     ->whereDoesntHave('bookings', function ($bookingQuery) {
-                        $bookingQuery->whereIn('status', ['pending', 'confirmed', 'rescheduled']);
+                        $bookingQuery->whereIn('status', ['pending', 'confirmed', 'rescheduled', 'completed']);
                     });
             });
         }
@@ -106,7 +106,7 @@ class PsikologController extends Controller
                 $q->whereDate('date', '>=', now()->toDateString())
                     ->where('is_available', true)
                     ->with(['bookings' => function ($bookingQuery) {
-                        $bookingQuery->whereIn('status', ['pending', 'confirmed', 'rescheduled']);
+                        $bookingQuery->whereIn('status', ['pending', 'confirmed', 'rescheduled', 'completed']);
                     }])
                     ->orderBy('date')
                     ->orderBy('start_time');
@@ -126,7 +126,7 @@ class PsikologController extends Controller
             ->whereDate('date', '>=', now()->toDateString())
             ->where('is_available', true)
             ->whereDoesntHave('bookings', function ($q) {
-                $q->whereIn('status', ['pending', 'confirmed', 'rescheduled']);
+                $q->whereIn('status', ['pending', 'confirmed', 'rescheduled', 'completed']);
             });
 
         if ($request->filled('type')) {

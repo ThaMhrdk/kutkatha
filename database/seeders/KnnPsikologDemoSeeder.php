@@ -72,7 +72,7 @@ class KnnPsikologDemoSeeder extends Seeder
             [
                 'name' => 'Dr. Sari Wijaya, M.Psi',
                 'email' => 'sari.klinis@kutkatha.com',
-                'str_number' => 'STR-PSI-2024004',
+                'str_number' => 'STR-PSI-2024006',
                 'specialization' => 'Psikologi Klinis',
                 'experience_years' => 6,
                 'consultation_fee' => 140000,

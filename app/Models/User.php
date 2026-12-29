@@ -28,6 +28,10 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    protected $appends = [
+        'photo_url',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -98,6 +102,19 @@ class User extends Authenticatable
 
     public function getPhotoUrlAttribute()
     {
-        return $this->photo ? asset('storage/' . $this->photo) : asset('images/default-avatar.svg');
+        if (empty($this->photo)) {
+            return asset('images/default-avatar.svg');
+        }
+
+        if (str_starts_with($this->photo, 'http://') || str_starts_with($this->photo, 'https://')) {
+            return $this->photo;
+        }
+
+        $normalized = ltrim($this->photo, '/');
+        if (str_starts_with($normalized, 'images/') || str_starts_with($normalized, 'storage/')) {
+            return asset($normalized);
+        }
+
+        return asset('storage/' . $normalized);
     }
 }
