@@ -5,18 +5,25 @@ namespace App\Http\Controllers\Api;
 use App\Models\Psikolog;
 use App\Notifications\PsikologVerifiedNotification;
 use App\Notifications\PsikologRejectedNotification;
+use App\Services\RecommendationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 class PsikologController extends ApiController
 {
+    public function __construct(
+        private readonly RecommendationService $recommendationService
+    ) {
+    }
+
     /**
      * Get list of verified psikologs.
      */
     public function index(Request $request): JsonResponse
     {
-        $query = Psikolog::with('user')
+        $query = Psikolog::with('user:id,name,role,photo')
             ->where('verification_status', 'verified');
 
         // Filter by specialization
@@ -43,7 +50,7 @@ class PsikologController extends ApiController
 
         // Sorting
         $sortBy = $request->get('sort_by', 'average_rating');
-        $sortOrder = $request->get('sort_order', 'desc');
+        $sortOrder = strtolower((string) $request->get('sort_order', 'desc')) === 'asc' ? 'asc' : 'desc';
 
         if ($sortBy === 'fee') {
             $query->orderBy('consultation_fee', $sortOrder);
@@ -53,9 +60,72 @@ class PsikologController extends ApiController
             $query->orderByDesc('average_rating');
         }
 
-        $psikologs = $query->paginate($request->get('per_page', 10));
+        $psikologs = $query->paginate($this->resolvePerPage($request, 10));
+        $psikologs->getCollection()->each(function (Psikolog $psikolog): void {
+            $this->sanitizePublicPsikolog($psikolog);
+        });
 
         return $this->paginated($psikologs, 'Daftar psikolog berhasil diambil.');
+    }
+
+    /**
+     * Get Top-K psychologist recommendations ranked using KNN weighted categorical distance.
+     */
+    public function recommended(Request $request): JsonResponse
+    {
+        try {
+            $validated = $request->validate([
+                'specialization' => 'nullable|string|max:120',
+                'consultation_type' => 'nullable|in:online,offline,chat',
+                'k' => 'nullable|integer|min:1|max:10',
+            ]);
+
+            $preferences = [
+                'specialization' => $validated['specialization'] ?? null,
+                'consultation_type' => $validated['consultation_type'] ?? null,
+                'k' => $validated['k'] ?? RecommendationService::DEFAULT_K,
+            ];
+
+            $encodedPreferences = $this->recommendationService->encodePreferences($preferences);
+            $totalCandidates = Psikolog::where('verification_status', 'verified')->count();
+            $recommendations = $this->recommendationService
+                ->getTopK($encodedPreferences, $encodedPreferences['k'])
+                ->map(function (array $item): array {
+                    if ($item['psikolog'] instanceof Psikolog) {
+                        $this->sanitizePublicPsikolog($item['psikolog']);
+                    }
+                    return [
+                        'rank' => $item['rank'],
+                        'distance' => $item['distance'],
+                        'similarity_score' => $item['similarity_score'],
+                        'match_label' => $item['match_label'],
+                        'matched_specialization' => $item['matched_specialization'],
+                        'matched_consultation_type' => $item['matched_consultation_type'],
+                        'match_reasons' => $item['match_reasons'],
+                        'available_consultation_types' => $item['available_consultation_types'],
+                        'available_slots_count' => $item['available_slots_count'],
+                        'psikolog' => $item['psikolog'],
+                    ];
+                })
+                ->values();
+
+            $metadata = $this->recommendationService->getModelMetadata();
+
+            return $this->success([
+                'algorithm' => $metadata['algorithm'],
+                'k' => $encodedPreferences['k'],
+                'preferences' => [
+                    'specialization' => $encodedPreferences['specialization'],
+                    'consultation_type' => $encodedPreferences['consultation_type'],
+                ],
+                'weights' => $encodedPreferences['active_weights'],
+                'default_weights' => $metadata['weights'],
+                'total_candidates' => $totalCandidates,
+                'recommendations' => $recommendations,
+            ], 'Rekomendasi psikolog KNN berhasil diambil.');
+        } catch (ValidationException $e) {
+            return $this->error('Validasi gagal.', 422, $e->errors());
+        }
     }
 
     /**
@@ -63,15 +133,23 @@ class PsikologController extends ApiController
      */
     public function show(Psikolog $psikolog): JsonResponse
     {
-        $psikolog->load(['user', 'schedules' => function ($q) {
-            $q->where('date', '>=', now()->toDateString())
+        if (!$psikolog->isVerified()) {
+            return $this->error('Psikolog tidak ditemukan atau belum terverifikasi.', 404);
+        }
+
+        $psikolog->load(['user:id,name,role,photo', 'schedules' => function ($q) {
+            $q->whereDate('date', '>=', now()->toDateString())
               ->where('is_available', true)
+              ->whereDoesntHave('bookings', function ($bookingQuery) {
+                  $bookingQuery->whereIn('status', ['pending', 'confirmed', 'rescheduled', 'completed']);
+              })
               ->orderBy('date')
               ->orderBy('start_time');
         }]);
 
         // Calculate stats
         $psikolog->total_consultations = $psikolog->getTotalConsultationsAttribute();
+        $this->sanitizePublicPsikolog($psikolog);
 
         return $this->success($psikolog, 'Detail psikolog berhasil diambil.');
     }
@@ -84,7 +162,7 @@ class PsikologController extends ApiController
         $psikologs = Psikolog::with('user')
             ->where('verification_status', 'pending')
             ->orderBy('created_at', 'desc')
-            ->paginate($request->get('per_page', 10));
+            ->paginate($this->resolvePerPage($request, 10));
 
         return $this->paginated($psikologs, 'Daftar psikolog pending berhasil diambil.');
     }
@@ -98,10 +176,12 @@ class PsikologController extends ApiController
             return $this->error('Psikolog sudah terverifikasi.', 400);
         }
 
+        $oldStatus = $psikolog->verification_status;
         $psikolog->update([
             'verification_status' => 'verified',
             'verified_at' => now(),
         ]);
+
 
         // Send notification email
         try {
@@ -124,9 +204,11 @@ class PsikologController extends ApiController
                 'reason' => 'required|string|min:10',
             ]);
 
+            $oldStatus = $psikolog->verification_status;
             $psikolog->update([
                 'verification_status' => 'rejected',
             ]);
+
 
             // Send notification email with rejection reason
             try {
@@ -139,6 +221,14 @@ class PsikologController extends ApiController
 
         } catch (ValidationException $e) {
             return $this->error('Validasi gagal.', 422, $e->errors());
+        }
+    }
+
+    private function sanitizePublicPsikolog(Psikolog $psikolog): void
+    {
+        $psikolog->makeHidden(['str_document', 'certificate_document']);
+        if ($psikolog->relationLoaded('user') && $psikolog->user) {
+            $psikolog->user->setVisible(['id', 'name', 'role', 'photo', 'photo_url']);
         }
     }
 }

@@ -1,12 +1,60 @@
-@extends('layouts.app')
+@extends(auth()->check() ? 'layouts.dashboard' : 'layouts.app')
 
 @section('title', 'Artikel Kesehatan Mental')
+@section('page-title', 'Artikel Kesehatan Mental')
+
+@auth
+@section('sidebar')
+    @include('partials.role-sidebar')
+@endsection
+@endauth
 
 @section('content')
-<div class="container py-5">
+<div class="@auth container-fluid px-0 @else container py-5 @endauth">
     <div class="row">
         <div class="col-lg-8">
+            @guest
             <h2 class="mb-4">Artikel Kesehatan Mental</h2>
+            @endguest
+
+            @if(isset($recommendation) && $recommendation['articles']->count() > 0)
+            <div class="card border-primary border-opacity-25 shadow-sm mb-4" style="border-top: 3px solid var(--primary-color);" id="recommended-articles-section">
+                <div class="card-header bg-primary-light py-3">
+                    <h4 class="mb-1 fw-bold" style="font-size: 1.22rem;">
+                        Rekomendasi Artikel Untuk Anda
+                    </h4>
+                    <small class="text-muted fw-medium d-block">{{ $recommendation['reason'] }}</small>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        @foreach($recommendation['articles'] as $recArticle)
+                        <div class="col-md-4">
+                            <div class="card h-100 border position-relative article-card-clickable">
+                                <div class="card-body d-flex flex-column">
+                                    <div class="mb-2">
+                                        <span class="badge bg-secondary">{{ $recArticle->category }}</span>
+                                    </div>
+                                    <h6 class="card-title article-card-title fw-semibold">
+                                        <a href="{{ route('articles.show', $recArticle) }}" class="text-decoration-none text-dark stretched-link article-card-title">
+                                            {{ Str::limit($recArticle->title, 55) }}
+                                        </a>
+                                    </h6>
+                                    <p class="card-text text-muted small flex-grow-1 mb-2">
+                                        {{ Str::limit($recArticle->excerpt, 80) }}
+                                    </p>
+                                    <small class="text-muted">
+                                        <i class="fas fa-eye me-1"></i>{{ $recArticle->views_count }} views
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+            @endif
+
+            <h4 class="mb-3">Semua Artikel Kesehatan Mental</h4>
 
             <div class="card mb-4">
                 <div class="card-body">
@@ -35,22 +83,29 @@
             </div>
 
             @if($featuredArticle)
-            <div class="card mb-4">
-                @if($featuredArticle->featured_image)
-                <img src="{{ Storage::url($featuredArticle->featured_image) }}" class="card-img-top" alt=""
-                     style="height: 300px; object-fit: cover;">
-                @endif
+            <div class="card mb-4 position-relative article-card-clickable">
+                <div class="article-thumb-wrap rounded-top">
+                    @if($featuredArticle->featured_image)
+                    <img src="{{ $featuredArticle->image_url }}" class="card-img-top" alt="{{ $featuredArticle->title }}"
+                         style="height: 320px; width: 100%; object-fit: cover; object-position: center 25%;">
+                    @else
+                    <div class="card-img-top article-placeholder d-flex align-items-center justify-content-center"
+                         style="height: 220px;">
+                        <i class="fas fa-newspaper fa-4x text-primary-custom opacity-75"></i>
+                    </div>
+                    @endif
+                </div>
                 <div class="card-body">
                     <span class="badge bg-primary mb-2">{{ $featuredArticle->category }}</span>
-                    <h3 class="card-title">
-                        <a href="{{ route('articles.show', $featuredArticle) }}" class="text-decoration-none text-dark">
+                    <h3 class="card-title article-card-title">
+                        <a href="{{ route('articles.show', $featuredArticle) }}" class="text-decoration-none text-dark stretched-link article-card-title">
                             {{ $featuredArticle->title }}
                         </a>
                     </h3>
                     <p class="card-text text-muted">{{ Str::limit($featuredArticle->excerpt, 200) }}</p>
                     <div class="d-flex align-items-center">
                         @if($featuredArticle->author)
-                            <img src="{{ $featuredArticle->author->photo_url ?? asset('images/default-avatar.png') }}" alt="" class="rounded-circle me-2"
+                            <img src="{{ $featuredArticle->author->photo_url ?? asset('images/default-avatar.svg') }}" alt="" class="rounded-circle me-2"
                                  style="width: 32px; height: 32px; object-fit: cover;">
                             <div>
                                 <small class="text-muted">
@@ -68,20 +123,22 @@
             <div class="row g-4">
                 @forelse($articles as $article)
                 <div class="col-md-6">
-                    <div class="card h-100">
-                        @if($article->featured_image)
-                        <img src="{{ Storage::url($article->featured_image) }}" class="card-img-top" alt=""
-                             style="height: 180px; object-fit: cover;">
-                        @else
-                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center"
-                             style="height: 180px;">
-                            <i class="fas fa-newspaper fa-3x text-muted"></i>
+                    <div class="card h-100 position-relative article-card-clickable">
+                        <div class="article-thumb-wrap rounded-top">
+                            @if($article->featured_image)
+                            <img src="{{ $article->image_url }}" class="card-img-top" alt="{{ $article->title }}"
+                                 style="height: 190px; width: 100%; object-fit: cover; object-position: center 25%;">
+                            @else
+                            <div class="card-img-top article-placeholder d-flex align-items-center justify-content-center"
+                                 style="height: 190px;">
+                                <i class="fas fa-newspaper fa-3x text-primary-custom opacity-75"></i>
+                            </div>
+                            @endif
                         </div>
-                        @endif
                         <div class="card-body">
                             <span class="badge bg-secondary mb-2">{{ $article->category }}</span>
-                            <h5 class="card-title">
-                                <a href="{{ route('articles.show', $article) }}" class="text-decoration-none text-dark">
+                            <h5 class="card-title article-card-title">
+                                <a href="{{ route('articles.show', $article) }}" class="text-decoration-none text-dark stretched-link article-card-title">
                                     {{ Str::limit($article->title, 60) }}
                                 </a>
                             </h5>
@@ -136,18 +193,18 @@
                 </div>
                 <div class="card-body">
                     @foreach($popularArticles as $article)
-                    <div class="d-flex mb-3">
+                    <div class="d-flex align-items-start position-relative article-row-clickable rounded-3 p-2 mb-2">
                         @if($article->featured_image)
-                        <img src="{{ Storage::url($article->featured_image) }}" alt="" class="rounded me-3"
+                        <img src="{{ $article->image_url }}" alt="{{ $article->title }}" class="rounded me-3 flex-shrink-0"
                              style="width: 60px; height: 60px; object-fit: cover;">
                         @else
-                        <div class="rounded bg-light me-3 d-flex align-items-center justify-content-center"
+                        <div class="rounded article-placeholder me-3 d-flex align-items-center justify-content-center flex-shrink-0"
                              style="width: 60px; height: 60px;">
-                            <i class="fas fa-newspaper text-muted"></i>
+                            <i class="fas fa-newspaper text-primary-custom opacity-75"></i>
                         </div>
                         @endif
-                        <div>
-                            <a href="{{ route('articles.show', $article) }}" class="text-decoration-none text-dark">
+                        <div class="flex-grow-1 min-w-0">
+                            <a href="{{ route('articles.show', $article) }}" class="text-decoration-none text-dark stretched-link article-card-title">
                                 <h6 class="mb-1">{{ Str::limit($article->title, 50) }}</h6>
                             </a>
                             <small class="text-muted">
@@ -165,9 +222,19 @@
                 </div>
                 <div class="card-body">
                     <p class="text-muted">Jika Anda membutuhkan bantuan profesional, jangan ragu untuk berkonsultasi dengan psikolog kami.</p>
+                    @guest
+                    <a href="{{ route('login') }}" class="btn btn-primary w-100">
+                        <i class="fas fa-sign-in-alt me-2"></i>Masuk untuk Cari Psikolog
+                    </a>
+                    @elseif(Auth::user()->isUser())
                     <a href="{{ route('user.psikolog.index') }}" class="btn btn-primary w-100">
                         <i class="fas fa-user-md me-2"></i>Cari Psikolog
                     </a>
+                    @else
+                    <a href="{{ route('dashboard') }}" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-tachometer-alt me-2"></i>Ke Dashboard
+                    </a>
+                    @endguest
                 </div>
             </div>
         </div>

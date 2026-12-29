@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Models\ChatMessage;
 use App\Models\Consultation;
 use App\Models\Booking;
-use App\Events\NewChatMessage;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
@@ -36,12 +35,12 @@ class ChatController extends ApiController
             // Create new consultation
             $consultation = Consultation::create([
                 'booking_id' => $booking->id,
-                'status' => 'in_progress',
+                'status' => 'ongoing',
                 'started_at' => now(),
             ]);
         }
 
-        $query = $consultation->chatMessages()->with('sender');
+        $query = $consultation->chatMessages()->with('sender:id,name,role,photo');
 
         if ($request->filled('after_id')) {
             $query->where('id', '>', $request->after_id);
@@ -50,7 +49,7 @@ class ChatController extends ApiController
         $messages = $query->orderBy('created_at', 'asc')->get();
 
         return $this->success([
-            'consultation' => $consultation->load('booking.schedule.psikolog.user'),
+            'consultation' => $consultation->load('booking.schedule.psikolog.user:id,name,role,photo'),
             'messages' => $messages,
             'last_id' => $messages->last()?->id,
             'timestamp' => now()->toIso8601String(),
@@ -79,7 +78,7 @@ class ChatController extends ApiController
 
                 $consultation = Consultation::create([
                     'booking_id' => $booking->id,
-                    'status' => 'in_progress',
+                    'status' => 'ongoing',
                     'started_at' => now(),
                 ]);
             }
@@ -100,7 +99,7 @@ class ChatController extends ApiController
                 'message' => $request->message,
             ]);
 
-            $message->load('sender');
+            $message->load('sender:id,name,role,photo');
 
             return $this->success([
                 'consultation_id' => $consultation->id,
@@ -144,7 +143,7 @@ class ChatController extends ApiController
             return $this->error('Unauthorized.', 403);
         }
 
-        $query = $consultation->chatMessages()->with('sender');
+        $query = $consultation->chatMessages()->with('sender:id,name,role,photo');
 
         // For async polling - only get messages after a certain ID
         if ($request->filled('after_id')) {
@@ -177,7 +176,7 @@ class ChatController extends ApiController
             }
 
             // Check if consultation is active
-            if (!in_array($consultation->status, ['in_progress', 'pending'])) {
+            if ($consultation->status === 'completed') {
                 return $this->error('Konsultasi tidak aktif.', 400);
             }
 
@@ -188,7 +187,7 @@ class ChatController extends ApiController
 
             $attachmentPath = null;
             if ($request->hasFile('attachment')) {
-                $attachmentPath = $request->file('attachment')->store('chat-attachments', 'public');
+                $attachmentPath = $request->file('attachment')->store('chat-attachments', 'local');
             }
 
             $message = ChatMessage::create([
@@ -198,7 +197,7 @@ class ChatController extends ApiController
                 'attachment' => $attachmentPath,
             ]);
 
-            $message->load('sender');
+            $message->load('sender:id,name,role,photo');
 
             return $this->success([
                 'message' => $message,

@@ -44,13 +44,13 @@
                 <div class="card-body">
                     <h6 class="mb-3"><i class="fas fa-share-alt me-2"></i>Bagikan Kampanye Ini</h6>
                     <div class="d-flex gap-2">
-                        <a href="https://wa.me/?text={{ urlencode($campaign->title . ' - ' . url()->current()) }}" target="_blank" class="btn btn-success">
+                        <a href="https://wa.me/?text={{ urlencode($campaign->title . ' - ' . url()->current()) }}" target="_blank" rel="noopener noreferrer" class="btn btn-success">
                             <i class="fab fa-whatsapp me-1"></i>WhatsApp
                         </a>
-                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}" target="_blank" class="btn btn-primary">
+                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
                             <i class="fab fa-facebook me-1"></i>Facebook
                         </a>
-                        <a href="https://twitter.com/intent/tweet?text={{ urlencode($campaign->title) }}&url={{ urlencode(url()->current()) }}" target="_blank" class="btn btn-info text-white">
+                        <a href="https://twitter.com/intent/tweet?text={{ urlencode($campaign->title) }}&url={{ urlencode(url()->current()) }}" target="_blank" rel="noopener noreferrer" class="btn btn-info text-white">
                             <i class="fab fa-twitter me-1"></i>Twitter
                         </a>
                     </div>

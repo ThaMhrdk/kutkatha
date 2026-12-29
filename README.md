@@ -1,60 +1,51 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# KUTKATHA — Layanan Konseling & Kesehatan Mental Digital
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Platform kesehatan mental berbasis **Smart Living & Smart Society (SDGs 3 & 9)** untuk Kabupaten Kutai Kartanegara. Cabang (*branch*) ini memuat integrasi aplikasi web & REST API **Modul Akun, Pencarian & Rekomendasi Psikolog (KNN), serta Booking Konsultasi** (`SKB-F-01` s.d. `SKB-F-09`) lengkap dengan antarmuka Ocean-Teal, **RecommendationService KNN terbobot**, serta dokumentasi pengujian otomatis PHPUnit dan Selenium IDE.
 
-## About Laravel
+## Tim Pengembang (Kelompok 6 — Proyek Inovasi Kota Cerdas II)
+| Nama | Akun GitHub | Peran |
+| :--- | :--- | :--- |
+| **Hani Nadia Hendra** | `@haninadia005` | **PIC Modul Akun, Pencarian & Rekomendasi Psikolog KNN, serta Booking (`SKB-F-01`–`SKB-F-09`)** |
+| Muhammad Anantha Mahardika Ridwan | `@ThaMhrdk` | Ketua Kelompok & PIC Modul Pelaksanaan Konseling & Psikolog (Integrasi & Code Review) |
+| Mumpuni Nur Idzati | `@MumpuniNurIdzati` | Anggota Kelompok 6 (Modul Artikel, Forum & Pengawasan Pemerintah, Integrasi & Code Review) |
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Teknologi Utama
+- **Backend & API:** PHP `8.5` (kompatibel `>= 8.2`), Laravel `12`, Laravel Sanctum `4`
+- **Antarmuka Web:** Laravel Blade, Bootstrap 5, Vite (`public/build` tersedia)
+- **Aplikasi Mobile:** Flutter `3.x` ([`ThaMhrdk/kutkatha_mobile`](https://github.com/ThaMhrdk/kutkatha_mobile), `flutter analyze`: 0 issues, `flutter test`: `31/31 passed`, default produksi `https://kutkatha.sikc.my.id/api`)
+- **Basis Data & Pengujian:** MySQL (dump kanonik `kutkatha.sql`, 26 tabel), SQLite `:memory:` (`PHPUnit 11`), Selenium IDE (Mozilla Firefox)
+- **Layanan Rekomendasi KNN:** `App\Services\RecommendationService` (*Weighted Categorical Mismatch Distance*, bobot `w_spec = 0,65` dan `w_type = 0,35`, `K = 3`)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Cara Instalasi & Menjalankan Lokal
+```bash
+git clone https://github.com/ThaMhrdk/kutkatha.git && cd kutkatha
+git checkout feature/modul-akun-pencarian-booking-knn
+composer install
+cp .env.example .env && php artisan key:generate
+# Sesuaikan konfigurasi DB_* pada .env, lalu jalankan:
+php artisan migrate --seed
+php artisan db:seed --class=KnnPsikologDemoSeeder
+php artisan storage:link
+php artisan serve
+```
+Menjalankan pengujian otomatis backend: `php artisan test`
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tautan Demo & Akun Pengujian
+- **Demo Produksi:** https://kutkatha.sikc.my.id
+- **Repo Mobile Resmi:** https://github.com/ThaMhrdk/kutkatha_mobile
+- **Akun Seeder Lokal** (kata sandi `password`):
+  - Masyarakat (Pasien Hani): `nadia@kutkatha.com` (`user`)
+  - Psikolog (Akun Hani): `hani@kutkatha.com` (`psikolog`)
+  - Masyarakat (Pasien Uji 2): `dika@kutkatha.com` (`user`)
+  - Psikolog Klinis: `anantha@kutkatha.com` (`psikolog`)
+  - Admin: `admin@kutkatha.com` (`admin`)
+  - Pemerintah: `dinkes@kutkatha.com` (`pemerintah`)
+- **Keamanan Kredensial:** File `.env`, `.env.production`, dan berkas debug tidak di-track oleh Git; gunakan `.env.example` atau `.env.production.example` sebagai templat. Dokumen sensitif disimpan pada disk `local` melalui `/private/...`.
 
-## Learning Laravel
+## Dokumentasi & Alur Kolaborasi
+- **Dokumentasi Proyek:** [User Story](docs/user-story.md) · [Arsitektur & API](docs/architecture.md) · [Pengujian](docs/testing.md) · [Sprint Report](docs/sprint-report.md)
+- **Alur Git:** `Issue -> Branch -> Pull Request -> Code Review (>= 1 Reviewer) -> Merge ke main` (format pesan commit: `feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `test:`, `chore:`).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
-
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-## Laravel Sponsors
-
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
-
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-# Kutkatha
+## Transparansi Library & Alat Bantu
+- Paket inti menggunakan Laravel Framework, Sanctum, PHPUnit (Composer), serta Bootstrap 5 pada antarmuka Blade.
+- Penyusunan dokumentasi, templat alur kerja GitHub, dan perapihan skrip pengujian dibantu asisten AI serta telah diverifikasi ulang oleh pengembang dan diuji melalui `php artisan test` serta Selenium IDE Firefox.

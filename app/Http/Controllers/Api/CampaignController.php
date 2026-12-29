@@ -16,7 +16,7 @@ class CampaignController extends ApiController
      */
     public function index(Request $request): JsonResponse
     {
-        $query = Campaign::with('creator')
+        $query = Campaign::with('creator:id,name,role,photo')
             ->where('status', 'active')
             ->where('start_date', '<=', now())
             ->where('end_date', '>=', now());
@@ -38,7 +38,10 @@ class CampaignController extends ApiController
         $query->orderByDesc('is_featured')
               ->orderByDesc('created_at');
 
-        $campaigns = $query->paginate($request->get('per_page', 10));
+        $campaigns = $query->paginate($this->resolvePerPage($request, 10));
+        $campaigns->getCollection()->each(function (Campaign $campaign): void {
+            $campaign->creator?->setVisible(['id', 'name', 'role', 'photo', 'photo_url']);
+        });
 
         return $this->paginated($campaigns, 'Daftar kampanye berhasil diambil.');
     }
@@ -48,12 +51,13 @@ class CampaignController extends ApiController
      */
     public function show(Campaign $campaign): JsonResponse
     {
-        if ($campaign->status !== 'active') {
+        if (!$campaign->isActive()) {
             return $this->error('Kampanye tidak ditemukan.', 404);
         }
 
         $campaign->incrementViews();
-        $campaign->load('creator');
+        $campaign->load('creator:id,name,role,photo');
+        $campaign->creator?->setVisible(['id', 'name', 'role', 'photo', 'photo_url']);
 
         return $this->success($campaign, 'Detail kampanye berhasil diambil.');
     }
@@ -71,7 +75,7 @@ class CampaignController extends ApiController
         }
 
         $campaigns = $query->orderByDesc('created_at')
-            ->paginate($request->get('per_page', 15));
+            ->paginate($this->resolvePerPage($request, 15));
 
         return $this->paginated($campaigns, 'Daftar kampanye berhasil diambil.');
     }

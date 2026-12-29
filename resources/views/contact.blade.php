@@ -75,23 +75,36 @@
             <div class="card mt-4">
                 <div class="card-body p-5">
                     <h4 class="text-center mb-4">Kirim Pesan</h4>
-                    <form>
+                    <form action="{{ route('contact.send') }}" method="POST">
+                        @csrf
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label class="form-label">Nama Lengkap</label>
-                                <input type="text" class="form-control" required>
+                                <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+                                <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}" required>
+                                @error('name')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Email</label>
-                                <input type="email" class="form-control" required>
+                                <label class="form-label">Email <span class="text-danger">*</span></label>
+                                <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" required>
+                                @error('email')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
                             <div class="col-12">
-                                <label class="form-label">Subjek</label>
-                                <input type="text" class="form-control" required>
+                                <label class="form-label">Subjek <span class="text-danger">*</span></label>
+                                <input type="text" name="subject" class="form-control @error('subject') is-invalid @enderror" value="{{ old('subject') }}" required>
+                                @error('subject')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
                             <div class="col-12">
-                                <label class="form-label">Pesan</label>
-                                <textarea class="form-control" rows="5" required></textarea>
+                                <label class="form-label">Pesan <span class="text-danger">*</span></label>
+                                <textarea name="message" class="form-control @error('message') is-invalid @enderror" rows="5" minlength="10" required>{{ old('message') }}</textarea>
+                                @error('message')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
                             <div class="col-12 text-center">
                                 <button type="submit" class="btn btn-primary px-5">

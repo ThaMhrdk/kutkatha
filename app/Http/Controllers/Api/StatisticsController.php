@@ -48,7 +48,8 @@ class StatisticsController extends ApiController
             'consultations' => [
                 'total' => Consultation::count(),
                 'completed' => Consultation::where('status', 'completed')->count(),
-                'in_progress' => Consultation::where('status', 'in_progress')->count(),
+                'ongoing' => Consultation::where('status', 'ongoing')->count(),
+                'in_progress' => Consultation::where('status', 'ongoing')->count(),
             ],
             'revenue' => [
                 'total' => Payment::where('status', 'paid')->sum('amount'),

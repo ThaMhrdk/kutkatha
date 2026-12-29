@@ -46,11 +46,11 @@ class DashboardController extends Controller
             ->get();
 
         // Statistics for charts
-        $monthlyConsultations = Consultation::selectRaw('MONTH(created_at) as month, COUNT(*) as count')
-            ->whereYear('created_at', now()->year)
+        $monthlyConsultations = Consultation::whereYear('created_at', now()->year)
             ->where('status', 'completed')
-            ->groupBy('month')
-            ->pluck('count', 'month')
+            ->get(['created_at'])
+            ->groupBy(fn ($c) => (int) $c->created_at->format('n'))
+            ->map->count()
             ->toArray();
 
         $consultationsByType = Booking::selectRaw('consultation_type, COUNT(*) as count')
@@ -59,6 +59,14 @@ class DashboardController extends Controller
             ->groupBy('consultation_type')
             ->pluck('count', 'consultation_type')
             ->toArray();
+
+        $topicDistribution = ForumTopic::selectRaw('category, COUNT(*) as count')
+            ->groupBy('category')
+            ->pluck('count', 'category')
+            ->toArray();
+
+        $latestSensorLog = null;
+        $sensorAlertCount = 0;
 
         return view('pemerintah.dashboard', compact(
             'totalUsers',
@@ -71,7 +79,10 @@ class DashboardController extends Controller
             'chatConsultations',
             'latestReports',
             'monthlyConsultations',
-            'consultationsByType'
+            'consultationsByType',
+            'topicDistribution',
+            'latestSensorLog',
+            'sensorAlertCount'
         ));
     }
 

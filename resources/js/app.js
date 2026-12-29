@@ -155,22 +155,61 @@ window.Kutkatha = {
             const isOwn = message.sender_id == window.currentUserId;
 
             div.className = `chat-message ${isOwn ? 'own' : 'other'} mb-3`;
-            div.innerHTML = `
-                <div class="message-bubble ${isOwn ? 'bg-primary text-white' : 'bg-light'}">
-                    <div class="message-sender small fw-bold mb-1">${message.sender.name}</div>
-                    <div class="message-content">${this.escapeHtml(message.message)}</div>
-                    ${message.attachment ? `<div class="message-attachment mt-2">
-                        <a href="/storage/${message.attachment}" target="_blank" class="${isOwn ? 'text-white' : 'text-primary'}">
-                            <i class="fas fa-paperclip me-1"></i>Lampiran
-                        </a>
-                    </div>` : ''}
-                    <div class="message-time small ${isOwn ? 'text-white-50' : 'text-muted'} mt-1">
-                        ${new Date(message.created_at).toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'})}
-                    </div>
-                </div>
-            `;
 
+            const bubble = document.createElement('div');
+            bubble.className = `message-bubble ${isOwn ? 'bg-primary text-white' : 'bg-light'}`;
+
+            const senderEl = document.createElement('div');
+            senderEl.className = 'message-sender small fw-bold mb-1';
+            senderEl.textContent = message.sender?.name || 'Pengguna';
+            bubble.appendChild(senderEl);
+
+            const contentEl = document.createElement('div');
+            contentEl.className = 'message-content';
+            contentEl.textContent = message.message || '';
+            bubble.appendChild(contentEl);
+
+            const attachmentHref = message.attachment_url
+                || (message.attachment && /^\/(?!\/)/.test(String(message.attachment)) ? String(message.attachment) : null);
+            if (attachmentHref) {
+                const attachmentWrap = document.createElement('div');
+                attachmentWrap.className = 'message-attachment mt-2';
+                const link = document.createElement('a');
+                link.href = this.sanitizeUrl(attachmentHref);
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.className = isOwn ? 'text-white' : 'text-primary';
+                const icon = document.createElement('i');
+                icon.className = 'fas fa-paperclip me-1';
+                link.appendChild(icon);
+                link.appendChild(document.createTextNode('Lampiran'));
+                attachmentWrap.appendChild(link);
+                bubble.appendChild(attachmentWrap);
+            }
+
+            const timeEl = document.createElement('div');
+            timeEl.className = `message-time small ${isOwn ? 'text-white-50' : 'text-muted'} mt-1`;
+            timeEl.textContent = new Date(message.created_at).toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit',
+            });
+            bubble.appendChild(timeEl);
+
+            div.appendChild(bubble);
             return div;
+        },
+
+        sanitizeUrl(rawUrl) {
+            if (!rawUrl) return '#';
+            try {
+                const parsed = new URL(String(rawUrl), window.location.origin);
+                if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                    return parsed.href;
+                }
+            } catch (_) {
+                return '#';
+            }
+            return '#';
         },
 
         /**
@@ -290,17 +329,32 @@ window.Kutkatha = {
         renderNotifications(notifications) {
             if (!this.dropdown) return;
 
+            this.dropdown.textContent = '';
             if (notifications.length === 0) {
-                this.dropdown.innerHTML = '<div class="dropdown-item text-muted">Tidak ada notifikasi baru</div>';
+                const empty = document.createElement('div');
+                empty.className = 'dropdown-item text-muted';
+                empty.textContent = 'Tidak ada notifikasi baru';
+                this.dropdown.appendChild(empty);
                 return;
             }
 
-            this.dropdown.innerHTML = notifications.map(n => `
-                <a class="dropdown-item ${n.read_at ? '' : 'bg-light'}" href="${n.data.action_url || '#'}">
-                    <div class="fw-bold">${n.data.title}</div>
-                    <div class="small text-muted">${n.data.message}</div>
-                </a>
-            `).join('');
+            notifications.forEach((n) => {
+                const item = document.createElement('a');
+                item.className = `dropdown-item ${n.read_at ? '' : 'bg-light'}`;
+                item.href = Kutkatha.chat.sanitizeUrl(n.data?.action_url || '#');
+
+                const title = document.createElement('div');
+                title.className = 'fw-bold';
+                title.textContent = n.data?.title || 'Notifikasi';
+
+                const message = document.createElement('div');
+                message.className = 'small text-muted';
+                message.textContent = n.data?.message || '';
+
+                item.appendChild(title);
+                item.appendChild(message);
+                this.dropdown.appendChild(item);
+            });
         },
 
         startPolling() {
@@ -391,12 +445,18 @@ window.Kutkatha = {
 
             const toast = document.createElement('div');
             toast.className = `toast show align-items-center text-white bg-${type} border-0`;
-            toast.innerHTML = `
-                <div class="d-flex">
-                    <div class="toast-body">${message}</div>
-                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-                </div>
-            `;
+            const wrapper = document.createElement('div');
+            wrapper.className = 'd-flex';
+            const body = document.createElement('div');
+            body.className = 'toast-body';
+            body.textContent = String(message ?? '');
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'btn-close btn-close-white me-2 m-auto';
+            closeBtn.setAttribute('data-bs-dismiss', 'toast');
+            wrapper.appendChild(body);
+            wrapper.appendChild(closeBtn);
+            toast.appendChild(wrapper);
 
             container.appendChild(toast);
 
@@ -451,12 +511,22 @@ window.Kutkatha = {
             return data;
 
         } catch (error) {
-            container.innerHTML = `
-                <div class="alert alert-danger">
-                    <i class="fas fa-exclamation-circle me-2"></i>
-                    Gagal memuat data. <a href="#" onclick="location.reload()">Coba lagi</a>
-                </div>
-            `;
+            container.textContent = '';
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-danger';
+            const icon = document.createElement('i');
+            icon.className = 'fas fa-exclamation-circle me-2';
+            alert.appendChild(icon);
+            alert.appendChild(document.createTextNode('Gagal memuat data. '));
+            const retryLink = document.createElement('a');
+            retryLink.href = '#';
+            retryLink.textContent = 'Coba lagi';
+            retryLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                location.reload();
+            });
+            alert.appendChild(retryLink);
+            container.appendChild(alert);
             throw error;
         }
     },

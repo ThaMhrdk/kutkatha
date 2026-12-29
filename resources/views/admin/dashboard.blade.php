@@ -66,7 +66,7 @@
             </div>
         </div>
 
-        <div class="card">
+        <div class="card mb-4">
             <div class="card-header bg-white d-flex justify-content-between align-items-center">
                 <h5 class="mb-0">Psikolog Menunggu Verifikasi</h5>
                 <a href="{{ route('admin.psikolog.index') }}" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
@@ -112,6 +112,41 @@
                 @endif
             </div>
         </div>
+
+        @if(isset($recentModerationLogs) && $recentModerationLogs->count() > 0)
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Audit Moderasi Terbaru</h5>
+                <a href="{{ route('admin.forum.index') }}" class="btn btn-sm btn-outline-primary">Kelola Forum</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead>
+                            <tr>
+                                <th>Waktu</th>
+                                <th>Admin</th>
+                                <th>Aksi</th>
+                                <th>Target</th>
+                                <th>Catatan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($recentModerationLogs as $log)
+                            <tr>
+                                <td>{{ $log->created_at->format('d M Y H:i') }}</td>
+                                <td>{{ $log->admin->name ?? '-' }}</td>
+                                <td><span class="badge bg-secondary">{{ $log->action }}</span></td>
+                                <td>{{ $log->target_type }} #{{ $log->target_id }}</td>
+                                <td>{{ Str::limit($log->reason ?? '-', 45) }}</td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        @endif
     </div>
 
     <div class="col-lg-4">
@@ -124,7 +159,7 @@
             </div>
         </div>
 
-        <div class="card">
+        <div class="card mb-4">
             <div class="card-header bg-white">
                 <h5 class="mb-0">Quick Actions</h5>
             </div>
@@ -132,14 +167,39 @@
                 <a href="{{ route('admin.psikolog.index') }}" class="btn btn-outline-primary w-100 mb-2">
                     <i class="fas fa-user-check me-2"></i>Verifikasi Psikolog
                 </a>
-                <a href="{{ route('admin.report.index') }}" class="btn btn-outline-success w-100 mb-2">
-                    <i class="fas fa-chart-bar me-2"></i>Generate Laporan
+                <a href="{{ (\Illuminate\Support\Facades\Route::has('admin.users.index') ? route('admin.users.index') : '#') }}" class="btn btn-outline-secondary w-100 mb-2">
+                    <i class="fas fa-users-cog me-2"></i>Kelola Pengguna
                 </a>
-                <a href="{{ route('admin.forum.index') }}" class="btn btn-outline-info w-100">
+                <a href="{{ (\Illuminate\Support\Facades\Route::has('admin.article.index') ? route('admin.article.index') : '#') }}" class="btn btn-outline-warning w-100 mb-2">
+                    <i class="fas fa-newspaper me-2"></i>Kelola Artikel ({{ $totalArticles ?? 0 }})
+                </a>
+                <a href="{{ route('admin.forum.index') }}" class="btn btn-outline-info w-100 mb-2">
                     <i class="fas fa-comments me-2"></i>Kelola Forum
+                </a>
+                <a href="{{ (\Illuminate\Support\Facades\Route::has('admin.monitoring.index') ? route('admin.monitoring.index') : '#') }}" class="btn btn-outline-primary w-100 mb-2">
+                    <i class="fas fa-thermometer-half me-2"></i>Monitoring IoT DHT22
+                </a>
+                <a href="{{ route('admin.report.index') }}" class="btn btn-outline-success w-100">
+                    <i class="fas fa-chart-bar me-2"></i>Generate Laporan
                 </a>
             </div>
         </div>
+
+        @if(isset($latestSensorLog))
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">Sensor Ruang Konseling</h6>
+                <span class="badge bg-{{ $latestSensorLog->status === 'normal' ? 'success' : ($latestSensorLog->status === 'warning' ? 'warning' : 'danger') }}">
+                    {{ strtoupper($latestSensorLog->status) }}
+                </span>
+            </div>
+            <div class="card-body small">
+                <div class="mb-1"><strong>Perangkat:</strong> {{ $latestSensorLog->device_id }}</div>
+                <div class="mb-1"><strong>Lokasi:</strong> {{ $latestSensorLog->location }}</div>
+                <div><strong>Suhu:</strong> {{ number_format($latestSensorLog->temperature_c, 1) }} °C &bull; <strong>Kelembapan:</strong> {{ number_format($latestSensorLog->humidity_rh, 1) }}%</div>
+            </div>
+        </div>
+        @endif
     </div>
 </div>
 
@@ -179,10 +239,10 @@ new Chart(document.getElementById('consultationChart'), {
 new Chart(document.getElementById('roleChart'), {
     type: 'doughnut',
     data: {
-        labels: ['User', 'Psikolog', 'Admin'],
+        labels: ['User', 'Psikolog', 'Admin', 'Pemerintah'],
         datasets: [{
-            data: [{{ $totalUsers }}, {{ $verifiedPsikologs }}, 1],
-            backgroundColor: ['#4A90A4', '#6BB5A2', '#F4A261']
+            data: [{{ $totalUsers }}, {{ $totalPsikologs }}, {{ $totalAdmins ?? 1 }}, {{ $totalPemerintah ?? 0 }}],
+            backgroundColor: ['#4A90A4', '#6BB5A2', '#F5A962', '#2C3E50']
         }]
     },
     options: {
